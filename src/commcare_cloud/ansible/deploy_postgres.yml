@@ -36,6 +36,7 @@
   tasks:
     - name: Install python-psycopg2 to be able to set up remote postgresql
       become: true
+      environment: "{{ pip_system_environment }}"
       block:
         - ansible.builtin.pip:
             name: psycopg2-binary

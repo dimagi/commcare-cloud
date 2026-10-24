@@ -4,6 +4,7 @@
     name: supervisor
     state: present
     version: 4.2.5
+  environment: "{{ pip_system_environment }}"
 
 - name: link supervisor
   ansible.builtin.file:
