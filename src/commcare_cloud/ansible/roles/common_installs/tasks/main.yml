@@ -92,14 +92,6 @@
   retries: 4
   delay: 2
 
-- name: Install pip packages
-  become: true
-  ansible.builtin.pip:
-    name:
-      - sh
-    umask: "0022"
-  environment: "{{ pip_system_environment }}"
-
 - name: Remove pip-installed uv
   become: true
   ansible.builtin.pip:
