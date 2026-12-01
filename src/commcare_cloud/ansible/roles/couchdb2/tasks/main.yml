@@ -47,13 +47,6 @@
   notify: restart couchdb2
   when: couchdb_cluster_port is defined
 
-- name: Add new standard options to vm.args
-  blockinfile:
-    path: "{{ couchdb_dir }}/etc/vm.args"
-    block: "{{ lookup('file', 'vm.args.defaults') }}"
-  notify: restart couchdb2
-  when: couchdb_version is version('3.0.0', '>=')
-
 - name: Bind not just to localhost
   lineinfile:
     dest: "/etc/default/couchdb"

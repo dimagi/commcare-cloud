@@ -36,6 +36,7 @@
     owner: "{{ couchdb_user }}"
     group: "{{ couchdb_group }}"
     mode: "0640"
+  notify: restart couchdb2  # couchdb2's handler
 
 - name: Remove config files for unused features
   become: true

@@ -30,3 +30,9 @@
     - name: Include couchdb2-config
       ansible.builtin.include_role:
         name: couchdb2-config
+  handlers:
+    # Stands in for couchdb2's handler, which the role notifies
+    - name: Restart CouchDB
+      ansible.builtin.debug:
+        msg: CouchDB would restart here
+      listen: restart couchdb2
