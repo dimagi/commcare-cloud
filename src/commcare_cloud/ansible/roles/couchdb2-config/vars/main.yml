@@ -1,2 +1,2 @@
 ---
-couchdb_etc_local_dir: '{{couchdb_dir}}/etc/local.d'
+couchdb_etc_local_dir: "{{ couchdb_dir }}/etc/local.d"

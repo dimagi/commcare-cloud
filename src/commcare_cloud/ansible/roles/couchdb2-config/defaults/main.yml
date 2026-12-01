@@ -2,4 +2,4 @@
 # couchdb2's defaults and vars, and group_vars/all.yml, set this role's
 # other variables.
 couchdb_reduce_limit: true
-couchdb_instance_uuid: "{{ inventory_hostname|to_uuid|replace('-', '') }}"
+couchdb_instance_uuid: "{{ inventory_hostname | to_uuid | replace('-', '') }}"

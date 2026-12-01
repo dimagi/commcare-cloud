@@ -1,43 +1,49 @@
 ---
-- name: create directories
-  become: yes
+- name: Create CouchDB data directory
+  become: true
   become_user: root
-  with_items:
-    - d: '{{ couchdb_data_dir }}'
-  file:
-    path: '{{ item.d }}'
+  ansible.builtin.file:
+    path: "{{ couchdb_data_dir }}"
     state: directory
-    owner: '{{ couchdb_user }}'
-    group: '{{ couchdb_group }}'
-    mode: '{{ item.m|default("0750") }}'
+    owner: "{{ couchdb_user }}"
+    group: "{{ couchdb_group }}"
+    mode: "0750"
 
-- name: configurate....
-  become: yes
+- name: Write CouchDB config files
+  become: true
   become_user: root
-  with_items:
-    - f: chttpd.ini
-    - f: admins.ini
-    - f: couchdb.ini
-    - f: httpd.ini
-    - f: cluster.ini
-    - f: compactions.ini
-    - f: query_server_config.ini
-    - f: vm.args
-      d: '{{ couchdb_dir }}/etc'
-  template:
-    src: '{{ item.f }}.j2'
-    dest: '{{ item.d|default(couchdb_etc_local_dir) }}/{{ item.f }}'
-    owner: '{{ couchdb_user }}'
-    group: '{{ couchdb_group }}'
-    mode: '{{ item.m|default("0640") }}'
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "{{ couchdb_etc_local_dir }}/{{ item }}"
+    owner: "{{ couchdb_user }}"
+    group: "{{ couchdb_group }}"
+    mode: "0640"
+  loop:
+    - chttpd.ini
+    - admins.ini
+    - couchdb.ini
+    - httpd.ini
+    - cluster.ini
+    - compactions.ini
+    - query_server_config.ini
+
+- name: Write CouchDB vm.args
+  become: true
+  become_user: root
+  ansible.builtin.template:
+    src: vm.args.j2
+    dest: "{{ couchdb_dir }}/etc/vm.args"
+    owner: "{{ couchdb_user }}"
+    group: "{{ couchdb_group }}"
+    mode: "0640"
 
 - name: Remove config files for unused features
-  become: yes
+  become: true
   become_user: root
-  file:
-    path: '{{ couchdb_etc_local_dir }}/{{ item }}'
+  ansible.builtin.file:
+    path: "{{ couchdb_etc_local_dir }}/{{ item }}"
     state: absent
-  with_items:
+  loop:
     - daemons.ini
     - httpd_proxies.ini
     - log.ini
