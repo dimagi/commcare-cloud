@@ -29,24 +29,6 @@
   tags:
     - couchdb_extras
 
-- name: Ensure that the Erlang VM listens on a known minimum port no.
-  lineinfile:
-    dest: "{{ couchdb_dir }}/etc/vm.args"
-    line: "-kernel inet_dist_listen_min {{ couchdb_cluster_port }}"
-    insertafter: '^-sasl sasl_error_logger false'   
-    state: present
-  notify: restart couchdb2
-  when: couchdb_cluster_port is defined
-
-- name: Ensure that the Erlang VM listens on a known maximum port no.
-  lineinfile:
-    dest: "{{ couchdb_dir }}/etc/vm.args"
-    line: "-kernel inet_dist_listen_max {{ couchdb_cluster_port }}"
-    insertafter: '^-kernel inet_dist_listen_min {{ couchdb_cluster_port }}'
-    state: present
-  notify: restart couchdb2
-  when: couchdb_cluster_port is defined
-
 - name: Bind not just to localhost
   lineinfile:
     dest: "/etc/default/couchdb"
