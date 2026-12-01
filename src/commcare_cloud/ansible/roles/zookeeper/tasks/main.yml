@@ -66,6 +66,7 @@
     state: directory
     owner: "{{ zookeeper_user }}"
     group: "{{ zookeeper_group }}"
+    mode: "0755"
   with_items:
     - "{{ zookeeper_data_dir }}"
     - "{{ zookeeper_log_dir }}"
