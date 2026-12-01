@@ -1,0 +1,23 @@
+---
+- name: Prepare
+  hosts: all
+  tasks:
+    # The couchdb package, which couchdb2-preinstall installs before this
+    # role runs, creates the couchdb user and the etc directories.
+    - name: Create couchdb group
+      ansible.builtin.group:
+        name: couchdb
+        system: true
+
+    - name: Create couchdb user
+      ansible.builtin.user:
+        name: couchdb
+        group: couchdb
+        system: true
+        create_home: false
+
+    - name: Create CouchDB config directory
+      ansible.builtin.file:
+        path: /opt/couchdb/etc/local.d
+        state: directory
+        mode: "0755"
