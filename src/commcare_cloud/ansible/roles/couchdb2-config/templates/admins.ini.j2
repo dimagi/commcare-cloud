@@ -4,11 +4,7 @@
 ; around in plain-text files). You can add more admin accounts with more
 ; 'username = password' lines. Don't forget to restart CouchDB after
 ; changing this.
-{% if couchdb_admins is defined %}
 [admins]
 {% for (userid, pwd) in couchdb_admins.items() %}
 {{userid}} = {{pwd|couchdb_password_hash(userid|hash('sha1'))}}
 {% endfor %}
-{% else %}
-;admin = mysecretpassword
-{% endif %}

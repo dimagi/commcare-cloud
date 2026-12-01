@@ -18,5 +18,11 @@ provisioner:
       all:
         COUCH_USERNAME: commcarehq
         COUCH_PASSWORD: molecule-password
+        # Config files the role deletes from older hosts
+        unused_config_files:
+          - daemons.ini
+          - httpd_proxies.ini
+          - log.ini
+          - ssl.ini
 verifier:
   name: ansible

@@ -27,10 +27,18 @@
       register: config_file
       failed_when: config_file is changed
       loop: "{{ ['/opt/couchdb/etc/vm.args'] + local_d_files }}"
+
+    - name: Find config files for unused features
+      ansible.builtin.find:
+        paths: /opt/couchdb/etc/local.d
+        patterns: "{{ unused_config_files }}"
+      register: unused_config_found
+
+    - name: Assert config files for unused features are removed
+      ansible.builtin.assert:
+        that: unused_config_found.files == []
+        fail_msg: "Not removed: {{ unused_config_found.files | map(attribute='path') | list }}"
   vars:
-    # Files whose content commcare-cloud sets. The role also writes
-    # daemons.ini, httpd_proxies.ini, log.ini and ssl.ini, which have no
-    # settings with commcare-cloud's variables.
     local_d_files: "{{ local_d_names | map('regex_replace', '^', '/opt/couchdb/etc/local.d/') }}"
     local_d_names:
       - admins.ini

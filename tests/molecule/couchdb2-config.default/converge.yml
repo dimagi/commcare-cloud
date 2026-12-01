@@ -3,26 +3,29 @@
 - name: Converge
   hosts: all
   vars:
-    # Variables from other places that couchdb2/vars/main.yml uses
+    # Variables from other places that couchdb2's defaults and vars use
     # (COUCH_USERNAME and COUCH_PASSWORD are in molecule.yml)
     encrypted_root: /opt/data
-    couchdb2:  # couchdb2/defaults/main.yml
-      username: "{{ COUCH_USERNAME }}"
-      password: "{{ COUCH_PASSWORD }}"
     # group_vars/all.yml
     couchdb2_port: 15984
     couchdb2_local_port: "{{ couchdb2_port }}"
     couchdb_admins: "{{ {COUCH_USERNAME: COUCH_PASSWORD} }}"
     # As set in environments/staging/public.yml
+    couchdb2:
+      username: "{{ COUCH_USERNAME }}"
+      password: "{{ COUCH_PASSWORD }}"
     couchdb_cluster_settings:
       q: 8
       r: 2
       w: 2
       n: 3
   tasks:
-    - name: Load couchdb2's variables for this role
+    - name: Load couchdb2's defaults and vars for this role
       ansible.builtin.include_vars:
-        file: "{{ playbook_dir }}/../../../src/commcare_cloud/ansible/roles/couchdb2/vars/main.yml"
+        file: "{{ playbook_dir }}/../../../src/commcare_cloud/ansible/roles/couchdb2/{{ item }}/main.yml"
+      loop:
+        - defaults
+        - vars
 
     - name: Include couchdb2-config
       ansible.builtin.include_role:

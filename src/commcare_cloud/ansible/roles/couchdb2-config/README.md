@@ -1,39 +1,6 @@
-andrewrothstein.couchdb-cluster
-===============================
-[![Build Status](https://travis-ci.org/andrewrothstein/ansible-couchdb-cluster.svg?branch=master)](https://travis-ci.org/andrewrothstein/ansible-couchdb-cluster)
+Writes CouchDB's config files in `local.d` and its `vm.args`. Used only by
+the `couchdb2` role.
 
-Configures a CouchDB cluster.
-
-Requirements
-------------
-
-See [meta/main.yml](meta/main.yml)
-
-Role Variables
---------------
-
-See [defaults/main.yml](defaults/main.yml)
-
-Dependencies
-------------
-
-See [meta/main.yml](meta/main.yml)
-
-Example Playbook
-----------------
-
-```yml
-- hosts: couchdb
-  roles:
-    - andrewrothstein.couchdb-cluster
-```
-
-License
--------
-
-MIT
-
-Author Information
-------------------
-
-Andrew Rothstein <andrew.rothstein@gmail.com>
+Inlined from [dimagi/ansible-couchdb-cluster](https://github.com/dimagi/ansible-couchdb-cluster)
+at c2ba167, a fork of andrewrothstein/ansible-couchdb-cluster. See
+[LICENSE](LICENSE).

@@ -21,3 +21,13 @@
         path: /opt/couchdb/etc/local.d
         state: directory
         mode: "0755"
+
+    # Hosts set up before the role stopped writing these files still have
+    # them. The role's "Remove config files for unused features" task
+    # deletes them, and verify.yml checks that it did.
+    - name: Create config files for unused features
+      ansible.builtin.copy:
+        dest: "/opt/couchdb/etc/local.d/{{ item }}"
+        content: ""
+        mode: "0640"
+      loop: "{{ unused_config_files }}"
