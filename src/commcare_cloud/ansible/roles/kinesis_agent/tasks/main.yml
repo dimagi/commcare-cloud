@@ -31,7 +31,7 @@
       fail:
         msg: "kinesis-agent install failed: {{ install_task.stderr | default('') }}"
 
-  when: (kinesis_flows | length) and git_task.changed
+  when: (kinesis_flows | length) and git_task.changed and not ansible_check_mode
   tags: kinesis-agent
 
 - name: Install, configure kinesis-agent

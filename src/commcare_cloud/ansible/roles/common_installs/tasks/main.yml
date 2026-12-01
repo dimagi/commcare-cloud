@@ -92,6 +92,10 @@
   community.general.snap:
     name: [astral-uv]
     classic: true
+  register: install_uv
+  until: install_uv is succeeded
+  retries: 4
+  delay: 2
 
 - name: Install pip packages
   become: yes
