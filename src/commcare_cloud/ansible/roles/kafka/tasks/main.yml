@@ -93,15 +93,8 @@
     name: /etc/systemd/system/kafka.service
     state: absent
 
-# Allows to excecute task only when a tag is specified: https://serverfault.com/a/748864
-- name: No-op task to support tag-only execution
-  command: /bin/true
-  changed_when: false
-  register: no_tags
-
 - name: start Kafka service
-  service: name=kafka-server enabled=yes state=started
-  when: no_tags is not defined
+  systemd: name=kafka-server enabled=yes state=started daemon_reload=yes
   register: kafka_service_started
   tags: after-reboot
 

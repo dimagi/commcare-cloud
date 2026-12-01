@@ -85,15 +85,8 @@
   template: src=zookeeper-server.service.j2 dest=/etc/systemd/system/zookeeper-server.service mode=0755
   notify: Restart ZooKeeper
 
-# Allows to excecute task only when a tag is specified: https://serverfault.com/a/748864
-- name: No-op task to support tag-only execution
-  command: /bin/true
-  changed_when: false
-  register: no_tags
-
 - name: start Zookeeper service
-  service: name=zookeeper-server enabled=yes state=started
-  when: no_tags is not defined
+  systemd: name=zookeeper-server enabled=yes state=started daemon_reload=yes
   register: zookeeper_service_started
   tags: after-reboot
 
