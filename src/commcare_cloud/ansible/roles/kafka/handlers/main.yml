@@ -1,0 +1,9 @@
+---
+- name: Restart Kafka
+  ansible.builtin.systemd:
+    name: kafka-server
+    enabled: true
+    state: restarted
+    daemon_reload: true
+  # Skip if the start task just started the service
+  when: kafka_service_started is not defined or kafka_service_started is not changed
