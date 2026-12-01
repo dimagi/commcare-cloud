@@ -58,8 +58,9 @@
 
 - name: Copy Kafka partition reassign Script
   get_url:
-    url: "https://raw.githubusercontent.com/dimas/kafka-reassign-tool/master/kafka-reassign-tool" 
+    url: "https://raw.githubusercontent.com/dimas/kafka-reassign-tool/cca95ef99eb1bb167e8a36036c47e5471b106bf9/kafka-reassign-tool"
     dest: "/opt/kafka/bin/kafka-reassign-tool.rb"
+    checksum: sha256:70eb999afff0fd0e4b832e3339e754c1ac06ce7fbaf4dd65bf91f394cd678c93
     mode: 0755
 
 - name: Copies kafka log4j.properties (2.X.X)
