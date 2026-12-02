@@ -172,7 +172,7 @@ servers:
     network_tier: "db-private"
     az: "a"
     volume_size: 20
-    volume_encrypted: no
+    volume_encrypted: yes
     group: "kafka"
     os: jammy
 
