@@ -1,0 +1,98 @@
+# Rolling restart of CouchDB, one node at a time.
+#
+# Before each node restarts, the playbook waits until every node is
+# connected and records each node's internal replication jobs. In AWS
+# environments it then takes the node out of the CouchDB ALB and waits
+# for in-flight requests to finish. After the restart it waits until
+# every node is connected and internal replication is back to where it
+# was, then puts the node back in the ALB and waits for it to be
+# healthy. Any failure stops the playbook.
+#
+#     cchq <env> ap couchdb2_rolling_restart.yml [--limit <pattern>]
+---
+- name: Restart CouchDB
+  hosts: couchdb2
+  become: true
+  gather_facts: false
+  serial: 1
+  any_errors_fatal: true
+  vars:
+    couchdb_url: "http://{{ inventory_hostname }}:{{ couchdb2_port }}"
+    # Environments without the ALB (e.g. development) skip the ALB steps
+    couchdb_use_alb: "{{ 'couchdb2_alb' in groups and ec2_instance_id is defined }}"
+    # The target group has the ALB's name, which is part of its DNS name
+    # in the inventory: internal-<name>-<id>.<region>.elb.amazonaws.com
+    couchdb_alb_target_group: "{{ groups['couchdb2_alb'][0] | regex_replace('^internal-(.+?)-[0-9]+[.].*$', '\\1') }}"
+  tasks:
+    - name: Wait for the cluster to be in sync before restart
+      ansible.builtin.include_tasks: partials/couchdb2_wait_for_cluster_sync.yml
+      vars:
+        couchdb_sync_phase: before
+
+    - name: Take the node out of the ALB
+      when: couchdb_use_alb
+      delegate_to: localhost
+      become: false
+      block:
+        - name: Wait for every target in the ALB to be healthy
+          community.aws.elb_target_group_info:
+            names: ["{{ couchdb_alb_target_group }}"]
+            collect_targets_health: true
+          register: couchdb_alb_health
+          until: >-
+            couchdb_alb_health.target_groups[0].targets_health_description
+            | map(attribute='target_health.state') | unique == ['healthy']
+          retries: 100
+          delay: 3
+
+        # Waits for in-flight requests to finish, up to the target group's
+        # deregistration delay (AWS default 300s)
+        - name: Deregister the node and wait for it to drain
+          community.aws.elb_target:
+            target_group_name: "{{ couchdb_alb_target_group }}"
+            target_id: "{{ ec2_instance_id }}"
+            state: absent
+            target_status: unused
+            target_status_timeout: 330
+
+    - name: Restart, then put the node back in the ALB
+      block:
+        # Through monit, which watches CouchDB, as `cchq <env> service couchdb2` does
+        - name: Restart CouchDB
+          community.general.monit:
+            name: couchdb2
+            state: restarted
+
+        - name: Wait for CouchDB to be up
+          ansible.builtin.uri:
+            url: "{{ couchdb_url }}/_up"
+          register: couchdb_up
+          until: couchdb_up.status == 200
+          retries: 100
+          delay: 3
+          check_mode: false
+
+        - name: Wait for the cluster to be in sync after restart
+          ansible.builtin.include_tasks: partials/couchdb2_wait_for_cluster_sync.yml
+          vars:
+            couchdb_sync_phase: after
+
+        - name: Register the node and wait for it to be healthy
+          community.aws.elb_target:
+            target_group_name: "{{ couchdb_alb_target_group }}"
+            target_id: "{{ ec2_instance_id }}"
+            state: present
+            target_status: healthy
+            target_status_timeout: 120
+          when: couchdb_use_alb
+          delegate_to: localhost
+          become: false
+      rescue:
+        - name: Stop with instructions for the deregistered node
+          ansible.builtin.fail:
+            msg: >-
+              The restart of {{ inventory_hostname }} failed.
+              {% if couchdb_use_alb %}The node is still deregistered from
+              the {{ couchdb_alb_target_group }} target group. Once the cause
+              is fixed, rerun this playbook with --limit {{ inventory_hostname }};
+              it restarts the node again and puts it back in the ALB.{% endif %}

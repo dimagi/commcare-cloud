@@ -374,6 +374,37 @@ class Couchdb2(MultiAnsibleService):
     }
     log_location = '/usr/local/couchdb2/couchdb/var/log/'
 
+    def execute_action(self, action, host_pattern=None, process_pattern=None):
+        if action != 'restart':
+            return super().execute_action(action, host_pattern, process_pattern)
+        # CouchDB nodes restart one at a time; the proxies restart as before
+        services = process_pattern.split(',') if process_pattern else list(self.service_process_mapping)
+        exit_code = 0
+        if 'couchdb2' in services:
+            exit_code = _rolling_restart_couchdb2(self.environment, host_pattern)
+        proxies = [s for s in services if s != 'couchdb2']
+        if exit_code == 0 and proxies:
+            try:
+                exit_code = super().execute_action(action, host_pattern, ','.join(proxies))
+            except NoHostsMatch:
+                # e.g. --limit names a CouchDB node that runs no proxy
+                if 'couchdb2' not in services:
+                    raise
+        return exit_code
+
+
+def _rolling_restart_couchdb2(environment, limit):
+    from commcare_cloud.commands.ansible.ansible_playbook import (
+        run_ansible_playbook,
+    )
+    return run_ansible_playbook(
+        playbook='couchdb2_rolling_restart.yml',
+        ansible_context=AnsibleContext(None, environment),
+        limit=limit,
+        skip_check=True,
+        quiet=True,
+    )
+
 
 class Redis(AnsibleService):
     name = 'redis'

@@ -1,0 +1,131 @@
+# Waits until every node is connected to the cluster. Then, with
+# couchdb_sync_phase:
+#
+#   before: records each node's internal replication jobs
+#   after:  waits until each node's internal replication jobs are back to
+#           the count recorded before the restart
+#
+# The CouchDB docs call a node ready once this metric "has returned to the
+# baseline from before", which may not be 0 on a busy cluster. Stopping a
+# node before replication catches up has caused documents to go missing
+# from views in the past.
+---
+- name: Get cluster membership
+  ansible.builtin.uri:
+    url: "{{ couchdb_url }}/_membership"
+    user: "{{ COUCH_USERNAME }}"
+    password: "{{ COUCH_PASSWORD }}"
+    force_basic_auth: true
+  register: couchdb_membership
+  check_mode: false
+
+- name: Show which cluster nodes are connected
+  ansible.builtin.debug:
+    msg: "{{ item }}: {{ 'connected' if item in couchdb_membership.json.all_nodes else 'not connected' }}"
+  loop: "{{ couchdb_membership.json.cluster_nodes }}"
+
+- name: Wait for all cluster nodes to be connected
+  ansible.builtin.uri:
+    url: "{{ couchdb_url }}/_membership"
+    user: "{{ COUCH_USERNAME }}"
+    password: "{{ COUCH_PASSWORD }}"
+    force_basic_auth: true
+  register: couchdb_membership_wait
+  until: >-
+    couchdb_membership_wait.json is defined
+    and couchdb_membership_wait.json.all_nodes | sort == couchdb_membership_wait.json.cluster_nodes | sort
+  retries: 100
+  delay: 3
+  check_mode: false
+  # The next task fails with the nodes that are not connected instead
+  ignore_errors: true
+  when: couchdb_membership.json.all_nodes | sort != couchdb_membership.json.cluster_nodes | sort
+
+- name: Fail if any cluster node did not connect
+  ansible.builtin.fail:
+    msg: >-
+      Cluster nodes are still not connected after 5 minutes:
+      {{ (couchdb_membership_wait.json.cluster_nodes | difference(couchdb_membership_wait.json.all_nodes) | join(', '))
+         if couchdb_membership_wait.json is defined else 'no response from ' ~ inventory_hostname }}
+  when: couchdb_membership_wait is failed
+
+- name: Get internal replication jobs on every node
+  ansible.builtin.uri:
+    url: "{{ couchdb_url }}/_node/{{ item }}/_system"
+    user: "{{ COUCH_USERNAME }}"
+    password: "{{ COUCH_PASSWORD }}"
+    force_basic_auth: true
+  loop: "{{ couchdb_membership.json.cluster_nodes }}"
+  register: couchdb_system
+  check_mode: false
+
+- name: Record internal replication jobs before restart
+  ansible.builtin.set_fact:
+    couchdb_replication_baseline: >-
+      {{ dict(couchdb_system.results | map(attribute='item')
+              | zip(couchdb_system.results | map(attribute='json.internal_replication_jobs'))) }}
+  when: couchdb_sync_phase == 'before'
+
+- name: Show internal replication jobs on every node
+  ansible.builtin.debug:
+    msg: "{{ item.item }}: {{ item.json.internal_replication_jobs }} internal replication jobs{{ couchdb_replication_before }}"
+  loop: "{{ couchdb_system.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  vars:
+    couchdb_replication_before: >-
+      {{ ' (%s before restart)' % couchdb_replication_baseline[item.item] | default(0)
+         if couchdb_sync_phase == 'after' else '' }}
+
+- name: Find nodes with more internal replication jobs than before restart
+  ansible.builtin.set_fact:
+    couchdb_replication_behind: >-
+      {%- set behind = [] -%}
+      {%- for result in couchdb_system.results -%}
+      {%- if result.json.internal_replication_jobs > couchdb_replication_baseline[result.item] | default(0) -%}
+      {{- behind.append(result.item) or '' -}}
+      {%- endif -%}
+      {%- endfor -%}
+      {{ behind }}
+  when: couchdb_sync_phase == 'after'
+
+- name: Show where to watch replication catch up
+  ansible.builtin.debug:
+    msg: >-
+      Waiting for internal replication to return to its count from before
+      the restart on {{ couchdb_replication_behind | join(', ') }}. To watch
+      it, see Internal Replication Jobs on the CouchDB dashboard in Datadog.
+  when: couchdb_sync_phase == 'after' and couchdb_replication_behind
+
+- name: Wait for internal replication to catch up
+  ansible.builtin.uri:
+    url: "{{ couchdb_url }}/_node/{{ item }}/_system"
+    user: "{{ COUCH_USERNAME }}"
+    password: "{{ COUCH_PASSWORD }}"
+    force_basic_auth: true
+  loop: "{{ couchdb_replication_behind | default([]) }}"
+  register: couchdb_replication_wait
+  until: >-
+    couchdb_replication_wait.json is defined
+    and couchdb_replication_wait.json.internal_replication_jobs <= couchdb_replication_baseline[item] | default(0)
+  retries: 200
+  delay: 3
+  check_mode: false
+  # The next task fails with the job counts instead
+  ignore_errors: true
+  when: couchdb_sync_phase == 'after'
+
+- name: Fail if internal replication did not catch up
+  ansible.builtin.fail:
+    msg: >-
+      Internal replication jobs have not returned to their count from
+      before the restart after 10 minutes:
+      {% for node, count, before in couchdb_replication_lag %}{{ node }}: {{ count }} ({{ before }} before restart){{ '' if loop.last else ', ' }}{% endfor %}
+  when: couchdb_replication_wait is failed
+  vars:
+    couchdb_replication_failed: "{{ couchdb_replication_wait.results | select('failed') | list }}"
+    couchdb_replication_lag: >-
+      {{ couchdb_replication_failed | map(attribute='item')
+         | zip(couchdb_replication_failed | map(attribute='json.internal_replication_jobs', default='no response'),
+               couchdb_replication_failed | map(attribute='item') | map('extract', couchdb_replication_baseline))
+         | list }}
