@@ -1,7 +1,21 @@
 ---
 - name: restart couchdb2
   service: name={{ couchdb_service_name }} state=restarted
-  when: "'couchdb_extras' not in ansible_run_tags"
+  when:
+    - "'couchdb_extras' not in ansible_run_tags"
+    - groups.couchdb2 | length == 1
+
+- name: Warn that CouchDB needs a rolling restart
+  ansible.builtin.debug:
+    msg: >-
+      CouchDB config changed and needs to be restarted. To apply the
+      change, follow the documented rolling restart procedure at
+      https://commcare-cloud.readthedocs.io/en/latest/services/couchdb.html#rolling-restart
+  run_once: true
+  when:
+    - "'couchdb_extras' not in ansible_run_tags"
+    - groups.couchdb2 | length > 1
+  listen: restart couchdb2
 
 - name: start couchdb2
   service: name={{ couchdb_service_name }} state=started
