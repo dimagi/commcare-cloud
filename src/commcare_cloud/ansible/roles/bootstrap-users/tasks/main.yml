@@ -82,6 +82,8 @@
     owner: ansible
     group: "{{ dev_group }}"
     state: touch
+    access_time: preserve
+    modification_time: preserve
   when: inventory_hostname in groups.get('control', [])
 
 - name: Rotate ansible log
