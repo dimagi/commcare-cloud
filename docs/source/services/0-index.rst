@@ -10,6 +10,7 @@ CommCare HQ uses many services such as Django, PostgreSQL, BlobDB, Kafka and man
 
    /services/postgresql/postgresql
    /services/blobdb/blobdb
+   /services/couchdb
    /services/nginx/nginx
    /services/kafka
    /services/pillowtop
