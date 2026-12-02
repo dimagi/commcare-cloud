@@ -111,7 +111,7 @@ TWO_FACTOR_GATEWAY_ENABLED: True
 REDIS_BROKER_HOST: 'broker.bk-production.commcare.local'
 
 s3_blob_db_enabled: yes
-s3_blob_db_url: "https://s3.amazonaws.com"
+s3_blob_db_url: "https://s3.us-east-2.amazonaws.com"
 s3_blob_db_s3_bucket: 'dimagi-commcare-backup-production-blobdb'
 s3_blob_db_max_pool_connections: 100
 
