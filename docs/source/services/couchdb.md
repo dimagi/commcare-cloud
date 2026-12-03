@@ -11,6 +11,7 @@ each host in the `couchdb2` inventory group.
     which is a rolling restart that upgrades each node
   - [Maintenance mode](https://docs.couchdb.org/en/stable/cluster/sharding.html#set-the-target-node-to-true-maintenance-mode)
   - [Monitoring internal replication](https://docs.couchdb.org/en/stable/cluster/sharding.html#monitor-internal-replication-to-ensure-up-to-date-shard-s)
+  - [Server administrators](https://docs.couchdb.org/en/stable/config/auth.html)
 
 ## Restarting CouchDB
 
@@ -26,6 +27,7 @@ A single-node CouchDB, such as in a development environment, is restarted by
 `cchq <env> service couchdb2 restart`. CouchDB is unavailable during the
 restart.
 
+(rolling-restart)=
 ### Rolling restart
 
 #### Before you start
@@ -163,3 +165,83 @@ restart.
    ```sh
    cchq $env django-manage check_services
    ```
+
+## Changing the admin password
+
+`deploy-stack` writes the `COUCH_PASSWORD` secret to `admins.ini` on each node,
+but CouchDB reads that file only when it starts. On a cluster, `deploy-stack`
+doesn't restart CouchDB, so the nodes keep the old password. If you change the
+secret and run `deploy-stack`, it fails at the "Add nodes" task with a 401.
+
+Instead, change the password on each running node first, using the old
+password. CouchDB applies the change without a restart.
+
+CommCare HQ fails to authenticate to CouchDB from step 4 until its services
+restart in step 6, so do steps 4 to 6 together.
+
+1. Set these variables on the control machine, before you change the secret:
+
+   ```sh
+   env=<env>
+   username=$(cchq $env secrets view COUCH_USERNAME)
+   old_password=$(cchq $env secrets view COUCH_PASSWORD)
+   ```
+
+2. Get the IP address of each node:
+
+   ```sh
+   nodes=$(curl -s -u "$username:$old_password" http://<NODE_IP>:15984/_membership \
+     | jq -r '.cluster_nodes[] | sub("^couchdb@"; "")')
+   echo $nodes
+   ```
+
+3. Set the new password in the secret:
+
+   ```sh
+   cchq $env secrets edit COUCH_PASSWORD
+   new_password=$(cchq $env secrets view COUCH_PASSWORD)
+   ```
+
+4. Change the password on each node. Each node has its own admin config, so
+   send the change to every node at its own address.
+
+   ```sh
+   for node in $nodes; do
+     curl -s -X PUT -u "$username:$old_password" \
+       http://$node:15984/_node/_local/_config/admins/$username \
+       -d "$(jq -n --arg p "$new_password" '$p')"
+   done
+   ```
+
+   Then check that each node accepts the new password. Each line should show
+   `["_admin"]`.
+
+   ```sh
+   for node in $nodes; do
+     echo "$node $(curl -s -u "$username:$new_password" http://$node:15984/_session | jq -c .userCtx.roles)"
+   done
+   ```
+
+5. Update CommCare HQ's config with the new password:
+
+   ```sh
+   cchq $env update-config
+   ```
+
+6. Restart CommCare HQ's services:
+
+   ```sh
+   cchq $env service commcare restart
+   ```
+
+7. Write the new password to `admins.ini` on each node:
+
+   ```sh
+   cchq $env deploy-stack --tags=couchdb2
+   ```
+
+   It prints the warning to do a rolling restart.
+
+8. Do a [rolling restart](#rolling-restart), using the new password. After the
+   restart, each node loads the password from `admins.ini`, the file
+   `deploy-stack` manages, rather than from the change made in step 4.
