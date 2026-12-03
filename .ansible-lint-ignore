@@ -71,7 +71,6 @@ src/commcare_cloud/ansible/deploy_hq.yml var-naming[no-role-prefix] skip
 src/commcare_cloud/ansible/deploy_http_proxy.yml yaml[truthy] skip
 src/commcare_cloud/ansible/deploy_kafka.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/deploy_kafka.yml name[casing] skip
-src/commcare_cloud/ansible/deploy_kafka.yml schema[playbook] skip
 src/commcare_cloud/ansible/deploy_localsettings.yml name[play] skip
 src/commcare_cloud/ansible/deploy_logstash.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/deploy_logstash.yml fqcn[action] skip
@@ -159,7 +158,6 @@ src/commcare_cloud/ansible/letsencrypt_cert.yml yaml[indentation] skip
 src/commcare_cloud/ansible/letsencrypt_cert.yml yaml[line-length] skip
 src/commcare_cloud/ansible/letsencrypt_cert.yml yaml[truthy] skip
 src/commcare_cloud/ansible/migrate_on_fresh_install.yml fqcn[action] skip
-src/commcare_cloud/ansible/migrate_on_fresh_install.yml schema[playbook] skip
 src/commcare_cloud/ansible/migrate_on_fresh_install.yml yaml[truthy] skip
 src/commcare_cloud/ansible/partials/couchdb2_proxy_haproxy.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/partials/couchdb2_proxy_haproxy.yml yaml[indentation] skip

@@ -10,7 +10,7 @@
         app_path: "{{ code_home }}"
         virtualenv: "{{ virtualenv_home }}"
       environment:
-        CCHQ_IS_FRESH_INSTALL: 1
+        CCHQ_IS_FRESH_INSTALL: "1"
       when: CCHQ_IS_FRESH_INSTALL is defined and CCHQ_IS_FRESH_INSTALL
     - name: Configure Pl/Proxy cluster
       become: yes

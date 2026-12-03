@@ -17,7 +17,7 @@
   hosts: kafka
   become: true
   environment:
-    JMX_PORT: 9999
+    JMX_PORT: "9999"
   roles:
     - {role: kafka, tags: 'kafka'}
 
