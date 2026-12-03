@@ -95,9 +95,8 @@ src/commcare_cloud/ansible/deploy_postgres.yml name[casing] skip
 src/commcare_cloud/ansible/deploy_postgres.yml name[missing] skip
 src/commcare_cloud/ansible/deploy_postgres.yml name[play] skip
 src/commcare_cloud/ansible/deploy_postgres.yml no-free-form skip
-src/commcare_cloud/ansible/deploy_postgres.yml schema[playbook] skip
 src/commcare_cloud/ansible/deploy_postgres.yml var-naming[no-role-prefix] skip
-src/commcare_cloud/ansible/deploy_postgres.yml var-naming[non-string] skip
+src/commcare_cloud/ansible/deploy_postgres.yml var-naming[pattern] skip
 src/commcare_cloud/ansible/deploy_postgres.yml yaml[truthy] skip
 src/commcare_cloud/ansible/deploy_proxy.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/deploy_proxy.yml jinja[spacing] skip
@@ -107,8 +106,6 @@ src/commcare_cloud/ansible/deploy_proxy.yml var-naming[no-role-prefix] skip
 src/commcare_cloud/ansible/deploy_proxy.yml yaml[indentation] skip
 src/commcare_cloud/ansible/deploy_proxy.yml yaml[truthy] skip
 src/commcare_cloud/ansible/deploy_redis.yml name[casing] skip
-src/commcare_cloud/ansible/deploy_redis.yml schema[playbook] skip
-src/commcare_cloud/ansible/deploy_redis.yml var-naming[non-string] skip
 src/commcare_cloud/ansible/deploy_redis.yml yaml[indentation] skip
 src/commcare_cloud/ansible/deploy_redis.yml yaml[truthy] skip
 src/commcare_cloud/ansible/deploy_sentry.yml yaml[indentation] skip
@@ -300,8 +297,6 @@ src/commcare_cloud/ansible/roles/commcare-audit/tasks/filesystem_health.yml jinj
 src/commcare_cloud/ansible/roles/commcare-audit/tasks/filesystem_health.yml partial-become[task] skip
 src/commcare_cloud/ansible/roles/commcare-audit/tasks/main.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/roles/commcare-audit/tasks/main.yml partial-become[task] skip
-src/commcare_cloud/ansible/roles/commcare-audit/tasks/main.yml schema[tasks] skip
-src/commcare_cloud/ansible/roles/commcare-audit/tasks/main.yml var-naming[non-string] skip
 src/commcare_cloud/ansible/roles/commcarehq/defaults/main.yml var-naming[no-role-prefix] skip
 src/commcare_cloud/ansible/roles/commcarehq/tasks/celery.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/roles/commcarehq/tasks/celery.yml name[casing] skip
@@ -984,16 +979,13 @@ src/commcare_cloud/ansible/setup_bidirectional_auth.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/setup_bidirectional_auth.yml jinja[spacing] skip
 src/commcare_cloud/ansible/setup_bidirectional_auth.yml name[missing] skip
 src/commcare_cloud/ansible/setup_bidirectional_auth.yml name[template] skip
-src/commcare_cloud/ansible/setup_bidirectional_auth.yml schema[playbook] skip
-src/commcare_cloud/ansible/setup_bidirectional_auth.yml var-naming[non-string] skip
+src/commcare_cloud/ansible/setup_bidirectional_auth.yml var-naming[pattern] skip
 src/commcare_cloud/ansible/setup_bidirectional_auth.yml yaml[truthy] skip
 src/commcare_cloud/ansible/setup_devops_scripts.yml yaml[trailing-spaces] skip
 src/commcare_cloud/ansible/setup_pg_logical_replication.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/setup_pg_logical_replication.yml fqcn[action] skip
 src/commcare_cloud/ansible/setup_pg_logical_replication.yml jinja[spacing] skip
 src/commcare_cloud/ansible/setup_pg_logical_replication.yml name[play] skip
-src/commcare_cloud/ansible/setup_pg_logical_replication.yml schema[playbook] skip
-src/commcare_cloud/ansible/setup_pg_logical_replication.yml var-naming[non-string] skip
 src/commcare_cloud/ansible/setup_pg_logical_replication.yml yaml[line-length] skip
 src/commcare_cloud/ansible/setup_pg_logical_replication.yml yaml[truthy] skip
 src/commcare_cloud/ansible/setup_pg_standby.yml command-instead-of-shell skip

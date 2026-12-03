@@ -39,37 +39,37 @@
   vars_files:
     - roles/postgresql_base/defaults/main.yml
   vars:
-    - form_processor_replication_tables:
-        - table_name: form_processor_xforminstancesql
-          hash_fn: "hash_string(form_id, ''siphash24'')"
-        - table_name: form_processor_xformoperationsql
-          hash_fn: "hash_string(form_id, ''siphash24'')"
-        - table_name: form_processor_xformattachmentsql
-          hash_fn: "hash_string(form_id, ''siphash24'')"
-        - table_name: form_processor_commcarecasesql
-          hash_fn: "hash_string(case_id, ''siphash24'')"
-        - table_name: form_processor_commcarecaseindexsql
-          hash_fn: "hash_string(case_id, ''siphash24'')"
-        - table_name: form_processor_caseattachmentsql
-          hash_fn: "hash_string(case_id, ''siphash24'')"
-        - table_name: form_processor_casetransaction
-          hash_fn: "hash_string(case_id, ''siphash24'')"
-        - table_name: form_processor_ledgervalue
-          hash_fn: "hash_string(case_id, ''siphash24'')"
-        - table_name: form_processor_ledgertransaction
-          hash_fn: "hash_string(case_id, ''siphash24'')"
-        - table_name: scheduling_casealertscheduleinstance
-          hash_fn: "hash_string(case_id, ''siphash24'')"
-        - table_name: scheduling_casetimedscheduleinstance
-          hash_fn: "hash_string(case_id, ''siphash24'')"
-        - table_name: scheduling_alertscheduleinstance
-          hash_fn: "hash_string(decode(replace(schedule_instance_id::text, ''-'', ''''), ''hex''), ''siphash24'')"
-        - table_name: scheduling_timedscheduleinstance
-          hash_fn: "hash_string(decode(replace(schedule_instance_id::text, ''-'', ''''), ''hex''), ''siphash24'')"
-        - table_name: blobs_blobmeta
-          hash_fn: "hash_string(parent_id, ''siphash24'')"
-        - table_name: blobs_deletedblobmeta
-          hash_fn: "hash_string(parent_id, ''siphash24'')"
+    form_processor_replication_tables:
+      - table_name: form_processor_xforminstancesql
+        hash_fn: "hash_string(form_id, ''siphash24'')"
+      - table_name: form_processor_xformoperationsql
+        hash_fn: "hash_string(form_id, ''siphash24'')"
+      - table_name: form_processor_xformattachmentsql
+        hash_fn: "hash_string(form_id, ''siphash24'')"
+      - table_name: form_processor_commcarecasesql
+        hash_fn: "hash_string(case_id, ''siphash24'')"
+      - table_name: form_processor_commcarecaseindexsql
+        hash_fn: "hash_string(case_id, ''siphash24'')"
+      - table_name: form_processor_caseattachmentsql
+        hash_fn: "hash_string(case_id, ''siphash24'')"
+      - table_name: form_processor_casetransaction
+        hash_fn: "hash_string(case_id, ''siphash24'')"
+      - table_name: form_processor_ledgervalue
+        hash_fn: "hash_string(case_id, ''siphash24'')"
+      - table_name: form_processor_ledgertransaction
+        hash_fn: "hash_string(case_id, ''siphash24'')"
+      - table_name: scheduling_casealertscheduleinstance
+        hash_fn: "hash_string(case_id, ''siphash24'')"
+      - table_name: scheduling_casetimedscheduleinstance
+        hash_fn: "hash_string(case_id, ''siphash24'')"
+      - table_name: scheduling_alertscheduleinstance
+        hash_fn: "hash_string(decode(replace(schedule_instance_id::text, ''-'', ''''), ''hex''), ''siphash24'')"
+      - table_name: scheduling_timedscheduleinstance
+        hash_fn: "hash_string(decode(replace(schedule_instance_id::text, ''-'', ''''), ''hex''), ''siphash24'')"
+      - table_name: blobs_blobmeta
+        hash_fn: "hash_string(parent_id, ''siphash24'')"
+      - table_name: blobs_deletedblobmeta
+        hash_fn: "hash_string(parent_id, ''siphash24'')"
   tasks:
     - name: Create node
       postgresql_query:
