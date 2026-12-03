@@ -268,6 +268,9 @@ module `community.general.monit` instead of a collection.
 Acceptance: necessity decision recorded; a compat-matrix entry per surviving
 collection.
 Ticket: [SAAS-20608](https://dimagi.atlassian.net/browse/SAAS-20608) (Won't Fix, folded into #26; meta fix in #17)
+Outcome: `dimagi.commcare_logstash` was vendored into the `logstash` role
+([#7032](https://github.com/dimagi/commcare-cloud/pull/7032)), and #26 drops the
+`community.general` pin, which leaves `requirements.yml` with no collections.
 
 #### 13. Removed-collection audit (collections dropped v5–v14)
 The repo uses short module names (FQCN is ~6 tasks total), so grep the *short
@@ -290,6 +293,13 @@ covers the survivors: `DavidWittman.redis`, `sansible.logstash`, the
 `andrewrothstein.*` couchdb roles.
 Acceptance: role compat matrix complete; orphaned pins removed or justified.
 Ticket: [SAAS-20610](https://dimagi.atlassian.net/browse/SAAS-20610) (Won't Fix, folded into #27)
+Outcome: `sansible.logstash` and its transitive `sansible.java` /
+`sansible.users_and_groups` are vendored
+([#7027](https://github.com/dimagi/commcare-cloud/pull/7027),
+[#7026](https://github.com/dimagi/commcare-cloud/pull/7026),
+[#7032](https://github.com/dimagi/commcare-cloud/pull/7032)). The
+`andrewrothstein.*` couchdb roles are inlined as `couchdb2-config` in
+[#7046](https://github.com/dimagi/commcare-cloud/pull/7046) (in review).
 
 #### 15. Vendor or replace `tmpreaper`
 Abandoned but trivial (`ANXS/tmpreaper`, dead since 2017); used by
@@ -319,7 +329,8 @@ Ticket: [SAAS-20612](https://dimagi.atlassian.net/browse/SAAS-20612) (Won't Fix 
 13, all in `ping.yml`; removed in core 2.14. Also fix the `collections:`
 entry in `roles/formplayer/meta/main.yml` (from #12).
 Acceptance: none remain; lint clean.
-Ticket: [SAAS-20613](https://dimagi.atlassian.net/browse/SAAS-20613)
+Ticket: [SAAS-20613](https://dimagi.atlassian.net/browse/SAAS-20613), done
+([#7023](https://github.com/dimagi/commcare-cloud/pull/7023))
 
 #### 18. Convert `with_*` to `loop:`
 Largest change: ~125 across ~21 files. Add appropriate filters/`lookup`.
@@ -366,7 +377,8 @@ Depends: 9.
 #### 22. Fix ansible.cfg Galaxy URL
 `old-galaxy.ansible.com` → `galaxy.ansible.com`.
 Acceptance: galaxy installs resolve.
-Ticket: [SAAS-20614](https://dimagi.atlassian.net/browse/SAAS-20614)
+Ticket: [SAAS-20614](https://dimagi.atlassian.net/browse/SAAS-20614) (Won't
+Fix, done in #26)
 
 #### 23. Update custom plugins/modules for the newer core API
 `module_utils._text` → `module_utils.common.text.converters`; `logging.warn` →
@@ -374,12 +386,18 @@ Ticket: [SAAS-20614](https://dimagi.atlassian.net/browse/SAAS-20614)
 `AnsibleModule`. Files: `plugins/inventory/csv.py`,
 `plugins/lookup/cchq_aws_secret.py`, `library/*`.
 Acceptance: import/run on target core; `test_csv_inventory.py` passes.
+Progress: #26 switches `cchq_aws_secret.py` from `aws_secret` to
+`secretsmanager_secret` and sets `#!/usr/bin/python` on the `library/`
+modules. Remaining: the `module_utils._text` import in `csv.py` and the two
+`logging.warn` calls in `cchq_aws_secret.py`. Python 3.13 removed
+`logging.warn`, so this blocks #31 (and the 3.14 option in #28).
 
 #### 24. Audit in-code `ansible.*` imports + version gate
 Review CLI imports (`InventoryManager`, `DataLoader`, `VariableManager`,
 vault/dumper helpers) for API drift; raise `min_ansible_version` (currently
 `2.10.0`) on each step.
 Acceptance: CLI imports succeed per target core; gate matches shipped version.
+Progress: #26 raises `min_ansible_version` to `2.17.0`.
 
 #### 25. Audit Ansible 13/core-2.20 behavior changes
 Prefer `ansible_facts.*` over bare `ansible_*` facts (`INJECT_FACTS_AS_VARS`
@@ -414,6 +432,19 @@ Acceptance: core 2.17 installs; `deploy_hq.yml` syntax-check green; full suite
 Fallback: bisect via 6/8 if failures are hard to localize.
 Depends: 17, 22, and fixes the bump branch surfaces.
 Ticket: [SAAS-20615](https://dimagi.atlassian.net/browse/SAAS-20615)
+Status: in review ([#7047](https://github.com/dimagi/commcare-cloud/pull/7047),
+CI green). Fixes landed on `master` first:
+[#7027](https://github.com/dimagi/commcare-cloud/pull/7027) and
+[#7026](https://github.com/dimagi/commcare-cloud/pull/7026) (vendor the
+`sansible` roles that used bare `include:`, removed in core 2.16),
+[#7032](https://github.com/dimagi/commcare-cloud/pull/7032) (vendor and merge
+the logstash roles), and
+[#7040](https://github.com/dimagi/commcare-cloud/pull/7040) (clean
+`deploy-stack` check mode on staging; sorted ES seed hosts).
+Follow-up: violations of the new ansible-lint 26 rules are recorded in
+`.ansible-lint-ignore`; fix them as
+[SAAS-19980](https://dimagi.atlassian.net/browse/SAAS-19980) did for the 5.4.0
+baseline.
 
 #### 27. Re-pin surviving standalone roles + re-test
 Bump the still-maintained roles to their newest releases and re-test on core
@@ -425,6 +456,12 @@ and couchdb roles; pins updated. Development has no `logproxy` group, so
 nothing runs `sansible.logstash`: test it on staging, or add a `logproxy` host
 to development first.
 Depends: 26.
+Status: little is left. `sansible.logstash` is vendored (#7032), the
+`andrewrothstein.*` roles are removed in
+[#7046](https://github.com/dimagi/commcare-cloud/pull/7046) (in review), and
+`DavidWittman.redis` 1.2.12 is already its newest release. The #26 test runs
+covered redis, tmpreaper and ansible-logrotate on Ansible 10. Close this when
+#7046 merges.
 
 #### 28. Controller Python 3.10 → 3.12
 3.12 is the latest Python explicitly supported by Ansible 10–12. Raise
@@ -542,13 +579,13 @@ against GitHub archived flag + last push, June 2026):
 | `gantsign.golang` | gantsign/ansible-role-golang | active | rel 3.5.0 (2025-04) | transitive dep of the collection's Go-exporter roles — removed with it (#5); only the monitoring stack used it |
 | `dimagi.commcare_prometheus` | dimagi/commcare-prometheus | Dimagi, stale | rel 0.1.10 (**2020-10**) | only consumed by `deploy_prometheus.yml` → removed (#5) |
 | `DavidWittman.redis` | DavidWittman/ansible-redis | semi-active | rel 1.2.12 (2024-01), 57 open issues | re-test on target core; bump if needed (#27) |
-| `sansible.logstash` | sansible/logstash | low activity | v2.4.4 | re-test on target core (#27) |
-| `andrewrothstein.couchdb` | andrewrothstein/ansible-couchdb | maintained | 2024-06 (SHA-pinned, no releases) | re-test; keep SHA pin (#27) |
-| `andrewrothstein.couchdb-cluster-*` | dimagi/ansible-couchdb-cluster | Dimagi fork | 2023-03 (SHA-pinned) | we own it — fix forward if it breaks (#27) |
+| `sansible.logstash` | sansible/logstash | low activity | v2.4.4 | vendored and merged into `roles/logstash` (#7032), with its deps `sansible.java` (#7027) and `sansible.users_and_groups` (#7026) |
+| `andrewrothstein.couchdb` | andrewrothstein/ansible-couchdb | maintained | 2024-06 (SHA-pinned, no releases) | removed, unused (#7046, in review) |
+| `andrewrothstein.couchdb-cluster-*` | dimagi/ansible-couchdb-cluster | Dimagi fork | 2023-03 (SHA-pinned) | `-apt` inlined as `roles/couchdb2-config`, `-src` removed (#7046, in review) |
 | `tmpreaper` (`ANXS/tmpreaper`) | ANXS/tmpreaper | **DEAD** | **2017-07** | trivial role — vendor or replace (#15) |
 | `ansible-logrotate` | nickhammond/ansible-logrotate | **DEAD** | **2018-10** (v0.0.5) | trivial role — vendor or replace (#16) |
-| `dimagi.commcare_logstash` | dimagi/commcare-logstash | Dimagi | 2022-01 (0.9.5) | re-test; we own it (#12) |
-| `community.general` | (collection) | active | pinned 7.4.0 | drop the pin at #26; Ansible 10.7.0 bundles 9.5.2 |
+| `dimagi.commcare_logstash` | dimagi/commcare-logstash | Dimagi | 2022-01 (0.9.5) | vendored into `roles/logstash` (#7032) |
+| `community.general` | (collection) | active | pinned 7.4.0 | pin dropped in #26 (#7047, in review); Ansible 10.7.0 bundles 9.5.2 |
 
 ## Appendix C: Module coverage and test priority
 
@@ -566,7 +603,9 @@ coverage tickets merged since. Two checks run role code:
   `formplayer.rollback`
   ([SAAS-20372](https://dimagi.atlassian.net/browse/SAAS-20372)) and
   `ecryptfs.datavol`
-  ([SAAS-20373](https://dimagi.atlassian.net/browse/SAAS-20373)).
+  ([SAAS-20373](https://dimagi.atlassian.net/browse/SAAS-20373)). The vendored
+  roles added `sansible_java.default` (#7027) and `logstash.default` (#7032);
+  `couchdb2-config.default` is in review (#7046).
   keystore is Won't Fix (one `copy` task). pg_repack and sentry are Won't Fix
   (see below).
 - **Vagrant** runs `deploy-stack` against `environments/development` on Ubuntu
