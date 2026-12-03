@@ -34,7 +34,9 @@
 
     - name: install cchq sites
       include_role:
-        name: {name: nginx, tags: nginx_sites}
+        name: nginx
+        apply:
+          tags: nginx_sites
         tasks_from: site
       with_items:
         - {name: cchq_http, vars_file: cchq_http}
@@ -45,7 +47,9 @@
 
     - name: install no www redirect sites
       include_role:
-        name: {name: nginx, tags: nginx_sites}
+        name: nginx
+        apply:
+          tags: nginx_sites
         tasks_from: set_site_present
       vars:
         site_present: "{{ NO_WWW_SITE_HOST|default(None) is not none }}"
@@ -58,7 +62,9 @@
 
     - name: install j2me http site
       include_role:
-        name: {name: nginx, tags: nginx_sites}
+        name: nginx
+        apply:
+          tags: nginx_sites
         tasks_from: set_site_present
       vars:
         site_present: "{{ J2ME_SITE_HOST|default(None) is not none }}"
@@ -70,7 +76,9 @@
 
     - name: remove obsolete sites
       include_role:
-        name: {name: nginx, tags: [nginx_sites, drop_old_sites]}
+        name: nginx
+        apply:
+          tags: [nginx_sites, drop_old_sites]
         tasks_from: set_site_present
       vars:
         site_present: False

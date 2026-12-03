@@ -7,7 +7,6 @@
 # Violations that predate the upgrade to ansible-lint 26. Each line is
 # `<path> <rule> skip`, so a file listed here may have any number of
 # violations of that rule. Fix them, then regenerate this file.
-src/commcare_cloud/ansible load-failure skip
 src/commcare_cloud/ansible/cleanup_deleted_dns_records_nginx.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/cleanup_deleted_dns_records_nginx.yml name[missing] skip
 src/commcare_cloud/ansible/cleanup_deleted_dns_records_nginx.yml var-naming[no-role-prefix] skip
@@ -101,6 +100,7 @@ src/commcare_cloud/ansible/deploy_proxy.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/deploy_proxy.yml jinja[spacing] skip
 src/commcare_cloud/ansible/deploy_proxy.yml name[casing] skip
 src/commcare_cloud/ansible/deploy_proxy.yml no-free-form skip
+src/commcare_cloud/ansible/deploy_proxy.yml var-naming[no-role-prefix] skip
 src/commcare_cloud/ansible/deploy_proxy.yml yaml[indentation] skip
 src/commcare_cloud/ansible/deploy_proxy.yml yaml[truthy] skip
 src/commcare_cloud/ansible/deploy_redis.yml name[casing] skip
