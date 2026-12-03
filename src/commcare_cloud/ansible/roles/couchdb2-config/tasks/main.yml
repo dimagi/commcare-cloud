@@ -26,6 +26,7 @@
     - cluster.ini
     - compactions.ini
     - query_server_config.ini
+  notify: restart couchdb2  # couchdb2's handler
 
 - name: Write CouchDB vm.args
   become: true
@@ -49,3 +50,4 @@
     - httpd_proxies.ini
     - log.ini
     - ssl.ini
+  notify: restart couchdb2  # couchdb2's handler
