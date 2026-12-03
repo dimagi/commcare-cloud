@@ -103,9 +103,8 @@
     # Certbot auto installs this cron file,
     # but we want to replace it with our own
     - name: Remove default certbot cron
-      cron:
-        cron_file: certbot
-        user: root
+      file:
+        path: /etc/cron.d/certbot
         state: absent
 
     - name: Add custom_certbot cron
@@ -119,7 +118,6 @@
 
     # Cleanup
     - name: Remove "Reload Nginx to reread SSL" cron job
-      cron:
+      file:
+        path: /etc/cron.d/nginx_ssl_reread
         state: absent
-        user: root
-        cron_file: nginx_ssl_reread

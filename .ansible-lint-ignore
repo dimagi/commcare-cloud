@@ -145,7 +145,6 @@ src/commcare_cloud/ansible/host_group_aliases.yml jinja[spacing] skip
 src/commcare_cloud/ansible/host_group_aliases.yml yaml[truthy] skip
 src/commcare_cloud/ansible/hq_rolling_restart.yml command-instead-of-module skip
 src/commcare_cloud/ansible/hq_rolling_restart.yml fqcn[action-core] skip
-src/commcare_cloud/ansible/letsencrypt_cert.yml args[module] skip
 src/commcare_cloud/ansible/letsencrypt_cert.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/letsencrypt_cert.yml fqcn[action] skip
 src/commcare_cloud/ansible/letsencrypt_cert.yml jinja[spacing] skip
