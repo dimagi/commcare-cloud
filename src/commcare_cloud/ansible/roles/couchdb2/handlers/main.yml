@@ -17,9 +17,6 @@
     - groups.couchdb2 | length > 1
   listen: restart couchdb2
 
-- name: start couchdb2
-  service: name={{ couchdb_service_name }} state=started
-
 - name: stop couchdb2
   service: name={{ couchdb_service_name }} state=stopped
 

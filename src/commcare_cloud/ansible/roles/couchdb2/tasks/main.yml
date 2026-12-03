@@ -36,14 +36,15 @@
     state: absent
   notify: restart couchdb2
 
-- name: Start couchdb2
-  command: /bin/true
-  notify: start couchdb2
-  tags:
-    - after-reboot
-
 - name: Flush handlers
   meta: flush_handlers
+
+- name: Start couchdb2
+  service:
+    name: "{{ couchdb_service_name }}"
+    state: started
+  tags:
+    - after-reboot
 
 - name: Add nodes
   no_log: true
@@ -199,12 +200,13 @@
   tags:
     - monit
 
-- name: Start monit
-  command: /bin/true
-  notify: start monit
-
 - name: Flush handlers
   meta: flush_handlers
+
+- name: Start monit
+  service:
+    name: monit
+    state: started
 
 - name: Enable monit monitoring for couchdb2
   monit:
