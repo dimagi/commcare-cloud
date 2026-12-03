@@ -300,7 +300,7 @@ Outcome: `sansible.logstash` and its transitive `sansible.java` /
 [#7026](https://github.com/dimagi/commcare-cloud/pull/7026),
 [#7032](https://github.com/dimagi/commcare-cloud/pull/7032)). The
 `andrewrothstein.*` couchdb roles are inlined as `couchdb2-config` in
-[#7046](https://github.com/dimagi/commcare-cloud/pull/7046) (in review).
+[#7046](https://github.com/dimagi/commcare-cloud/pull/7046).
 
 #### 15. Vendor or replace `tmpreaper`
 Abandoned but trivial (`ANXS/tmpreaper`, dead since 2017); used by
@@ -443,9 +443,9 @@ the logstash roles), and
 [#7040](https://github.com/dimagi/commcare-cloud/pull/7040) (clean
 `deploy-stack` check mode on staging; sorted ES seed hosts).
 Follow-up: violations of the new ansible-lint 26 rules are recorded in
-`.ansible-lint-ignore`; fix them as
-[SAAS-19980](https://dimagi.atlassian.net/browse/SAAS-19980) did for the 5.4.0
-baseline.
+`.ansible-lint-ignore`. [SAAS-20655](https://dimagi.atlassian.net/browse/SAAS-20655)
+fixes them, along with the playbooks lint can't load, before the ansible-core
+investigation (SAAS-20657).
 
 #### 27. Re-pin surviving standalone roles + re-test
 Bump the still-maintained roles to their newest releases and re-test on core
@@ -457,12 +457,13 @@ and couchdb roles; pins updated. Development has no `logproxy` group, so
 nothing runs `sansible.logstash`: test it on staging, or add a `logproxy` host
 to development first.
 Depends: 26.
-Status: little is left. `sansible.logstash` is vendored (#7032), the
-`andrewrothstein.*` roles are removed in
-[#7046](https://github.com/dimagi/commcare-cloud/pull/7046) (in review), and
+Status: done as part of
+[SAAS-20615](https://dimagi.atlassian.net/browse/SAAS-20615).
+`sansible.logstash` is vendored (#7032), the `andrewrothstein.*` roles are
+removed in
+[#7046](https://github.com/dimagi/commcare-cloud/pull/7046), and
 `DavidWittman.redis` 1.2.12 is already its newest release. The #26 test runs
-covered redis, tmpreaper and ansible-logrotate on Ansible 10. Close this when
-#7046 merges.
+covered redis, tmpreaper and ansible-logrotate on Ansible 10.
 
 #### 28. Controller Python 3.10 → 3.12
 3.12 is the latest Python explicitly supported by Ansible 10–12. Raise
@@ -470,6 +471,9 @@ covered redis, tmpreaper and ansible-logrotate on Ansible 10. Close this when
 Optional: install + run tests on 3.14; if no blockers, jump to 3.14 here.
 Acceptance: full suite green on Python 3.14 or 3.12 / Ansible 10.
 Depends: 26 (with 27 green).
+Ticket: [SAAS-20656](https://dimagi.atlassian.net/browse/SAAS-20656). It also
+does the rest of #23. Ansible 10 supports controller Python only up to 3.12,
+so the 3.14 option above doesn't apply.
 
 #### 29. Ansible 10 → 12 (core 2.17→2.19)
 Isolates the v12 templating overhaul, where #21 gets exercised and most breakage
@@ -581,8 +585,8 @@ against GitHub archived flag + last push, June 2026):
 | `dimagi.commcare_prometheus` | dimagi/commcare-prometheus | Dimagi, stale | rel 0.1.10 (**2020-10**) | only consumed by `deploy_prometheus.yml` → removed (#5) |
 | `DavidWittman.redis` | DavidWittman/ansible-redis | semi-active | rel 1.2.12 (2024-01), 57 open issues | re-test on target core; bump if needed (#27) |
 | `sansible.logstash` | sansible/logstash | low activity | v2.4.4 | vendored and merged into `roles/logstash` (#7032), with its deps `sansible.java` (#7027) and `sansible.users_and_groups` (#7026) |
-| `andrewrothstein.couchdb` | andrewrothstein/ansible-couchdb | maintained | 2024-06 (SHA-pinned, no releases) | removed, unused (#7046, in review) |
-| `andrewrothstein.couchdb-cluster-*` | dimagi/ansible-couchdb-cluster | Dimagi fork | 2023-03 (SHA-pinned) | `-apt` inlined as `roles/couchdb2-config`, `-src` removed (#7046, in review) |
+| `andrewrothstein.couchdb` | andrewrothstein/ansible-couchdb | maintained | 2024-06 (SHA-pinned, no releases) | removed, unused (#7046) |
+| `andrewrothstein.couchdb-cluster-*` | dimagi/ansible-couchdb-cluster | Dimagi fork | 2023-03 (SHA-pinned) | `-apt` inlined as `roles/couchdb2-config`, `-src` removed (#7046) |
 | `tmpreaper` (`ANXS/tmpreaper`) | ANXS/tmpreaper | **DEAD** | **2017-07** | trivial role — vendor or replace (#15) |
 | `ansible-logrotate` | nickhammond/ansible-logrotate | **DEAD** | **2018-10** (v0.0.5) | trivial role — vendor or replace (#16) |
 | `dimagi.commcare_logstash` | dimagi/commcare-logstash | Dimagi | 2022-01 (0.9.5) | vendored into `roles/logstash` (#7032) |
@@ -606,7 +610,7 @@ coverage tickets merged since. Two checks run role code:
   `ecryptfs.datavol`
   ([SAAS-20373](https://dimagi.atlassian.net/browse/SAAS-20373)). The vendored
   roles added `sansible_java.default` (#7027) and `logstash.default` (#7032);
-  `couchdb2-config.default` is in review (#7046).
+  `couchdb2-config.default` came with #7046.
   keystore is Won't Fix (one `copy` task). pg_repack and sentry are Won't Fix
   (see below).
 - **Vagrant** runs `deploy-stack` against `environments/development` on Ubuntu
@@ -789,7 +793,8 @@ Not worth a scenario:
 - **Open questions:** confirm...
   - 14.x has a stable collection set at execution.
   - **Pending decision: depend on `ansible-core` instead of the `ansible`
-    package.**
+    package.** Ticket:
+    [SAAS-20657](https://dimagi.atlassian.net/browse/SAAS-20657).
     - Support windows: the `ansible` package has no LTS. Only its newest
       major version is maintained, and a new one ships about every 6 months:
       Ansible 14 is EOL in Dec 2026, now that 15 (core 2.22) is out. Each
