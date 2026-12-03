@@ -6,7 +6,8 @@
 
 commcare-cloud is pinned to **Ansible 4.10 (core 2.11)** on **controller Python
 3.10** — years past EOL, blocking security fixes and modern syntax. Goal: reach
-**Ansible 14 (core 2.21)** on **Python 3.14**.
+**Ansible 14 (core 2.21)** on **Python 3.14**. Ansible 14 reaches EOL in
+Dec 2026, so the target is under review: see Notes → Open questions.
 
 Scale: 53 roles, 63 playbooks, ~307 YAML files, plus custom modules/plugins,
 with thin automated coverage today. CI (`.tests/tests.sh`) `--syntax-check`s
@@ -787,6 +788,41 @@ Not worth a scenario:
   validated in CI and on Vagrant/Docker targets only.
 - **Open questions:** confirm...
   - 14.x has a stable collection set at execution.
+  - **Pending decision: depend on `ansible-core` instead of the `ansible`
+    package.**
+    - Support windows: the `ansible` package has no LTS. Only its newest
+      major version is maintained, and a new one ships about every 6 months:
+      Ansible 14 is EOL in Dec 2026, now that 15 (core 2.22) is out. Each
+      ansible-core version is supported for about 18 months (2.21: May 2026 –
+      Nov 2027; 2.22: Nov 2026 – about May 2028). Pinning core would let us
+      upgrade about once a year and stay supported.
+    - Precedent (checked 2026-12-03):
+      - OpenStack-Ansible, the closest match (a large deployment repo used by
+        operators who upgrade rarely), pins `ansible-core==2.21.3` in
+        `scripts/bootstrap-ansible.sh` and its collections in
+        `ansible-collection-requirements.yml`. Use it as the reference for the
+        switch.
+      - Red Hat's Ansible Automation Platform ships ansible-core plus
+        `ansible-builder` images, each declaring a core version and a
+        `requirements.yml` of collections.
+      - ansible-lint and Molecule depend on `ansible-core`, not `ansible`.
+      - ceph-ansible pins a core range (`ansible-core>=2.16,<2.22`).
+      - Counter-example: Kubespray pins the package (`ansible==14.6.0`).
+        Pinning the package leads to drifting past EOL between upgrades,
+        which is how this repo ended up on Ansible 4.
+    - Proposal: an exact `ansible-core` pin in `pyproject.toml` plus exact
+      collection versions in `requirements.yml`, so every operator runs the
+      one combination we tested.
+    - Cost: we own the collection list. #10, #11 and #13 already cover most of
+      it (`community.postgresql`, `ansible.posix`, and the audit), plus
+      `community.general`, `amazon.aws` (`cchq_aws_secret.py`) and
+      `ansible.utils` (`ipaddr`).
+    - Python: each core drops its oldest controller Python (2.22 needs 3.13+),
+      so expect a Python step about every other core upgrade.
+    - If adopted, the target becomes core 2.22 on Python 3.14.
+    - Still to check: the core 2.22 porting guide, and how OpenStack-Ansible
+      installs and upgrades its pins.
+    - Source: https://docs.ansible.com/ansible/latest/reference_appendices/release_and_maintenance.html
   - ~~whether `community.general 7.4.0` needs bumping in lockstep with the
     cores~~ — **resolved:** no; #26 drops the pin and uses the bundled version.
   - ~~whether we need to maintain prometheus/grafana automation at all~~ —
