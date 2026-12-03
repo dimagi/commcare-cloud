@@ -51,7 +51,10 @@ src/commcare_cloud/ansible/deploy_couchdb2.yml yaml[indentation] skip
 src/commcare_cloud/ansible/deploy_couchdb2.yml yaml[trailing-spaces] skip
 src/commcare_cloud/ansible/deploy_db.yml name[play] skip
 src/commcare_cloud/ansible/deploy_db.yml yaml[colons] skip
-src/commcare_cloud/ansible/deploy_efs_mount_shared_dir.yml syntax-check[specific] skip
+src/commcare_cloud/ansible/deploy_efs_mount_shared_dir.yml fqcn[action-core] skip
+src/commcare_cloud/ansible/deploy_efs_mount_shared_dir.yml name[missing] skip
+src/commcare_cloud/ansible/deploy_efs_mount_shared_dir.yml yaml[indentation] skip
+src/commcare_cloud/ansible/deploy_efs_mount_shared_dir.yml yaml[truthy] skip
 src/commcare_cloud/ansible/deploy_etckeeper.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/deploy_etckeeper.yml fqcn[action] skip
 src/commcare_cloud/ansible/deploy_etckeeper.yml name[play] skip
@@ -158,7 +161,9 @@ src/commcare_cloud/ansible/letsencrypt_cert.yml risky-file-permissions skip
 src/commcare_cloud/ansible/letsencrypt_cert.yml yaml[indentation] skip
 src/commcare_cloud/ansible/letsencrypt_cert.yml yaml[line-length] skip
 src/commcare_cloud/ansible/letsencrypt_cert.yml yaml[truthy] skip
-src/commcare_cloud/ansible/migrate_on_fresh_install.yml syntax-check[specific] skip
+src/commcare_cloud/ansible/migrate_on_fresh_install.yml fqcn[action] skip
+src/commcare_cloud/ansible/migrate_on_fresh_install.yml schema[playbook] skip
+src/commcare_cloud/ansible/migrate_on_fresh_install.yml yaml[truthy] skip
 src/commcare_cloud/ansible/partials/couchdb2_proxy_haproxy.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/partials/couchdb2_proxy_haproxy.yml yaml[indentation] skip
 src/commcare_cloud/ansible/partials/couchdb2_proxy_nginx.yml fqcn[action-core] skip

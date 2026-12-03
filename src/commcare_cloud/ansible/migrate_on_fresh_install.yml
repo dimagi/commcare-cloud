@@ -1,5 +1,5 @@
 - name: Migrate DB
-  hosts: "{{ groups.webworkers.0 }}"
+  hosts: webworkers[0]
   become: true
   tasks:
     - name: Migrate DB
