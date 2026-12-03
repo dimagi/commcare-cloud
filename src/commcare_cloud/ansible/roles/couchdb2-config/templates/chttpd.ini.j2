@@ -1,0 +1,12 @@
+[chttpd]
+port = {{couchdb_port}}
+bind_address = {{couchdb_bind.host}}
+; Options for the MochiWeb HTTP server.
+;server_options = [{backlog, 128}, {acceptor_pool_size, 16}]
+socket_options = {{ couchdb_socket_options }}
+require_valid_user = {{ couchdb_require_valid_user | to_json }}
+
+
+[couch_httpd_auth]
+require_valid_user = {{ couchdb_require_valid_user_node_local | to_json }}
+secret = {{ couchdb_httpd_auth_secret }}

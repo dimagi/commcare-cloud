@@ -1,0 +1,28 @@
+---
+dependency:
+  name: shell
+  command: ''
+  enabled: false
+driver:
+  name: containers
+platforms:
+  - name: instance
+    image: docker.io/geerlingguy/docker-ubuntu2204-ansible
+    pre_build_image: true
+provisioner:
+  name: ansible
+  playbooks:
+    cleanup: ../lib/stub.yml
+  inventory:
+    group_vars:
+      all:
+        COUCH_USERNAME: commcarehq
+        COUCH_PASSWORD: molecule-password
+        # Config files the role deletes from older hosts
+        unused_config_files:
+          - daemons.ini
+          - httpd_proxies.ini
+          - log.ini
+          - ssl.ini
+verifier:
+  name: ansible

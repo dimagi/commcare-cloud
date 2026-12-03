@@ -1,0 +1,53 @@
+---
+- name: Create CouchDB data directory
+  become: true
+  become_user: root
+  ansible.builtin.file:
+    path: "{{ couchdb_data_dir }}"
+    state: directory
+    owner: "{{ couchdb_user }}"
+    group: "{{ couchdb_group }}"
+    mode: "0750"
+
+- name: Write CouchDB config files
+  become: true
+  become_user: root
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "{{ couchdb_etc_local_dir }}/{{ item }}"
+    owner: "{{ couchdb_user }}"
+    group: "{{ couchdb_group }}"
+    mode: "0640"
+  loop:
+    - chttpd.ini
+    - admins.ini
+    - couchdb.ini
+    - httpd.ini
+    - cluster.ini
+    - compactions.ini
+    - query_server_config.ini
+  notify: restart couchdb2  # couchdb2's handler
+
+- name: Write CouchDB vm.args
+  become: true
+  become_user: root
+  ansible.builtin.template:
+    src: vm.args.j2
+    dest: "{{ couchdb_dir }}/etc/vm.args"
+    owner: "{{ couchdb_user }}"
+    group: "{{ couchdb_group }}"
+    mode: "0640"
+  notify: restart couchdb2  # couchdb2's handler
+
+- name: Remove config files for unused features
+  become: true
+  become_user: root
+  ansible.builtin.file:
+    path: "{{ couchdb_etc_local_dir }}/{{ item }}"
+    state: absent
+  loop:
+    - daemons.ini
+    - httpd_proxies.ini
+    - log.ini
+    - ssl.ini
+  notify: restart couchdb2  # couchdb2's handler

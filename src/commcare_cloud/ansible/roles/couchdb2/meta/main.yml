@@ -1,5 +1,5 @@
 ---
 dependencies:
   - couchdb2-preinstall
-  - role: andrewrothstein.couchdb-cluster-apt
+  - role: couchdb2-config
   - role: monit

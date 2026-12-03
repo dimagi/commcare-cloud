@@ -1,0 +1,38 @@
+---
+# Runs the role with the variables couchdb2 passes to it in production.
+- name: Converge
+  hosts: all
+  vars:
+    # Variables from other places that couchdb2's defaults and vars use
+    # (COUCH_USERNAME and COUCH_PASSWORD are in molecule.yml)
+    encrypted_root: /opt/data
+    # group_vars/all.yml
+    couchdb2_port: 15984
+    couchdb2_local_port: "{{ couchdb2_port }}"
+    couchdb_admins: "{{ {COUCH_USERNAME: COUCH_PASSWORD} }}"
+    # As set in environments/staging/public.yml
+    couchdb2:
+      username: "{{ COUCH_USERNAME }}"
+      password: "{{ COUCH_PASSWORD }}"
+    couchdb_cluster_settings:
+      q: 8
+      r: 2
+      w: 2
+      n: 3
+  tasks:
+    - name: Load couchdb2's defaults and vars for this role
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/../../../src/commcare_cloud/ansible/roles/couchdb2/{{ item }}/main.yml"
+      loop:
+        - defaults
+        - vars
+
+    - name: Include couchdb2-config
+      ansible.builtin.include_role:
+        name: couchdb2-config
+  handlers:
+    # Stands in for couchdb2's handler, which the role notifies
+    - name: Restart CouchDB
+      ansible.builtin.debug:
+        msg: CouchDB would restart here
+      listen: restart couchdb2

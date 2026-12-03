@@ -1,0 +1,50 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Assert the data directory exists
+      ansible.builtin.file:
+        path: /opt/data/couchdb2
+        state: directory
+        owner: couchdb
+        group: couchdb
+        mode: "0750"
+      check_mode: true
+      register: data_dir
+      failed_when: data_dir is changed
+
+    # Compares each file's content, owner and mode with the expected file
+    - name: Assert config files match the expected files
+      ansible.builtin.copy:
+        src: "expected/{{ item | basename }}"
+        dest: "{{ item }}"
+        owner: couchdb
+        group: couchdb
+        mode: "0640"
+      check_mode: true
+      diff: true
+      register: config_file
+      failed_when: config_file is changed
+      loop: "{{ ['/opt/couchdb/etc/vm.args'] + local_d_files }}"
+
+    - name: Find config files for unused features
+      ansible.builtin.find:
+        paths: /opt/couchdb/etc/local.d
+        patterns: "{{ unused_config_files }}"
+      register: unused_config_found
+
+    - name: Assert config files for unused features are removed
+      ansible.builtin.assert:
+        that: unused_config_found.files == []
+        fail_msg: "Not removed: {{ unused_config_found.files | map(attribute='path') | list }}"
+  vars:
+    local_d_files: "{{ local_d_names | map('regex_replace', '^', '/opt/couchdb/etc/local.d/') }}"
+    local_d_names:
+      - admins.ini
+      - chttpd.ini
+      - cluster.ini
+      - compactions.ini
+      - couchdb.ini
+      - httpd.ini
+      - query_server_config.ini

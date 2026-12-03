@@ -1,0 +1,6 @@
+[httpd]
+port = {{couchdb_node_port}}
+bind_address = {{couchdb_bind.host}}
+; Options for the MochiWeb HTTP server.
+;server_options = [{backlog, 128}, {acceptor_pool_size, 16}]
+socket_options = {{ couchdb_socket_options }}
