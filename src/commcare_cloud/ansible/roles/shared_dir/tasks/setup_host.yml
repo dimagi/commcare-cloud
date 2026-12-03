@@ -88,7 +88,7 @@
     line: "{{ shared_data_dir }} {{ item }}(rw,sync,all_squash,no_subtree_check,anongid={{ shared_dir_gid }})"
     regexp: "^{{ shared_data_dir }} {{ item }}\\("
     state: present
-  with_flattened:
+  with_items:
     - "{{ groups.webworkers }}"
     - "{{ groups.proxy }}"
     - "{{ groups.celery }}"
