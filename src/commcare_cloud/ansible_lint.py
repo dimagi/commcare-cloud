@@ -60,9 +60,10 @@ def main():
     # module under that name.
     sys.modules["args"] = importlib.import_module("ansiblelint.rules.args")
     from ansiblelint.__main__ import _run_cli_entrypoint
+    from ansiblelint.cli import get_cli_parser
 
     args = sys.argv[1:]
-    if not any(os.path.exists(arg) for arg in args):
+    if not get_cli_parser().parse_args(args).lintables:
         args.append(CONTENT_DIR)
     if "--generate-ignore" not in args:
         sys.argv = ["ansible-lint", *args]
