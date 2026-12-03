@@ -3,24 +3,26 @@
 # Usage:
 #
 #   Start chaos
-#   $ ap deploy_chaos.yml -e hosts=webworkers --tags=start
+#   $ ap deploy_chaos.yml -e chaos_hosts=webworkers --tags=start
+#
+#   chaos_hosts is a comma-delimited list of hosts or groups.
 #
 #   Stop chaos
-#   $ ap deploy_chaos.yml -e hosts=webworkers --tags=stop
+#   $ ap deploy_chaos.yml -e chaos_hosts=webworkers --tags=stop
 #
 # Variables can be set to tweak chaos settings. Examples:
 #
 #   Choose the chaos strategy (currently only burnio)
-#   $ ap deploy_chaos.yml -e "hosts=webworkers strategy=burnio" --tags=start
+#   $ ap deploy_chaos.yml -e "chaos_hosts=webworkers chaos_strategy=burnio" --tags=start
 #
 #   BurnIO wait 5s between burns
-#   $ ap deploy_chaos.yml -e "hosts=webworkers burnio_wait=5" --tags=start
+#   $ ap deploy_chaos.yml -e "chaos_hosts=webworkers burnio_wait=5" --tags=start
 #
 #   BurnIO scale to increase IO load
-#   $ ap deploy_chaos.yml -e "hosts=webworkers burnio_scale=8" --tags=start
+#   $ ap deploy_chaos.yml -e "chaos_hosts=webworkers burnio_scale=8" --tags=start
 
 - name: chaos
-  hosts: "{{ hosts.split(',') }}"
+  hosts: "{{ chaos_hosts.split(',') }}"
   become: true
   roles:
     - {role: chaos}

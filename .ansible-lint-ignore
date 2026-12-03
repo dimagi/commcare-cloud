@@ -247,8 +247,6 @@ src/commcare_cloud/ansible/roles/bootstrap-users/tasks/remove_users.yml jinja[sp
 src/commcare_cloud/ansible/roles/bootstrap-users/tasks/remove_users.yml name[casing] skip
 src/commcare_cloud/ansible/roles/bootstrap-users/tasks/remove_users.yml no-free-form skip
 src/commcare_cloud/ansible/roles/bootstrap-users/tasks/remove_users.yml yaml[truthy] skip
-src/commcare_cloud/ansible/roles/chaos/defaults/main.yml schema[vars] skip
-src/commcare_cloud/ansible/roles/chaos/defaults/main.yml var-naming[no-reserved] skip
 src/commcare_cloud/ansible/roles/chaos/defaults/main.yml var-naming[no-role-prefix] skip
 src/commcare_cloud/ansible/roles/chaos/tasks/main.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/roles/chaos/tasks/main.yml name[missing] skip
