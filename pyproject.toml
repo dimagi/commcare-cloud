@@ -9,7 +9,7 @@ description = "A tool for managing commcare deploys."
 license = "BSD-3-Clause"
 requires-python = "~=3.10.0"
 dependencies = [
-    "ansible~=4.3",
+    "ansible~=10.7",
     "ansible-inventory==0.6.4",
     "ansible-vault==2.1.0",
     "attrs",
@@ -42,7 +42,7 @@ ansible-lint-cloud = "commcare_cloud.ansible_lint:main"
 
 [dependency-groups]
 test = [
-    "ansible-lint==5.4.0",
+    "ansible-lint==26.6.0",
     "docopt",
     "molecule",
     "molecule-plugins[docker,podman]",
