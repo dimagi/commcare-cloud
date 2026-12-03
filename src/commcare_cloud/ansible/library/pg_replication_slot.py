@@ -16,9 +16,16 @@
 # limitations under the License.
 # https://github.com/wsc/ec2_postgres_cluster/blob/5a3ada7e8d808b2f0d3cc546af9657007ed7d6de/ansible/library/pg_replication_slot
 
-import psycopg2
-import psycopg2.extras
-import psycopg2.errorcodes
+from ansible.module_utils.basic import AnsibleModule, missing_required_lib
+
+try:
+    import psycopg2
+    import psycopg2.extras
+    import psycopg2.errorcodes
+except ImportError:
+    HAS_PSYCOPG2 = False  # ansible-lint runs in a venv without psycopg2
+else:
+    HAS_PSYCOPG2 = True
 
 
 def slot_exists(cursor, slot):
@@ -62,7 +69,8 @@ def main():
         ),
         supports_check_mode=True
     )
-
+    if not HAS_PSYCOPG2:
+        module.fail_json(msg=missing_required_lib("psycopg2"))
 
     slot = module.params['name']
     state = module.params['state']
@@ -111,6 +119,6 @@ def main():
 
     module.exit_json(changed=changed, slot=slot)
 
-# import module snippets
-from ansible.module_utils.basic import *
-main()
+
+if __name__ == '__main__':
+    main()
