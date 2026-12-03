@@ -11,6 +11,7 @@
     url: "http://{{ apache_mirror }}/kafka/{{ kafka_version }}/kafka_{{ kafka_scala_version }}-{{ kafka_version }}.tgz"
     dest: "/opt/kafka_{{ kafka_scala_version }}-{{ kafka_version }}.tgz"
   when: kafka_version != '2.6.1'
+  notify: Restart Kafka
 
 - name: Download Kafka 2.6.1
   get_url:
@@ -18,12 +19,15 @@
     dest: "/opt/kafka_{{ kafka_scala_version }}-{{ kafka_version }}.tgz"
     checksum: "{{ kafka_download_sha512 }}"
   when: kafka_version == '2.6.1'
+  notify: Restart Kafka
 
 - name: Extract Kafka
   unarchive: src="/opt/kafka_{{ kafka_scala_version }}-{{ kafka_version }}.tgz" dest=/opt/ copy=no creates="/opt/kafka_{{ kafka_scala_version }}-{{ kafka_version }}"
+  notify: Restart Kafka
 
 - name: Symlink install directory
   file: src="/opt/kafka_{{ kafka_scala_version }}-{{ kafka_version }}" path=/opt/kafka state=link
+  notify: Restart Kafka
 
 - name: Set permissions to Kafka folder
   file: path=/opt/kafka/ owner=root group=root recurse=yes follow=no
@@ -50,11 +54,13 @@
 
 - name: Configure Kafka server
   template: src=server.properties.j2 dest="{{ kafka_conf_dir }}/server.properties" mode=0644
+  notify: Restart Kafka
 
 - name: Copy Kafka partition reassign Script
   get_url:
-    url: "https://raw.githubusercontent.com/dimas/kafka-reassign-tool/master/kafka-reassign-tool" 
+    url: "https://raw.githubusercontent.com/dimas/kafka-reassign-tool/cca95ef99eb1bb167e8a36036c47e5471b106bf9/kafka-reassign-tool"
     dest: "/opt/kafka/bin/kafka-reassign-tool.rb"
+    checksum: sha256:70eb999afff0fd0e4b832e3339e754c1ac06ce7fbaf4dd65bf91f394cd678c93
     mode: 0755
 
 - name: Copies kafka log4j.properties (2.X.X)
@@ -66,6 +72,7 @@
     mode: 0644
   when: kafka_version is version('2.0', '>')
   tags: log4j
+  notify: Restart Kafka
 
 - name: Copies kafka log4j.properties (0.8.2.2)
   copy:
@@ -76,37 +83,21 @@
     mode: 0644
   when: kafka_version == "0.8.2.2"
   tags: log4j
+  notify: Restart Kafka
 
 - name: Install Kafka systemd script
   template: src=kafka-server.service.j2 dest=/etc/systemd/system/kafka-server.service mode=0755
+  notify: Restart Kafka
 
 - name: Remove kafka.service (cleanup)
   file:
     name: /etc/systemd/system/kafka.service
     state: absent
 
-- name: Reload Systemd Daemon
-  become: yes
-  systemd:
-    daemon_reload: yes
-
-# Allows to excecute task only when a tag is specified: https://serverfault.com/a/748864
-- name: No-op task to support tag-only execution
-  command: /bin/true
-  changed_when: false
-  register: no_tags
-
 - name: start Kafka service
-  service: name=kafka-server enabled=yes state=started
-  when: no_tags is not defined
+  systemd: name=kafka-server enabled=yes state=started daemon_reload=yes
   register: kafka_service_started
   tags: after-reboot
-
-# Restarting a service right after it's been started will cause an unnecessary/non-idempotent restart
-- name: Enable and start Kafka service  # noqa: no-handler
-  # no-handler: restart only if the start above did not already (re)start it
-  service: name=kafka-server enabled=yes state=restarted
-  when: not kafka_service_started.changed
 
 - name: Add Kafka binaries to PATH
   copy: src=kafka.sh dest=/etc/profile.d/ owner=root group=root mode=0644

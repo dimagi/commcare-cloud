@@ -390,6 +390,31 @@ class Kafka(MultiAnsibleService):
     }
     log_location = '/opt/kafka/logs/'
 
+    def execute_action(self, action, host_pattern=None, process_pattern=None):
+        if action != 'restart':
+            return super().execute_action(action, host_pattern, process_pattern)
+        # ZooKeeper restarts all nodes at once; Kafka brokers restart one at a time
+        services = process_pattern.split(',') if process_pattern else list(self.service_process_mapping)
+        exit_code = 0
+        if 'zookeeper' in services:
+            exit_code = super().execute_action(action, host_pattern, 'zookeeper')
+        if exit_code == 0 and 'kafka' in services:
+            exit_code = _rolling_restart_kafka(self.environment, host_pattern)
+        return exit_code
+
+
+def _rolling_restart_kafka(environment, limit):
+    from commcare_cloud.commands.ansible.ansible_playbook import (
+        run_ansible_playbook,
+    )
+    return run_ansible_playbook(
+        playbook='kafka_rolling_restart.yml',
+        ansible_context=AnsibleContext(None, environment),
+        limit=limit,
+        skip_check=True,
+        quiet=True,
+    )
+
 
 class Postgresql(MultiAnsibleService):
     name = 'postgresql'

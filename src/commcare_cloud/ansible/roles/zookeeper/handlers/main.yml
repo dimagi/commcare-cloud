@@ -1,0 +1,9 @@
+---
+- name: Restart ZooKeeper
+  ansible.builtin.systemd:
+    name: zookeeper-server
+    enabled: true
+    state: restarted
+    daemon_reload: true
+  # Skip if the start task just started the service
+  when: zookeeper_service_started is not defined or zookeeper_service_started is not changed

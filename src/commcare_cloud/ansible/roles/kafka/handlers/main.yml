@@ -1,0 +1,25 @@
+---
+# Restarting a multi-broker cluster here would restart every broker at
+# once. Those clusters get a warning to do a rolling restart instead.
+- name: Restart Kafka
+  ansible.builtin.systemd:
+    name: kafka-server
+    enabled: true
+    state: restarted
+    daemon_reload: true
+  when:
+    - groups['kafka'] | length == 1
+    # Skip if the start task just started the service
+    - kafka_service_started is not defined or kafka_service_started is not changed
+
+- name: Warn that Kafka needs a rolling restart
+  ansible.builtin.debug:
+    msg: >-
+      Kafka's install or config changed, but the brokers were not restarted.
+      To apply the change, run a rolling restart:
+      cchq <env> service kafka restart --only=kafka
+  when:
+    - groups['kafka'] | length > 1
+    - kafka_service_started is not defined or kafka_service_started is not changed
+  run_once: true
+  listen: Restart Kafka

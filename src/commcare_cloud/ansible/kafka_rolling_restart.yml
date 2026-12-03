@@ -1,0 +1,52 @@
+# Rolling restart of Kafka, one broker at a time.
+#
+# Before each broker restarts, and after the last one, the playbook waits
+# until no partition is under-replicated. Any failure stops the playbook.
+#
+#     cchq <env> ap kafka_rolling_restart.yml [--limit <pattern>]
+---
+- name: Restart Kafka
+  hosts: kafka
+  become: true
+  gather_facts: false
+  serial: 1
+  any_errors_fatal: true
+  tasks:
+    - name: Check partitions before restart
+      block:
+        - name: Wait for no under-replicated partitions before restart
+          ansible.builtin.command: /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe --under-replicated-partitions
+          register: kafka_under_replicated
+          until: kafka_under_replicated.rc == 0 and kafka_under_replicated.stdout | trim == ''
+          retries: 30
+          delay: 10
+          changed_when: false
+          check_mode: false
+      rescue:
+        - name: Explain why the restart stopped
+          ansible.builtin.fail:
+            msg: >-
+              Partitions were still under-replicated after 5 minutes, so
+              {{ inventory_hostname }} was not restarted. If a broker is down,
+              start it with `cchq <env> service kafka start --only=kafka`, then
+              run the restart again.
+
+    - name: Restart Kafka
+      ansible.builtin.systemd:
+        name: kafka-server
+        state: restarted
+
+    - name: Wait for Kafka to listen
+      ansible.builtin.wait_for:
+        port: 9092
+        timeout: 300
+
+    - name: Wait for no under-replicated partitions after the last restart
+      ansible.builtin.command: /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe --under-replicated-partitions
+      register: kafka_under_replicated
+      until: kafka_under_replicated.rc == 0 and kafka_under_replicated.stdout | trim == ''
+      retries: 60
+      delay: 10
+      changed_when: false
+      check_mode: false
+      when: inventory_hostname == ansible_play_hosts_all[-1]
