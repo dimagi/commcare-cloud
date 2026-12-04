@@ -4,6 +4,10 @@
 
 exclude_paths:
   - src/commcare_cloud/ansible/requirements.yml
+  # Lint checks only a plugin's EXAMPLES, which this plugin doesn't have.
+  # Reading them fails here because the parser can't handle DOCUMENTATION
+  # assigned from another module (this plugin reuses its parent's).
+  - src/commcare_cloud/ansible/plugins/lookup/cchq_aws_secret.py
   # Galaxy roles, installed by `manage-commcare-cloud install` under the
   # virtualenv, which CI creates in the checkout.
   - .venv/
