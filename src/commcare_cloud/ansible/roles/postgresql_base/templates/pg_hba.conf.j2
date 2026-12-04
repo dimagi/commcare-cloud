@@ -32,7 +32,7 @@ host    all             all             ::1/128                 md5
 {% for db in postgresql_dbs.all %}
 {% if db.host == inventory_hostname %}
 {% for host in db.pgbouncer_hosts %}
-{% if host | ipaddr %}
+{% if host | ansible.utils.ipaddr %}
 host   all	all	{{ host }}/32   trust
 {% else %}
 host   all	all	{{ lookup('dig', host, wantlist=True)[0] }}/32	trust
@@ -41,7 +41,7 @@ host   all	all	{{ lookup('dig', host, wantlist=True)[0] }}/32	trust
 {% if db.name == 'formplayer' %}
 # Allow connections from Formplayer hosts
 {% for host in groups.formplayer %}
-{% if host | ipaddr %}
+{% if host | ansible.utils.ipaddr %}
 host   all	all	{{ host }}/32   trust
 {% else %}
 host   all	all	{{ lookup('dig', host, wantlist=True)[0] }}/32	trust
