@@ -1394,6 +1394,32 @@ then it's acceptable to do live.
 
 ---
 
+#### ``reset-couchdb-shard-map`` Command
+
+Point every CouchDB database's shard map at the environment's only couch node.
+
+```
+commcare-cloud <env> reset-couchdb-shard-map [--output-dir OUTPUT_DIR]
+```
+
+For a single node restored from a volume of a multi-node cluster, where
+the shard maps still name the old nodes (BCP "Prepare Couch Cluster").
+Refuses to run if the environment has more than one couchdb2 host.
+
+Before applying, shows a diff of each database's shard map (changelog
+collapsed to an entry count) and writes the full current.json and
+new.json (database name to shard map doc) for review; current.json
+doubles as a backup.
+
+##### Options
+
+###### `--output-dir OUTPUT_DIR`
+
+Directory to write current.json and new.json to.
+Defaults to a new temporary directory.
+
+---
+
 #### ``downtime`` Command
 
 Manage downtime for the selected environment.
