@@ -30,4 +30,3 @@ extra_vars:
   old_version: "12"
   role: chaos                  # run_role.yml (must name a real role)
   standby: lint                # promote_pg_standby.yml, setup_pg_standby.yml
-  webworker_hosts: lint        # restart_webworker_services.yml

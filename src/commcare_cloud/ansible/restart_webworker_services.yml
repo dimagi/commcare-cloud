@@ -1,5 +1,5 @@
-- name: Rolling restart webworker services - ({{ webworker_hosts }})
-  hosts: "{{ webworker_hosts }}"
+- name: Rolling restart webworker services - ({{ webworker_hosts | default('webworkers') }})
+  hosts: "{{ webworker_hosts | default('webworkers') }}"
   serial: ["10%", "40%", "100%"]
   become: true
   any_errors_fatal: true

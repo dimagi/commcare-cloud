@@ -510,7 +510,6 @@ def _restart_webworker_services(environment, limit):
         limit=limit,
         skip_check=True,
         quiet=True,
-        unknown_args=['-e', 'webworker_hosts=webworkers'],
     )
 
 
