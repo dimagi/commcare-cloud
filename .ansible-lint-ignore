@@ -363,11 +363,7 @@ src/commcare_cloud/ansible/roles/common_installs/tasks/main.yml no-free-form ski
 src/commcare_cloud/ansible/roles/common_installs/tasks/main.yml var-naming[no-role-prefix] skip
 src/commcare_cloud/ansible/roles/common_installs/tasks/main.yml yaml[truthy] skip
 src/commcare_cloud/ansible/roles/couchdb2-preinstall/tasks/main.yml fqcn[action-core] skip
-src/commcare_cloud/ansible/roles/couchdb2-preinstall/tasks/main.yml jinja[spacing] skip
-src/commcare_cloud/ansible/roles/couchdb2-preinstall/tasks/main.yml key-order[task] skip
 src/commcare_cloud/ansible/roles/couchdb2-preinstall/tasks/main.yml name[casing] skip
-src/commcare_cloud/ansible/roles/couchdb2-preinstall/tasks/main.yml no-handler skip
-src/commcare_cloud/ansible/roles/couchdb2-preinstall/tasks/main.yml yaml[indentation] skip
 src/commcare_cloud/ansible/roles/couchdb2-preinstall/tasks/main.yml yaml[line-length] skip
 src/commcare_cloud/ansible/roles/couchdb2-preinstall/tasks/main.yml yaml[truthy] skip
 src/commcare_cloud/ansible/roles/couchdb2/defaults/main.yml var-naming[no-role-prefix] skip
