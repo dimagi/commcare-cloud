@@ -18,13 +18,13 @@
   tasks:
 
   - name: Check if /opt/data is mounted
-    shell: grep '{{ encrypted_root }} ext4 rw' /etc/mtab
+    command: grep '{{ encrypted_root }} ext4 rw' /etc/mtab
     check_mode: no
     tags:
     - opt_data
 
   - name: Check for already mounted encrypted root drive
-    shell: grep '{{ encrypted_root }} ecryptfs' /etc/mtab
+    command: grep '{{ encrypted_root }} ecryptfs' /etc/mtab
     failed_when: false
     changed_when: false
     check_mode: no
@@ -58,7 +58,7 @@
   tasks:
 
   - name: Check if /home/cchq is mounted
-    shell: grep '/home/cchq ext4 rw' /etc/mtab
+    command: grep '/home/cchq ext4 rw' /etc/mtab
     tags:
     - home_cchq
 

@@ -100,7 +100,7 @@
         supervisor_files: "{{ supervisor_service_files.values()|selectattr('should_exist')|map(attribute='file_path') }}"
     - name: "Find supervisor config files"
       become: true
-      shell: find {{ service_home|quote }} -type f
+      command: find {{ service_home|quote }} -type f
       register: contents
       check_mode: no
       changed_when: no
