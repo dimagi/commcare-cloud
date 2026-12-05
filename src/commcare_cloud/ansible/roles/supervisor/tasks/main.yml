@@ -1,9 +1,9 @@
 ---
 - name: install supervisor
-  pip: name=supervisor state=present version=4.2.5
+  ansible.builtin.pip: name=supervisor state=present version=4.2.5
 
 - name: link supervisor
-  file:
+  ansible.builtin.file:
     path: /usr/bin/{{ item }}
     state: link
     src: /usr/local/bin/{{ item }}
@@ -12,15 +12,15 @@
     - supervisorctl
 
 - name: check for sysvinit conf
-  stat: path=/etc/init.d/supervisor
+  ansible.builtin.stat: path=/etc/init.d/supervisor
   register: init_d_conf
 
 - name: service stop supervisor
-  service: name=supervisor state=stopped
+  ansible.builtin.service: name=supervisor state=stopped
   when: init_d_conf.stat.exists
 
 - name: pkill supervisord if run by cchq
-  command: pkill -U cchq supervisord
+  ansible.builtin.command: pkill -U cchq supervisord
   register: result
   # rc = 0: one or more processes match
   # rc = 1: no processes match
@@ -28,17 +28,17 @@
   changed_when: result.rc == 0
 
 - name: remove /etc/init.d/supervisor
-  file: state=absent path=/etc/init.d/supervisor
+  ansible.builtin.file: state=absent path=/etc/init.d/supervisor
   when: init_d_conf.stat.exists
 
 - name: remove default /etc/supervisor directory
-  file: state=absent path=/etc/supervisor
+  ansible.builtin.file: state=absent path=/etc/supervisor
 
 - name: configure supervisor
-  template: src=supervisord.conf.j2 dest=/etc/supervisord.conf mode=0644
+  ansible.builtin.template: src=supervisord.conf.j2 dest=/etc/supervisord.conf mode=0644
 
 - name: Add Systemd Conf
-  template:
+  ansible.builtin.template:
     src: supervisord.systemd.service.j2
     dest: /etc/systemd/system/supervisord.service
     mode: '0644'
@@ -46,7 +46,7 @@
 
 - name: stop supervisor to pick up configuration changes  # noqa: no-handler
   # no-handler: part of an ordered stop/pkill/start sequence, not a handler
-  service: name=supervisord state=stopped
+  ansible.builtin.service: name=supervisord state=stopped
   register: result
   failed_when: result.get("rc", -1) > 1
   changed_when: result.get("rc") == 0
@@ -54,7 +54,7 @@
 
 - name: pkill supervisord if run by cchq  # noqa: no-handler
   # no-handler: part of an ordered stop/pkill/start sequence, not a handler
-  command: pkill -9 -U cchq supervisord
+  ansible.builtin.command: pkill -9 -U cchq supervisord
   # if it returns 1 with no output, that just means no process to kill
   register: result
   # rc = 0: one or more processes match
@@ -64,6 +64,6 @@
   when: service_conf.changed
 
 - name: start and enable supervisord
-  service: name=supervisord enabled=yes state=started
+  ansible.builtin.service: name=supervisord enabled=yes state=started
   tags:
     - after-reboot

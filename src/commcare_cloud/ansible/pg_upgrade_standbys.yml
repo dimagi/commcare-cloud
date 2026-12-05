@@ -32,12 +32,12 @@
       private: no
   tasks:
     - name: assert response
-      assert:
+      ansible.builtin.assert:
         that: confirm_upgrade == 'y'
 
-    - service_facts:
+    - ansible.builtin.service_facts:
 
-    - assert:
+    - ansible.builtin.assert:
         that: force|default('no') == 'yes' or item not in ansible_facts.services or ansible_facts.services.get(item).state == 'stopped'
         msg: "{{ item }} is running. It may be too late to use this playbook. To try anyway run with '-e force=yes'"
       loop:
@@ -49,17 +49,17 @@
         become: true
         become_user: postgres
         delegate_to: "{{ hot_standby_master }}"
-        command: "{{ rsync_command }} --dry-run"
+        ansible.builtin.command: "{{ rsync_command }} --dry-run"
         check_mode: no
         register: rsync_dry_run
 
-      - set_fact:
+      - ansible.builtin.set_fact:
           dry_run_output: {"command": "{{ rsync_command|replace('\n', ' ') }}", "truncated_output": "{{ rsync_dry_run.stdout_lines[-50:] }}"}
-      - debug: var=dry_run_output
+      - ansible.builtin.debug: var=dry_run_output
 
       when: ansible_check_mode
 
-    - pause:
+    - ansible.builtin.pause:
         prompt: |
 
           You can monitor the following log files for rsync progress.
@@ -75,7 +75,7 @@
       become: true
       become_user: postgres
       delegate_to: "{{ hot_standby_master }}"
-      shell: |
+      ansible.builtin.shell: |
         set -o pipefail
         {{ rsync_command | replace('\n', ' ') }} | tee {{ log_file }}
       args:
@@ -84,20 +84,20 @@
       async: 2592000
       poll: 5
 
-    - set_fact:
+    - ansible.builtin.set_fact:
         postgresql_port: "{{ old_pg_port }}"
 
     - name: create "recovery.conf" for v{{old_version}}
       become: true
       become_user: postgres
-      template:
+      ansible.builtin.template:
         src: roles/postgresql_base/templates/recovery.conf.j2
         dest: "/opt/data/postgresql/{{ old_version }}/main/recovery.conf"
 
     - name: update config for standby v{{new_version}}
       become: true
       become_user: postgres
-      blockinfile:
+      ansible.builtin.blockinfile:
         path: "/opt/data/postgresql/{{ new_version }}/main/postgresql.auto.conf"
         block: |
           primary_conninfo = 'user={{ postgres_users.replication.username }} password={{ postgres_users.replication.password }} host={{ hot_standby_master }} port={{ new_pg_port }} sslmode=prefer'
@@ -107,11 +107,11 @@
     - name: create standby signal file for v{{new_version}}
       become: true
       become_user: postgres
-      file:
+      ansible.builtin.file:
         path: "/opt/data/postgresql/{{ new_version }}/main/standby.signal"
         state: touch
 
-    - pause:
+    - ansible.builtin.pause:
         seconds: 0
         prompt: |
 

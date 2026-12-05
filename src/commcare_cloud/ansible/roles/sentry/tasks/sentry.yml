@@ -1,6 +1,6 @@
 
 - name: Install sentry dependencies
-  apt: 
+  ansible.builtin.apt: 
     name: 
       - libxmlsec1-dev
       - pkg-config
@@ -8,16 +8,16 @@
     state: present 
   
 - name: create sentry user
-  user: 
+  ansible.builtin.user: 
     name=sentry
     state=present
     createhome=yes
 
 - name: clear users password valid time
-  command: chage -M -1 sentry
+  ansible.builtin.command: chage -M -1 sentry
 
 - name: Create virtualenv and config directory
-  file:
+  ansible.builtin.file:
     path: "{{ item }}"
     state: directory
     mode: '0755'
@@ -26,31 +26,31 @@
     - "{{ sentry_app_config }}"
 
 - name: Install virtualenv via pip
-  pip:
+  ansible.builtin.pip:
     name: virtualenv
     executable: pip2
 
 - name: Create virtual env for sentry
-  pip:
+  ansible.builtin.pip:
     name: sentry=={{ sentry_version }}
     virtualenv: "{{ sentry_virtualenv_path }}"
     virtualenv_python: python2.7
 
 
 - name: Copy sentry config files
-  template:
+  ansible.builtin.template:
     src: sentry.conf.py.j2
     dest: "{{ sentry_app_config }}/sentry.conf.py"
     mode: '0644'
   
 - name: Copy sentry config files
-  template:
+  ansible.builtin.template:
     src: config.yml.j2
     dest: "{{ sentry_app_config }}/config.yml"
     mode: '0644'
  
 - name: Create supervisor file
-  template:
+  ansible.builtin.template:
     src: sentry_web_server.conf.j2
     dest: "/etc/supervisor/conf.d/sentry_web_service.conf"
     mode: '0644'
@@ -65,13 +65,13 @@
     port: "{{ sentry_dbport | default('5432') }}"
 
 - name: sentry DB migration
-  command: "{{ sentry_virtualenv_path }}/bin/sentry upgrade --noinput"
+  ansible.builtin.command: "{{ sentry_virtualenv_path }}/bin/sentry upgrade --noinput"
   environment:
     SENTRY_CONF: "{{ sentry_app_config }}"
   notify: restart sentry
 
 - name: Clean Sentry Database Cron
-  cron:
+  ansible.builtin.cron:
     name: Clean Sentry Database
     minute: "0"
     hour: "22"

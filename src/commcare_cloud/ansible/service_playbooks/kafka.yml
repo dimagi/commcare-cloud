@@ -2,7 +2,7 @@
   become: true
   hosts: kafka
   tasks:
-    - service: name=kafka-server state={{ desired_state }}
+    - ansible.builtin.service: name=kafka-server state={{ desired_state }}
   tags:
     - restart_kafka
     - start_kafka
@@ -12,7 +12,7 @@
   become: true
   hosts: zookeeper
   tasks:
-    - service: name=zookeeper-server state={{ desired_state }}
+    - ansible.builtin.service: name=zookeeper-server state={{ desired_state }}
   tags:
     - restart_zookeeper
     - start_zookeeper

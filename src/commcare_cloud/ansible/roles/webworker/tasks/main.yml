@@ -2,7 +2,7 @@
 
 - name: Remove old cron jobs
   become: yes
-  cron:
+  ansible.builtin.cron:
     name: "Purge old restore payload files"
     user: "{{ cchq_user }}"
     state: absent

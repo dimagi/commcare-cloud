@@ -1,6 +1,6 @@
 - name: Create purging cron jobs (cleanup)
   become: yes
-  cron:
+  ansible.builtin.cron:
     name: "{{ item.name }}"
     special_time: daily
     user: root
@@ -13,7 +13,7 @@
 
 - name: Create cron job to archive sqlite db files (cleanup)
   become: yes
-  cron:
+  ansible.builtin.cron:
     name: 'Archive sqlite db files'
     user: '{{ cchq_user }}'
     state: absent

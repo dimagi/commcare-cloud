@@ -4,17 +4,17 @@
   tasks:
     - name: Create static files home
       become: yes
-      file: path="{{ nginx_static_home }}" owner="{{ cchq_user }}" group="{{ cchq_user }}" mode=0755 state=directory
+      ansible.builtin.file: path="{{ nginx_static_home }}" owner="{{ cchq_user }}" group="{{ cchq_user }}" mode=0755 state=directory
 
     - name: install nginx
-      import_role:
+      ansible.builtin.import_role:
         name: nginx
         tasks_from: install
       when: not nginx_installed|default(False)
       tags: nginx
 
     - name: install nginx certs
-      include_role:
+      ansible.builtin.include_role:
         name: nginx
         tasks_from: certs
       tags:
@@ -24,16 +24,16 @@
   hosts: proxy
   tasks:
     - name: setup shared dir
-      include_role:
+      ansible.builtin.include_role:
         name: shared_dir
 
     - name: install error pages
-      include_role:
+      ansible.builtin.include_role:
         name: nginx
         tasks_from: errorpages
 
     - name: install cchq sites
-      include_role:
+      ansible.builtin.include_role:
         name: nginx
         apply:
           tags: nginx_sites
@@ -46,7 +46,7 @@
       tags: nginx_sites
 
     - name: install no www redirect sites
-      include_role:
+      ansible.builtin.include_role:
         name: nginx
         apply:
           tags: nginx_sites
@@ -61,7 +61,7 @@
       tags: nginx_sites
 
     - name: install j2me http site
-      include_role:
+      ansible.builtin.include_role:
         name: nginx
         apply:
           tags: nginx_sites
@@ -75,7 +75,7 @@
       tags: nginx_sites
 
     - name: remove obsolete sites
-      include_role:
+      ansible.builtin.include_role:
         name: nginx
         apply:
           tags: [nginx_sites, drop_old_sites]

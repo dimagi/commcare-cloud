@@ -1,15 +1,15 @@
 ---
 
-- include_tasks: setup_cluster.yml
+- ansible.builtin.include_tasks: setup_cluster.yml
   when: is_redis_cluster|bool and inventory_hostname in groups['redis_cluster_master']
 
 - name: start the redis service
-  service: name="{{ redis_service_name }}" state=started enabled=yes
+  ansible.builtin.service: name="{{ redis_service_name }}" state=started enabled=yes
   tags: after-reboot
 
 - name: redis monit config
   become: yes
-  template:
+  ansible.builtin.template:
     src: "monit.redis.j2"
     dest: "/etc/monit/conf.d/redis"
     group: root
@@ -26,7 +26,7 @@
     state: present
 
 - name: Create redis master check script
-  template:
+  ansible.builtin.template:
     src: redis_is_master.j2
     dest: "{{ check_master_script_path }}"
     mode: 0755
@@ -34,7 +34,7 @@
     group: root
 
 - name: Flush handlers
-  meta: flush_handlers
+  ansible.builtin.meta: flush_handlers
 
 - name: Enable monit monitoring for redis
   monit:
@@ -48,7 +48,7 @@
   delay: 20
 
 - name: create symlink to redis-cli
-  file:
+  ansible.builtin.file:
     src: "{{ redis_install_dir }}/bin/redis-cli"
     dest: /usr/bin/redis-cli
     state: link

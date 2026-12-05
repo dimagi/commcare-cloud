@@ -1,6 +1,6 @@
 - name: define management command services
   become: yes
-  template:
+  ansible.builtin.template:
     src: "{{ supervisor_service_files.management_commands.template }}"
     dest: "{{ supervisor_service_files.management_commands.file_path }}"
     owner: "{{ cchq_user }}"

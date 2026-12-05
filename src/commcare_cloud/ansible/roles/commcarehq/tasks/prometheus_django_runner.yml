@@ -1,6 +1,6 @@
 - name: Add django_bash_runner
   become: yes
-  template:
+  ansible.builtin.template:
     src: "{{ supervisor_service_files.django_bash_runner.template }}"
     dest: "{{ supervisor_service_files.django_bash_runner.file_path }}"
     owner: "{{ cchq_user }}"

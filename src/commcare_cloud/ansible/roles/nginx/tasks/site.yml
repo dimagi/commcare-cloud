@@ -1,11 +1,11 @@
 ---
 
 - name: load configuration
-  include_vars: "{{ site_config.vars_file }}.yml"
+  ansible.builtin.include_vars: "{{ site_config.vars_file }}.yml"
 
 - name: create paths
   become: yes
-  file:
+  ansible.builtin.file:
     path: "{{ item.1.path }}"
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
@@ -20,7 +20,7 @@
 
 - name: Create the site configurations
   become: yes
-  template:
+  ansible.builtin.template:
     src: site.j2
     dest: "/etc/nginx/sites-available/{{ item.server.file_name }}"
     owner: "{{ cchq_user }}"

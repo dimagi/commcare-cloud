@@ -8,13 +8,13 @@
   any_errors_fatal: true
   tasks:
     - name: Set in-progress flag
-      command:
+      ansible.builtin.command:
         cmd: ./manage.py deploy_in_progress
         chdir: '{{ code_home }}'
       run_once: true
 
     - name: Restart services
-      command: supervisorctl {{ item }}  # noqa: command-instead-of-module
+      ansible.builtin.command: supervisorctl {{ item }}  # noqa: command-instead-of-module
       # command-instead-of-module: the supervisorctl module can't run reread
       # or update on their own
       register: stop_loop_hack

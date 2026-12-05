@@ -4,7 +4,7 @@
   block:
     
   - name: Check if cloudwatch-agent-ctl exists
-    command: /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a status
+    ansible.builtin.command: /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a status
     become: yes
     register: ctl_status
     failed_when: false
@@ -12,11 +12,11 @@
     check_mode: no
 
   - name: install cwa if check command fails
-    include_tasks: install-cwa.yml
+    ansible.builtin.include_tasks: install-cwa.yml
     when: ctl_status.rc > 0
 
   - name: Create cloudwatch logs config
-    template:
+    ansible.builtin.template:
       src: "cloudwatch_logs.json.j2"
       dest: "/opt/aws/amazon-cloudwatch-agent/etc/cloudwatch_logs.json"
       group: root
@@ -26,7 +26,7 @@
     notify: Reload cloudwatch agent
 
   - name: Ensure cloudwatch agent enabled
-    command: /bin/true
+    ansible.builtin.command: /bin/true
     notify: Start cloudwatch agent
     when: '"\"status\": \"running\"" not in ctl_status.stdout'
 

@@ -1,11 +1,11 @@
 - name: Generating RSA key for {{ userFrom }} on {{ inventory_hostname }}
   become: true
-  user:
+  ansible.builtin.user:
     name: "{{ userFrom }}"
     generate_ssh_key: yes
   when: state == 'present'
 
-- shell: |
+- ansible.builtin.shell: |
     set -o pipefail
     getent passwd {{ userFrom }} | cut -d: -f6
   args:
@@ -16,7 +16,7 @@
 
 - name: Downloading pub key from {{ inventory_hostname }}
   become: true
-  fetch:
+  ansible.builtin.fetch:
     src: "{{ user_home.stdout }}/.ssh/id_rsa.pub"
     dest: /tmp/id_rsa_{{inventory_hostname}}.tmp
     flat: yes
@@ -34,6 +34,6 @@
 
 - name: Deleting temp files
   delegate_to: localhost
-  file:
+  ansible.builtin.file:
     path: /tmp/id_rsa_{{ inventory_hostname }}.tmp
     state: absent

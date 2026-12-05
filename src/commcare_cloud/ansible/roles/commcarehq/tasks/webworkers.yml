@@ -1,6 +1,6 @@
 - name: define django worker service
   become: yes
-  template:
+  ansible.builtin.template:
     src: "{{ supervisor_service_files.django.template }}"
     dest: "{{ supervisor_service_files.django.file_path }}"
     owner: "{{ cchq_user }}"

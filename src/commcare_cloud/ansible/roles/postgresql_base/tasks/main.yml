@@ -2,25 +2,25 @@
 # roles/postgresql/tasks/main.yml
 
 - name: Add PosgreSQL apt repo
-  apt_repository: repo='{{ postgresql_apt_repo }}' state=present
+  ansible.builtin.apt_repository: repo='{{ postgresql_apt_repo }}' state=present
   register: add_postgresql_repo
 
 - name: Add PosgreSQL apt key
-  apt_key: url={{ postgresql_apt_key_url }} state=present
+  ansible.builtin.apt_key: url={{ postgresql_apt_key_url }} state=present
 
 - name: Update package list  # noqa: no-handler
   # no-handler: apt cache must update before the install task below; handler would run too late
-  apt: update_cache=yes
+  ansible.builtin.apt: update_cache=yes
   when: add_postgresql_repo is changed
 
 - name: generate en_US.UTF-8 locale
   locale_gen: name='en_US.UTF-8' state=present
 
 - name: Install PostgreSQL
-  apt: name="{{ postgresql_binary }}" state=present
+  ansible.builtin.apt: name="{{ postgresql_binary }}" state=present
 
 - name: Install dependencies
-  apt:
+  ansible.builtin.apt:
     name:
       - "postgresql-{{ postgresql_version }}-plproxy"
       - "postgresql-contrib-{{ postgresql_version }}"
@@ -29,7 +29,7 @@
       - unzip
 
 - name: Install PostgreSQL & dependencies
-  apt:
+  ansible.builtin.apt:
     name:
       - python3-docutils  # required for building pghashlib
       - python3-psycopg2
@@ -37,14 +37,14 @@
       - liblz4-dev
 
 - name: Install pglogical
-  apt:
+  ansible.builtin.apt:
     name:
       - postgresql-9.6-pglogical
   when: postgresql_version is version('10', '<') and postgresql_wal_level == 'logical'
 
 - name: Create service config folder
   become: yes
-  file:
+  ansible.builtin.file:
     path: "{{ postgresql_systemd_config_dir }}"
     owner: root
     group: root
@@ -53,7 +53,7 @@
 
 - name: Configure service limits
   become: yes
-  template:
+  ansible.builtin.template:
     src: systemd_limits.conf.j2
     dest: "{{ postgresql_systemd_config_dir }}/limits.conf"
     owner: root
@@ -65,7 +65,7 @@
 
 - name: Configure postgres to restart on failure
   become: yes
-  template:
+  ansible.builtin.template:
     src: restart.conf.j2
     dest: "{{ postgresql_systemd_config_dir }}/restart.conf"
     owner: root
@@ -75,7 +75,7 @@
     - reload systemd
 
 - name: Ensure PostgreSQL data directory exists.
-  file:
+  ansible.builtin.file:
     path: "{{ postgresql_data_dir }}"
     owner: postgres
     group: postgres
@@ -83,21 +83,21 @@
     mode: 0700
 
 - name: Check if PostgreSQL database is initialized.
-  stat:
+  ansible.builtin.stat:
     path: "{{ postgresql_data_dir }}/PG_VERSION"
   register: pgdata_dir_version
 
 - name: Ensure PostgreSQL database is initialized.
-  command: "{{ postgresql_bin_path }}/initdb -D {{ postgresql_data_dir }}"
+  ansible.builtin.command: "{{ postgresql_bin_path }}/initdb -D {{ postgresql_data_dir }}"
   when: not pgdata_dir_version.stat.exists
   become: true
   become_user: postgres
 
 - name: assert hot standby config correct
-  assert: { that: "hot_standby_server is not defined or hot_standby_server in groups.pg_standby"}
+  ansible.builtin.assert: { that: "hot_standby_server is not defined or hot_standby_server in groups.pg_standby"}
 
 - name: Create postgresql_log_directory
-  file:
+  ansible.builtin.file:
     dest: "{{ postgresql_log_directory }}"
     state: directory
     owner: postgres
@@ -105,11 +105,11 @@
     mode: '0755'
 
 - name: assert replication slot config correct
-  assert: { that: "replication_slot is not defined or replication_slot in hostvars[hot_standby_master]['postgresql_replication_slots']"}
+  ansible.builtin.assert: { that: "replication_slot is not defined or replication_slot in hostvars[hot_standby_master]['postgresql_replication_slots']"}
 
 - name: Create wal archive directory
   become: true
-  file:
+  ansible.builtin.file:
     path: "{{ postgresql_archive_path }}"
     state: directory
     owner: postgres
@@ -119,7 +119,7 @@
 
 - name: Create clean WAL archive cron
   become: yes
-  cron:
+  ansible.builtin.cron:
     name: "Clean PG WAL Archive"
     job: "find {{ postgresql_archive_path }} -type f -mmin +10 -delete"
     user: root
@@ -128,22 +128,22 @@
     state: "{{ 'present' if postgresql_enable_archive and not is_pg_standby and not disable_archive_cleanup_cron else 'absent' }}"
 
 - name: PostgreSQL app configuration
-  template: src=postgresql.conf.j2 dest="{{ postgresql_config_home }}/postgresql.conf" owner="postgres" mode=0644
+  ansible.builtin.template: src=postgresql.conf.j2 dest="{{ postgresql_config_home }}/postgresql.conf" owner="postgres" mode=0644
   tags: configure
   notify: Restart postgres
 
 - name: PostgreSQL access configuration
-  template: src=pg_hba.conf.j2 dest="{{ postgresql_config_home }}/pg_hba.conf" owner=postgres group=postgres mode=0640
+  ansible.builtin.template: src=pg_hba.conf.j2 dest="{{ postgresql_config_home }}/pg_hba.conf" owner=postgres group=postgres mode=0640
   tags:
     - configure
     - pg_hba
   notify: Reload postgres
 
 - name: Flush handlers
-  meta: flush_handlers
+  ansible.builtin.meta: flush_handlers
 
 - name: Set up PostgreSQL DBs
-  import_tasks: set_up_dbs.yml
+  ansible.builtin.import_tasks: set_up_dbs.yml
   vars:
     db_is_remote: no
     postgresql_host: "{{ inventory_hostname }}"
@@ -152,16 +152,16 @@
 
 # restart / reload if necessary to make sure replication slot config updated
 - name: Flush handlers
-  meta: flush_handlers
+  ansible.builtin.meta: flush_handlers
 
 # Allows to excecute task only when a tag is specified: https://serverfault.com/a/748864
 - name: No-op task to support tag-only execution
-  command: /bin/true
+  ansible.builtin.command: /bin/true
   changed_when: false
   register: no_tags
 
 - name: Restart postgresql (after reboot)
-  command: /bin/true
+  ansible.builtin.command: /bin/true
   notify: Start postgres
   when: no_tags is not defined
   tags: after-reboot
@@ -183,7 +183,7 @@
 
 # Only update recovery config if it exists, don't create it
 - name: Check if recovery.conf exists
-  stat:
+  ansible.builtin.stat:
     path: "{{ postgresql_recovery_conf }}"
   register: recovery_file
   when: is_pg_standby|bool
@@ -193,7 +193,7 @@
     - configure
 
 - name: update "recovery.conf"
-  template:
+  ansible.builtin.template:
     src: recovery.conf.j2
     dest: "{{ postgresql_recovery_conf }}"
     owner: postgres
@@ -220,7 +220,7 @@
 
 - name: Copy log rotation script
   become: yes
-  template:
+  ansible.builtin.template:
     src: "rotate_logs.sh.j2"
     dest: "/usr/local/sbin/rotate_postgres_logs_{{ postgresql_version }}.sh"
     group: postgres
@@ -232,7 +232,7 @@
 
 - name: Create log rotation cron
   become: yes
-  cron:
+  ansible.builtin.cron:
     name: "Rotate postgres {{ postgresql_version }} logs"
     job: "/usr/local/sbin/rotate_postgres_logs_{{ postgresql_version }}.sh"
     minute: "*/15"
@@ -243,7 +243,7 @@
 
 - name: PostgreSQL monit config
   become: yes
-  template:
+  ansible.builtin.template:
     src: "monit.postgresql.j2"
     dest: "/etc/monit/conf.d/postgresql_{{ postgresql_version }}"
     group: root
@@ -252,10 +252,10 @@
   notify: reload monit
   tags: monit
 
-- import_tasks: cleanup.yml
+- ansible.builtin.import_tasks: cleanup.yml
 
 - name: Flush handlers
-  meta: flush_handlers
+  ansible.builtin.meta: flush_handlers
 
 - name: Enable monit monitoring for postgresql
   monit:
@@ -271,6 +271,6 @@
 
 - name: Create 1GB Dummmy file for Emergency
   become: yes
-  command: "dd if=/dev/zero of={{ encrypted_root }}/emerg_delete.dummy count=1024 bs=1048576"
+  ansible.builtin.command: "dd if=/dev/zero of={{ encrypted_root }}/emerg_delete.dummy count=1024 bs=1048576"
   args:
     creates: "{{ encrypted_root }}/emerg_delete.dummy"

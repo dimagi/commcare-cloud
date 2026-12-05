@@ -10,29 +10,29 @@
   vars_files:
     - roles/postgresql_base/defaults/main.yml
   tasks:
-    - assert:
+    - ansible.builtin.assert:
         that:
           - "hot_standby_master is defined"
         msg: "Standby node ('{{ standby }}') provided does not have 'hot_standby_master var set. Are you sure it's the right node?"
 
-    - stat:
+    - ansible.builtin.stat:
         path: "{{ postgresql_recovery_conf }}"
       register: recovery_file
 
-    - assert:
+    - ansible.builtin.assert:
         that:
           - "force|default('no') == 'yes' or recovery_file.stat.exists == False"
         msg: "Standby node ('{{ standby }}') already has a 'recovery.conf' file. Run with '-e force=yes' to proceed anyway"
 
-    - service:
+    - ansible.builtin.service:
         name: postgresql
         state: stopped
 
-    - file:
+    - ansible.builtin.file:
        path:  "{{ postgresql_data_dir }}"
        state: absent
 
-    - file:
+    - ansible.builtin.file:
        path:  "{{ postgresql_data_dir }}"
        owner: postgres
        group: postgres
@@ -41,15 +41,15 @@
 
     - name: get master size
       delegate_to: "{{ hot_standby_master }}"
-      command: du -s {{ postgresql_data_dir }}
+      ansible.builtin.command: du -s {{ postgresql_data_dir }}
       register: master_size_output
 
-    - debug:
+    - ansible.builtin.debug:
         msg: "Master DB Size: {{ master_size_output.stdout.split()[0]|int }}"
       when: not ansible_check_mode
 
     - name: execute base backup
-      shell: |
+      ansible.builtin.shell: |
         export PGPASSWORD="{{ postgres_users.replication.password }}" && \
         {{ postgres_install_dir }}/bin/pg_basebackup \
           -h {{ hot_standby_master }} \
@@ -63,13 +63,13 @@
       when: not ansible_check_mode
 
     - name: Check sync status
-      async_status:
+      ansible.builtin.async_status:
         jid: "{{ async_results.ansible_job_id }}"
       register: async_poll_results
       when: not ansible_check_mode
 
     - name: create progress tasks
-      include_role:
+      ansible.builtin.include_role:
         name: postgresql_base
         tasks_from: standby_progress.yml
       vars:
@@ -78,7 +78,7 @@
       when: not ansible_check_mode
 
     - name: Check sync status
-      async_status:
+      ansible.builtin.async_status:
         jid: "{{ async_results.ansible_job_id }}"
       register: async_poll_results
       until: async_poll_results.finished
@@ -86,17 +86,17 @@
       delay: 300
       when: not ansible_check_mode
 
-    - debug: var=async_poll_results
+    - ansible.builtin.debug: var=async_poll_results
       when: not ansible_check_mode
 
     - name: create "recovery.conf" (<v12)
-      template:
+      ansible.builtin.template:
         src: roles/postgresql_base/templates/recovery.conf.j2
         dest: "{{ postgresql_recovery_conf }}"
       when: postgresql_version is version('12', '<')
 
     - name: update config for standby v{{new_version}}
-      blockinfile:
+      ansible.builtin.blockinfile:
         path: "{{ postgresql_data_dir }}/postgresql.auto.conf"
         block: |
           primary_conninfo = 'user={{ postgres_users.replication.username }} password={{ postgres_users.replication.password }} host={{ hot_standby_master }} port={{ postgresql_port }} sslmode=prefer'
@@ -105,13 +105,13 @@
       when: postgresql_version is version('12', '>=')
 
     - name: Reset ownership
-      file:
+      ansible.builtin.file:
         dest: "{{ postgresql_data_dir }}"
         state: directory
         recurse: yes
         owner: postgres
         group: postgres
 
-    - service:
+    - ansible.builtin.service:
         name: postgresql
         state: started

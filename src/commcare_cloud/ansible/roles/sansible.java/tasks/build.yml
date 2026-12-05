@@ -2,14 +2,14 @@
 
 - name: Install gnupg2 for apt
   become: yes
-  apt:
+  ansible.builtin.apt:
     name: gnupg2
     state: present
 
 - name: Download OpenJDK PGP key (works with Bionic behind a proxy)
   when: not ansible_check_mode
   become: yes
-  get_url:
+  ansible.builtin.get_url:
     dest: /usr/local/src/java_openjdk.asc
     mode: 0644
     url: "{{ sansible_java_apt_keyserver }}/pks/lookup?op=get&search=0x{{ sansible_java_apt_key_id }}"
@@ -20,26 +20,26 @@
 
 - name: Ensures OpenJDK PGP key is known
   become: yes
-  apt_key:
+  ansible.builtin.apt_key:
     file: /usr/local/src/java_openjdk.asc
     id: "{{ sansible_java_apt_key_id }}"
     state: present
 
 - name: Add OpenJDK repo
   become: yes
-  apt_repository:
+  ansible.builtin.apt_repository:
     repo: "{{ sansible_java_apt_repo }}"
     state: present
     update_cache: yes
 
 - name: "Install OpenJDK Java {{ sansible_java_version }}"
   become: yes
-  apt:
+  ansible.builtin.apt:
     name: "openjdk-{{ sansible_java_version }}-jdk"
     state: present
 
 - name: Get DEB architecture
-  command: dpkg --print-architecture
+  ansible.builtin.command: dpkg --print-architecture
   register: sansible_java_deb_architecture
   changed_when: False
   check_mode: no
@@ -54,12 +54,12 @@
 
 - name: Ensure Java CA certs installed
   become: yes
-  apt:
+  ansible.builtin.apt:
     name: ca-certificates-java
     state: present
 
 - name: Ensure Java CA cert exists
   become: yes
-  command: update-ca-certificates -f
+  ansible.builtin.command: update-ca-certificates -f
   args:
     creates: /etc/ssl/certs/java/cacerts

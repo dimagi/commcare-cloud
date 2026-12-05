@@ -1,6 +1,6 @@
 - name: define pillowtop services
   become: yes
-  template:
+  ansible.builtin.template:
     src: "{{ supervisor_service_files.pillowtop.template }}"
     dest: "{{ supervisor_service_files.pillowtop.file_path }}"
     owner: "{{ cchq_user }}"

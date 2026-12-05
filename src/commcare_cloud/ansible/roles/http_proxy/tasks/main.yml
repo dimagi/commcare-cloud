@@ -1,5 +1,5 @@
 - name: Bash environment proxy
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: "/etc/environment"
     line: "{{ item.var }}={{ item.protocol }}://{{ http_proxy_address }}:{{ http_proxy_port }}/"
     regexp: "{{ item.var }}="
@@ -16,7 +16,7 @@
     - {'var': 'FTP_PROXY', 'protocol': 'http'}
 
 - name: Apt environment proxy
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: "/etc/apt/apt.conf"
     line: 'Acquire::{{ item.protocol }}::Proxy "http://{{ http_proxy_address }}:{{ http_proxy_port }}";'
     regexp: "Acquire::{{ item.protocol }}::Proxy"
@@ -30,7 +30,7 @@
     - {'protocol': 'ftp'}
 
 - name: No proxy for local IPs
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: "/etc/environment"
     line: "{{ item.0 }}=\"{{ item.1|regex_replace('\\s','') }}\""
     regexp: "{{ item.0 }}="
@@ -48,7 +48,7 @@
       {{ internal_domain_name }}
 
 - name: Bower proxy
-  template:
+  ansible.builtin.template:
     src: bowerrc.j2
     dest: "{{ item.home }}/.bowerrc"
     owner: "{{ item.user }}"
@@ -60,7 +60,7 @@
     - {'user': 'root', 'home': '/root' }
 
 - name: NPM proxy
-  command: 'npm config set {{ item.var }} {{ item.protocol }}://{{ http_proxy_address }}:{{ http_proxy_port }}/'
+  ansible.builtin.command: 'npm config set {{ item.var }} {{ item.protocol }}://{{ http_proxy_address }}:{{ http_proxy_port }}/'
   become: yes
   become_user: "{{ item.user }}"
   vars:

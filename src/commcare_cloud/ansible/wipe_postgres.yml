@@ -11,18 +11,18 @@
 
   tasks:
     - name: Check confirm_wipe
-      assert:
+      ansible.builtin.assert:
         that: confirm_wipe == 'y'
 
     - name: Check wipe_environment_enabled has been set to True
-      assert:
+      ansible.builtin.assert:
         that: "{{ wipe_environment_enabled|default(False) }} == True"
         fail_msg: 'This playbook will delete all data. To continue, set
           "wipe_environment_enabled: True" in public.yml. Take care to unset
           "wipe_environment_enabled" when the environment setup is complete.'
 
     - name: Get PostgreSQL defaults
-      include_vars: roles/postgresql_base/defaults/main.yml
+      ansible.builtin.include_vars: roles/postgresql_base/defaults/main.yml
 
     - name: Drop PostgreSQL databases
       with_items: "{{ postgresql_dbs.all }}"

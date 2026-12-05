@@ -8,11 +8,11 @@
 #    path: "{{ code_home }}"
 #    state: absent
 
-- import_tasks: www_log_dir.yml
+- ansible.builtin.import_tasks: www_log_dir.yml
   tags: logging
 
 - name: install apt requirements for machines running hq code
-  apt:
+  ansible.builtin.apt:
     name:
       - libxml2-dev
       - libxmlsec1-dev
@@ -23,14 +23,14 @@
 
 - name: set correct permission on /home/cchq
   become: yes
-  file:
+  ansible.builtin.file:
     path: "{{ cchq_home }}"
     owner: cchq
     group: cchq
 
 - name: Ensure cchq ~/.ssh exists with correct permissions
   become: yes
-  file:
+  ansible.builtin.file:
     path: "{{ cchq_home }}/.ssh"
     state: directory
     owner: cchq
@@ -39,7 +39,7 @@
 
 - name: add deploy keys
   become: yes
-  copy:
+  ansible.builtin.copy:
     src: "{{ env_files_dir }}/{{ item.key }}"
     dest: "{{ cchq_home }}/.ssh/{{ item.value }}"
     owner: cchq
@@ -51,7 +51,7 @@
 - name: Force GIT SSH to use port 443
   become: yes
   become_user: "{{ cchq_user }}"
-  blockinfile:
+  ansible.builtin.blockinfile:
     dest: "{{ cchq_home }}/.ssh/config"
     create: yes
     owner: cchq
@@ -64,7 +64,7 @@
 
 - name: create required directories
   become: yes
-  file:
+  ansible.builtin.file:
     path: "{{ item }}"
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
@@ -75,7 +75,7 @@
 
 - name: create required directories
   become: yes
-  file:
+  ansible.builtin.file:
     path: "{{ item }}"
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
@@ -86,7 +86,7 @@
   tags: services
 
 - name: check for existing release (via localsettings.py)
-  stat: path="{{ code_home }}/localsettings.py"
+  ansible.builtin.stat: path="{{ code_home }}/localsettings.py"
   register: current_localsettings
 
 - name: allow git file transport
@@ -104,7 +104,7 @@
   block:
   - name: Clone CommCare source repository
     # This also creates the virtualenv when initializing a new machine
-    include_tasks: git_repository.yml
+    ansible.builtin.include_tasks: git_repository.yml
     loop:
       - url: "{{ commcarehq_repository }}"
         version: "{{ commcarehq_version }}"
@@ -112,7 +112,7 @@
 
   - name: Link source to code_home
     become: true
-    file:
+    ansible.builtin.file:
       state: link
       src: "{{ code_source }}"
       dest: "{{ code_home }}"
@@ -121,7 +121,7 @@
 
 - name: copy localsettings
   become: true
-  template:
+  ansible.builtin.template:
     src: localsettings.py.j2
     dest: "{{ code_home }}/localsettings.py"
     owner: "{{ cchq_user }}"
@@ -142,7 +142,7 @@
     #
     # This could be removed/changed to .venv since switching to uv because
     # the virtualenv dir name no longer includes the Python version.
-    file:
+    ansible.builtin.file:
       src: ".venv"
       dest: "{{ virtualenv_home }}"
       state: link

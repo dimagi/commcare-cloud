@@ -11,7 +11,7 @@
 
 - name: Remove old mount point
   become: yes
-  file:
+  ansible.builtin.file:
     path: "{{ old_shared_mount_dir }}"
     state: absent
   tags:

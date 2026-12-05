@@ -2,7 +2,7 @@
 # including couchdb2_proxy, which doesn't run the commcarehq role
 - name: Create www directory and log home
   become: yes
-  file:
+  ansible.builtin.file:
     path: "{{ item }}"
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
@@ -18,7 +18,7 @@
 # this is needed to allow syslog to write logs to `log_home`
 - name: Added syslog user to the cchq group
   become: yes
-  user:
+  ansible.builtin.user:
     name: syslog
     groups: cchq
     append: yes

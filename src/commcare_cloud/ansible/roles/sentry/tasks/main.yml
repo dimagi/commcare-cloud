@@ -1,7 +1,7 @@
 ---
-- include_tasks: sentry.yml
+- ansible.builtin.include_tasks: sentry.yml
   tags: sentry
-- include_tasks: clickhouse.yml
+- ansible.builtin.include_tasks: clickhouse.yml
   tags: clickhouse
-- include_tasks: snuba.yml
+- ansible.builtin.include_tasks: snuba.yml
   tags: snuba

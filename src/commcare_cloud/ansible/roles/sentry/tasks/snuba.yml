@@ -1,49 +1,49 @@
 
 - name: Install snuba python dependencies
-  apt: 
+  ansible.builtin.apt: 
     name: 
       - python3.7
       - python3.7-dev
     state: present 
 
 - name: Create virtualenv  directory for snuba
-  file:
+  ansible.builtin.file:
     path: "{{ snuba_virtualenv_path }}"
     state: directory
     mode: '0755'
 
 - name: Create virtual env for Snuba
-  pip:
+  ansible.builtin.pip:
     name: pyuwsgi
     virtualenv: "{{ snuba_virtualenv_path }}"
     virtualenv_python: python3.7
 
 - name: Download Snuba source code
-  unarchive:
+  ansible.builtin.unarchive:
     src: "{{ snuba_get_url }}"
     dest: "{{ snuba_virtualenv_path }}"
     remote_src: yes
 
 - name: Rename snuba version directory
-  command: "mv snuba-{{ snuba_version }} snuba"
+  ansible.builtin.command: "mv snuba-{{ snuba_version }} snuba"
   args:
     chdir: "{{ snuba_virtualenv_path }}"
 
 - name: Run Make commands for snuba 
-  shell: "source {{ snuba_virtualenv_path }}/bin/activate && make install-python-dependencies"
+  ansible.builtin.shell: "source {{ snuba_virtualenv_path }}/bin/activate && make install-python-dependencies"
   args:
     executable: /bin/bash
     chdir: "{{ snuba_virtualenv_path }}/snuba"
 
 - name: Update Redis Password
-  replace:
+  ansible.builtin.replace:
     path: "{{ snuba_virtualenv_path }}/snuba/snuba/settings.py"
     regexp: "^REDIS_PASSWORD = None"
     replace: "REDIS_PASSWORD = '{{ REDIS_PASSWORD }}'"
   when: REDIS_PASSWORD is defined
 
 - name: Create supervisor file
-  template:
+  ansible.builtin.template:
     src: snuba_service.conf.j2
     dest: "/etc/supervisor/conf.d/snuba_service.conf"
     mode: '0644'
@@ -52,7 +52,7 @@
     - restart snuba
 
 - name: Cleanup clickhouse partition
-  cron:
+  ansible.builtin.cron:
     name: Cleanup clickhouse partition
     minute: "0"
     hour: "*/1"

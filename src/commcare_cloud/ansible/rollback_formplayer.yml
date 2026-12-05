@@ -7,6 +7,6 @@
   - formplayer
   become: true
   tasks:
-  - import_role:
+  - ansible.builtin.import_role:
       name: formplayer
       tasks_from: rollback

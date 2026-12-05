@@ -3,7 +3,7 @@
 - name: Check using haproxy
   hosts: couchdb2_proxy
   tasks:
-    - assert:
+    - ansible.builtin.assert:
         that: couchdb_use_haproxy
         msg: "{{ deploy_env }} not configured to use HAProxy"
 
@@ -11,7 +11,7 @@
   hosts: couchdb2_proxy
   become: true
   tasks:
-    - include_role:
+    - ansible.builtin.include_role:
         name: nginx
         tasks_from: set_site_present
       vars:
@@ -21,7 +21,7 @@
       when: "'proxy' in group_names"
 
     - name: restart nginx
-      service:
+      ansible.builtin.service:
         name: nginx
         state: restarted
       when: "'proxy' in group_names"
@@ -31,19 +31,19 @@
   become: true
   tasks:
     - name: stop nginx
-      service:
+      ansible.builtin.service:
         name: nginx
         state: stopped
       when: "'proxy' not in group_names"
 
     - name: remove nginx
-      package:
+      ansible.builtin.package:
         name: nginx
         state: absent
       when: "'proxy' not in group_names"
 
     - name: remove nginx config
-      file:
+      ansible.builtin.file:
         path: '/etc/nginx/'
         state: absent
       when: "'proxy' not in group_names"

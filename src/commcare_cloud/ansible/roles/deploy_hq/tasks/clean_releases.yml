@@ -1,5 +1,5 @@
 - name: Mark completed release build
-  file:
+  ansible.builtin.file:
     path: '{{ code_source }}/.build-complete'
     state: touch
     mode: 0644

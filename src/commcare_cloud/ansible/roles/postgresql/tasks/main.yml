@@ -2,18 +2,18 @@
 # roles/postgresql/tasks/main.yml
 
 - name: check if pghashlib installed
-  stat:
+  ansible.builtin.stat:
     path: "{{ postgres_install_dir }}/lib/hashlib.so"
   register: hashlib_stat
   tags: pghashlib
 
 - name: Download pghashlib
-  get_url: url=https://github.com/markokr/pghashlib/archive/master.zip dest=/tmp/pghashlib.zip
+  ansible.builtin.get_url: url=https://github.com/markokr/pghashlib/archive/master.zip dest=/tmp/pghashlib.zip
   when: not hashlib_stat.stat.exists
   tags: pghashlib
 
 - name: Unzip pghashlib
-  unarchive:
+  ansible.builtin.unarchive:
     src: /tmp/pghashlib.zip
     dest: /tmp
     remote_src: yes
@@ -23,7 +23,7 @@
 
 - name: Install pghashlib
   become: yes
-  command: make install
+  ansible.builtin.command: make install
   environment:
     PG_CONFIG: "{{ postgres_install_dir }}/bin/pg_config"
   args:
@@ -36,7 +36,7 @@
   tags: pghashlib
 
 - name: Setup plproxy
-  include_tasks: plproxy.yml
+  ansible.builtin.include_tasks: plproxy.yml
   when: item.get('host')
   loop:
     - "{{ postgresql_dbs.form_processing.proxy|default({}) }}"

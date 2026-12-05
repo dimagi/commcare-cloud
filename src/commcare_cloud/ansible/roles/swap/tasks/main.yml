@@ -4,7 +4,7 @@
 # basis. Most machines should not have swap.
 
 - name: Check if swap file exists
-  stat: path=/swapfile
+  ansible.builtin.stat: path=/swapfile
   register: swapfile
   changed_when: false
   failed_when: false
@@ -13,25 +13,25 @@
 
 - name: Create swap space
   become: true
-  command: fallocate -l {{ swap_size }} /swapfile
+  ansible.builtin.command: fallocate -l {{ swap_size }} /swapfile
   when: swap_size is defined and not swapfile.stat.exists
   tags: swap
 
 - name: Set swap file mode
   become: true
-  file: path=/swapfile state=file mode=600
+  ansible.builtin.file: path=/swapfile state=file mode=600
   when: swap_size is defined and not swapfile.stat.exists
   tags: swap
 
 - name: Make swap
   become: true
-  command: mkswap /swapfile
+  ansible.builtin.command: mkswap /swapfile
   when: swap_size is defined and not swapfile.stat.exists
   tags: swap
 
 - name: Add swap to fstab
   become: true
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: /etc/fstab
     regexp: "^/swapfile"
     line: "/swapfile none swap sw 0 0"
@@ -41,7 +41,7 @@
 
 - name: Turn on swap
   become: true
-  command: swapon -a
+  ansible.builtin.command: swapon -a
   when: swap_size is defined and not swapfile.stat.exists
   tags: swap
 
@@ -57,7 +57,7 @@
 
 - name: Remove swap from fstab
   become: true
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: /etc/fstab
     regexp: "^/swapfile "
     state: absent
@@ -66,12 +66,12 @@
 
 - name: Turn swap off
   become: true
-  command: swapoff -a
+  ansible.builtin.command: swapoff -a
   when: swap_size is not defined and swapfile.stat.exists
   tags: swap
 
 - name: Remove swap file
   become: true
-  file: path=/swapfile state=absent
+  ansible.builtin.file: path=/swapfile state=absent
   when: swap_size is not defined and swapfile.stat.exists
   tags: swap

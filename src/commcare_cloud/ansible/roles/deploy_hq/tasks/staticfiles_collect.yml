@@ -2,19 +2,19 @@
   # Put refs on all static references to prevent stale browser cache
   # hits when things change. This needs to be run on the WEB WORKER
   # since the web worker governs the actual static reference.
-  command:
+  ansible.builtin.command:
     cmd: ./manage.py resource_static
     chdir: '{{ code_source }}'
 
 - name: Remove staticfiles
-  file:
+  ansible.builtin.file:
     path: '{{ code_source }}/staticfiles'
     state: absent
   no_log: true
 
 - name: Collect static files
   # Must run on web workers for the same reasons as _Version static files_.
-  command:
+  ansible.builtin.command:
     cmd: ./manage.py {{ item }}
     chdir: '{{ code_source }}'
   register: stop_loop_hack
@@ -30,12 +30,12 @@
 - name: Generate Webpack Settings
   # Generates webpack/settings.json so that webpack has the same path
   # to STATIC_ROOT as django
-  command:
+  ansible.builtin.command:
     cmd: ./manage.py generate_webpack_settings
     chdir: '{{ code_source }}'
 
 - name: Build Webpack Bundles
   # Builds all the webpack bundles
-  command:
+  ansible.builtin.command:
     cmd: yarn build
     chdir: '{{ code_source }}'

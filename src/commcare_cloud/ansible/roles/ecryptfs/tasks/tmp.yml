@@ -1,7 +1,7 @@
 ---
 - name: Create {{ encrypted_tmp }} to use for as tmp directory.
   become: yes
-  file:
+  ansible.builtin.file:
     path: "{{ encrypted_tmp }}"
     mode: "u=rwx,g=rwx,o=rx"
     state: directory
@@ -15,7 +15,7 @@
 
 - name: Create purging cron jobs
   become: yes
-  cron:
+  ansible.builtin.cron:
     name: "Purge files in {{ item }}"
     special_time: daily
     job: "/usr/sbin/tmpreaper 2d {{ item }}"
@@ -28,7 +28,7 @@
 
 - block:
     - name: Check for already mounted encrypted tmp drive
-      command: grep '{{ encrypted_tmp }} ecryptfs' /etc/mtab
+      ansible.builtin.command: grep '{{ encrypted_tmp }} ecryptfs' /etc/mtab
       register: mtab_contents
       failed_when: false
       changed_when: false
@@ -39,7 +39,7 @@
 
     - name: Install ecryptfs-utils
       become: yes
-      apt: name=ecryptfs-utils state=present
+      ansible.builtin.apt: name=ecryptfs-utils state=present
       # Do not install ecryptfs utils if already mounted. This should trigger alarm
       # bells if something causes a false positive result on checking for encrypted
       # volume is already mounted.
@@ -47,7 +47,7 @@
 
     - name: Add encryption password to keyring
       become: yes
-      shell: |
+      ansible.builtin.shell: |
         set -o pipefail
         printf "%s" "{{ ECRYPTFS_PASSWORD }}" | ecryptfs-add-passphrase | grep -o "\[.*\]" | sed "s/\[//g;s/\]//g"
       args:
@@ -63,7 +63,7 @@
       # passphrase to /etc/fstab (undesired), and it doesn't fit the keyring-
       # dependent same-path overlay mount
       become: yes
-      command: "mount -t ecryptfs -o key=passphrase:passphrase_passwd={{ ECRYPTFS_PASSWORD }},user,noauto,ecryptfs_cipher=aes,ecryptfs_key_bytes=32,ecryptfs_unlink_sigs,ecryptfs_enable_filename_crypto=y,ecryptfs_fnek_sig={{ password_hash.stdout }},verbosity=0 {{ encrypted_tmp }}/ {{ encrypted_tmp }}/"
+      ansible.builtin.command: "mount -t ecryptfs -o key=passphrase:passphrase_passwd={{ ECRYPTFS_PASSWORD }},user,noauto,ecryptfs_cipher=aes,ecryptfs_key_bytes=32,ecryptfs_unlink_sigs,ecryptfs_enable_filename_crypto=y,ecryptfs_fnek_sig={{ password_hash.stdout }},verbosity=0 {{ encrypted_tmp }}/ {{ encrypted_tmp }}/"
       when: (password_hash.stdout is defined) and ( encrypted_tmp not in mtab_contents.stdout )
       tags:
         - mount-ecryptfs
@@ -71,7 +71,7 @@
 
     - name: Drop unencrypted readme in directory
       become: yes
-      lineinfile:
+      ansible.builtin.lineinfile:
         dest: "{{ encrypted_tmp }}/README"
         line: 'If you can read this file the directory is unencrypted'
         create: yes

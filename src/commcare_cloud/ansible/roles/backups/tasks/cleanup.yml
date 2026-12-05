@@ -2,13 +2,13 @@
 
 - name: Cleanup old script
   become: yes
-  file:
+  ansible.builtin.file:
     path: "/etc/cron.d/create_blobdb_backup.sh"
     state: absent
 
 - name: Create Hourly Cron job (cleanup)
   become: yes
-  cron:
+  ansible.builtin.cron:
     name: "Backup blobdb hourly"
     minute: 15
     hour: "*/{{ nadir_hour_frequency|default(3) }}"
@@ -19,7 +19,7 @@
 
 - name: Create Daily Cron job (cleanup)
   become: yes
-  cron:
+  ansible.builtin.cron:
     name: "Backup blobdb daily"
     minute: 0
     hour: "{{ nadir_hour|default(0) }}"
@@ -30,7 +30,7 @@
 
 - name: Create Weekly Cron job (cleanup)
   become: yes
-  cron:
+  ansible.builtin.cron:
     name: "Backup blobdb weekly"
     minute: 0
     hour: "{{ nadir_hour|default(0) }}"

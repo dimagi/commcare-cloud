@@ -6,7 +6,7 @@
   hosts:
     - all
   tasks:
-    - import_role: {name: upgrade_warning}
+    - ansible.builtin.import_role: {name: upgrade_warning}
       tags: upgrade_warning
 
 - name: Deploy CommCare HQ
@@ -18,12 +18,12 @@
     - django_manage
   any_errors_fatal: true
   tasks:
-    - import_role: {name: deploy_hq}
+    - ansible.builtin.import_role: {name: deploy_hq}
       vars:
         if_not_done: setup_release_common
       tags: private_release
 
-    - import_role: {name: deploy_hq}
+    - ansible.builtin.import_role: {name: deploy_hq}
       vars:
         if_not_done: setup_release
 
@@ -31,7 +31,7 @@
   hosts: proxy
   any_errors_fatal: true
   tasks:
-    - include_role: {name: deploy_hq}
+    - ansible.builtin.include_role: {name: deploy_hq}
       vars:
         if_not_done: copy_release_files
         item: staticfiles/CACHE/js
@@ -40,7 +40,7 @@
   hosts: [webworkers, celery, proxy]
   any_errors_fatal: true
   tasks:
-    - import_role: {name: deploy_hq}
+    - ansible.builtin.import_role: {name: deploy_hq}
       vars:
         if_not_done: yarn_install
 
@@ -48,7 +48,7 @@
   hosts: [webworkers, proxy]
   any_errors_fatal: true
   tasks:
-    - import_role: {name: deploy_hq}
+    - ansible.builtin.import_role: {name: deploy_hq}
       vars:
         if_not_done: staticfiles_collect
 
@@ -56,7 +56,7 @@
   hosts: proxy[0]
   any_errors_fatal: true
   tasks:
-    - import_role: {name: deploy_hq}
+    - ansible.builtin.import_role: {name: deploy_hq}
       vars:
         if_not_done: staticfiles_compress
 
@@ -69,7 +69,7 @@
     - django_manage
   any_errors_fatal: true
   tasks:
-    - import_role: {name: deploy_hq}
+    - ansible.builtin.import_role: {name: deploy_hq}
       vars:
         if_not_done: update_translations
 
@@ -77,7 +77,7 @@
   hosts: webworkers[0]
   any_errors_fatal: true
   tasks:
-    - import_role: {name: deploy_hq}
+    - ansible.builtin.import_role: {name: deploy_hq}
       vars:
         if_not_done: run_migrations
 
@@ -85,7 +85,7 @@
   hosts: webworkers
   any_errors_fatal: true
   tasks:
-    - import_role: {name: deploy_hq}
+    - ansible.builtin.import_role: {name: deploy_hq}
       vars:
         if_not_done: staticfiles_pull_manifest
 
@@ -93,7 +93,7 @@
   hosts: proxy[1:]
   any_errors_fatal: true
   tasks:
-    - import_role: {name: deploy_hq}
+    - ansible.builtin.import_role: {name: deploy_hq}
       vars:
         if_not_done: staticfiles_pull_cache
 
@@ -111,12 +111,12 @@
   any_errors_fatal: true
   tags: activate_release
   tasks:
-    - import_role: {name: deploy_hq}
+    - ansible.builtin.import_role: {name: deploy_hq}
       vars:
         if_not_done: clean_releases
 
     - name: Check release
-      command:
+      ansible.builtin.command:
         cmd: ./manage.py check {{ item }}
         chdir: '{{ code_source }}'
       register: stop_loop_hack
@@ -129,7 +129,7 @@
     - name: Update current symlink
       become: true
       become_user: '{{ cchq_user }}'
-      file:
+      ansible.builtin.file:
         src: '{{ code_source }}'
         path: '{{ code_home }}'
         state: link

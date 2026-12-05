@@ -4,7 +4,7 @@
     - proxy_b3
   become: true
   tasks:
-    - include_role:
+    - ansible.builtin.include_role:
         name: nginx
         tasks_from: set_site_present
       vars:

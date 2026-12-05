@@ -6,7 +6,7 @@
   roles:
     - {role: commcarehq, tags: commcarehq}
   tasks:
-    - import_tasks: roles/ecryptfs/tasks/tmp.yml
+    - ansible.builtin.import_tasks: roles/ecryptfs/tasks/tmp.yml
       tags: ecryptfs
 
 - name: Celery cron jobs for HQ
@@ -27,7 +27,7 @@
     - celery
     - proxy
   tasks:
-    - file:
+    - ansible.builtin.file:
         path: "{{ legacy_service_home }}/"
         state: absent
   tags: services
@@ -37,20 +37,20 @@
     - celery
   become: true
   tasks:
-    - include_tasks: roles/commcarehq/tasks/celery.yml
+    - ansible.builtin.include_tasks: roles/commcarehq/tasks/celery.yml
   tags: services
 
 - name: Pillowtop Supervisor Config
   hosts: pillowtop
   tasks:
-    - include_vars: roles/commcarehq/vars/main.yml
-    - include_tasks: roles/commcarehq/tasks/pillowtop.yml
+    - ansible.builtin.include_vars: roles/commcarehq/vars/main.yml
+    - ansible.builtin.include_tasks: roles/commcarehq/tasks/pillowtop.yml
   tags: services
 
 - name: Webworker Supervisor Config
   hosts: webworkers
   tasks:
-    - include_tasks: roles/commcarehq/tasks/webworkers.yml
+    - ansible.builtin.include_tasks: roles/commcarehq/tasks/webworkers.yml
   tags: services
 
 - name: Formplayer Supervisor Config
@@ -59,7 +59,7 @@
   # which by this point hasn't been run yet on formplayer (but has on other machines)
   become: true
   tasks:
-    - import_role:
+    - ansible.builtin.import_role:
         name: commcarehq
         tasks_from: formplayer
   tags: services
@@ -67,23 +67,23 @@
 - name: Management Command Supervisor Config
   hosts: commcarehq
   tasks:
-    - include_vars: roles/commcarehq/vars/main.yml
-    - include_tasks: roles/commcarehq/tasks/management_commands.yml
+    - ansible.builtin.include_vars: roles/commcarehq/vars/main.yml
+    - ansible.builtin.include_tasks: roles/commcarehq/tasks/management_commands.yml
   tags: services
 
 - name: Prometheus Supervisor Config
   hosts: commcarehq
   tasks:
-    - include_vars: roles/commcarehq/vars/main.yml
-    - include_tasks: roles/commcarehq/tasks/prometheus.yml
+    - ansible.builtin.include_vars: roles/commcarehq/vars/main.yml
+    - ansible.builtin.include_tasks: roles/commcarehq/tasks/prometheus.yml
       when: prometheus_monitoring_enabled|default(False)
   tags: services
 
 - name: Prometheus Django runner
   hosts: commcarehq
   tasks:
-    - include_vars: roles/commcarehq/vars/main.yml
-    - include_tasks: roles/commcarehq/tasks/prometheus_django_runner.yml
+    - ansible.builtin.include_vars: roles/commcarehq/vars/main.yml
+    - ansible.builtin.include_tasks: roles/commcarehq/tasks/prometheus_django_runner.yml
       when: prometheus_monitoring_enabled|default(False)
   tags: services
 
@@ -96,17 +96,17 @@
     - proxy
     - webworkers
   tasks:
-    - set_fact:
+    - ansible.builtin.set_fact:
         supervisor_files: "{{ supervisor_service_files.values()|selectattr('should_exist')|map(attribute='file_path') }}"
     - name: "Find supervisor config files"
       become: true
-      command: find {{ service_home|quote }} -type f
+      ansible.builtin.command: find {{ service_home|quote }} -type f
       register: contents
       check_mode: no
       changed_when: no
     - name: "Remove supervisor configs that are no longer needed"
       become: true
-      file:
+      ansible.builtin.file:
         path: "{{ item }}"
         state: absent
       with_items: "{{ contents.stdout_lines }}"
@@ -116,7 +116,7 @@
 - name: Celery tasks cleanup Cron job
   hosts: celery
   tasks:
-    - import_role:
+    - ansible.builtin.import_role:
         name: commcarehq
         tasks_from: celery_cron.yml
       tags:

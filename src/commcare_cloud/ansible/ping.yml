@@ -2,23 +2,23 @@
   - all
   tasks:
   - ansible.builtin.ping:
-  - wait_for:
+  - ansible.builtin.wait_for:
       host: "{{ item }}"
       port: 22
       timeout: 5
     with_items: "{{ groups['all'] }}"
-  - debug: msg=ok
+  - ansible.builtin.debug: msg=ok
 
 - hosts:
   - proxy
   tasks:
-  - command: systemctl status nginx
+  - ansible.builtin.command: systemctl status nginx
     name: Check nginx status
 
 - hosts:
   - webworkers
   tasks:
-  - command: supervisorctl status  # noqa: command-instead-of-module
+  - ansible.builtin.command: supervisorctl status  # noqa: command-instead-of-module
     # command-instead-of-module: the supervisorctl module can't report status
     become: True
     name: Check supervisor processes status
@@ -28,7 +28,7 @@
   - postgresql
   - pg_standby
   tasks:
-  - command: systemctl status pgbouncer-multiprocess@{{ item }}
+  - ansible.builtin.command: systemctl status pgbouncer-multiprocess@{{ item }}
     name: Check pgbouncer status
     loop: "{{ range(1, (pgbouncer_processes | default(1) | int) + 1) | list }}"
 
@@ -36,40 +36,40 @@
   - postgresql
   - pg_standby
   tasks:
-  - command: systemctl status postgresql
+  - ansible.builtin.command: systemctl status postgresql
     name: Check postgresql status
 
 - hosts:
   - couchdb2
   tasks:
-  - command: systemctl status couchdb
+  - ansible.builtin.command: systemctl status couchdb
     name: Check couchdb status
 
 - hosts:
   - redis
   tasks:
-  - command: systemctl status redis-server
+  - ansible.builtin.command: systemctl status redis-server
     name: Check redis status
     become: True
 
 - hosts:
   - zookeeper
   tasks:
-  - command: systemctl status zookeeper-server
+  - ansible.builtin.command: systemctl status zookeeper-server
     name: Check zookeeper status
     become: True
 
 - hosts:
   - kafka
   tasks:
-  - command: systemctl status kafka-server
+  - ansible.builtin.command: systemctl status kafka-server
     name: Check kafka status
 
 - hosts:
   - all
   - mailrelay
   tasks:
-  - command: systemctl status postfix
+  - ansible.builtin.command: systemctl status postfix
     name: Check postfix status
     become: True
 
@@ -77,7 +77,7 @@
   - pillowtop
   - celery
   tasks:
-  - command: supervisorctl status  # noqa: command-instead-of-module
+  - ansible.builtin.command: supervisorctl status  # noqa: command-instead-of-module
     # command-instead-of-module: the supervisorctl module can't report status
     become: True
     name: Check supervisor processes status
@@ -85,7 +85,7 @@
 - hosts:
   - formplayer
   tasks:
-  - command: supervisorctl status  # noqa: command-instead-of-module
+  - ansible.builtin.command: supervisorctl status  # noqa: command-instead-of-module
     # command-instead-of-module: the supervisorctl module can't report status
     become: True
     name: Check supervisor processes status
@@ -93,17 +93,17 @@
 - hosts:
   - elasticsearch
   tasks:
-  - command: systemctl status elasticsearch
+  - ansible.builtin.command: systemctl status elasticsearch
     name: Check elasticsearch status
 
 - hosts:
   - elasticsearch
   tasks:
-  - uri: url="http://{{ inventory_hostname }}:9200/_cluster/health" return_content=yes
+  - ansible.builtin.uri: url="http://{{ inventory_hostname }}:9200/_cluster/health" return_content=yes
     name: Get ES status
     register: es_status
     when: inventory_hostname == groups.elasticsearch.0
-  - assert:
+  - ansible.builtin.assert:
       that: "es_status.json.status == 'green'"
       msg: "ES health is {{ es_status.json.status }}"
     name: Check ES status
@@ -112,5 +112,5 @@
 - hosts:
   - shared_dir_host
   tasks:
-  - command: systemctl status nfs-kernel-server
+  - ansible.builtin.command: systemctl status nfs-kernel-server
     name: Check NFS status

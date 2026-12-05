@@ -1,5 +1,5 @@
 - name: Install custom checks
-  get_url:
+  ansible.builtin.get_url:
     url: "{{ item.url }}"
     dest: "/etc/datadog-agent/checks.d/{{ item.name }}.py"
     checksum: "{{ item.checksum }}"
@@ -11,7 +11,7 @@
   loop: "{{ datadog_custom_integrations }}"
 
 - name: Create datadog integration conf directories
-  file:
+  ansible.builtin.file:
     path: "/etc/datadog-agent/conf.d/{{ item.name }}.d"
     state: directory
     owner: dd-agent
@@ -21,7 +21,7 @@
   with_items: "{{ datadog_integrations }}"
 
 - name: Add datadog integration configs
-  template:
+  ansible.builtin.template:
     src: "{{ item.name }}.yaml.j2"
     dest: "/etc/datadog-agent/conf.d/{{ item.name }}.d/conf.yaml"
     owner: dd-agent

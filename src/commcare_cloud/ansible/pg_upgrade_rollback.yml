@@ -24,23 +24,23 @@
       private: no
   tasks:
     - name: assert response
-      assert:
+      ansible.builtin.assert:
         that: confirm_upgrade == 'y'
 
-    - service_facts:
+    - ansible.builtin.service_facts:
 
-    - assert:
+    - ansible.builtin.assert:
         that: new_version_service not in ansible_facts.services or ansible_facts.services.get(new_version_service).state == 'stopped'
         msg: "{{ new_version_service }} is running. Rollback is not possible."
 
     - name: Check upgrade in progress
       become: yes
-      stat:
+      ansible.builtin.stat:
         path: "/opt/data/postgresql/{{ old_version }}/main/global/pg_control.old"
       register: pg_control
       check_mode: no
 
-    - assert:
+    - ansible.builtin.assert:
         that: "pg_control.stat.exists"
         msg: "pg_control.old does not exist for version specified. Is v{{ old_version }} cluster already rolled back?"
 
@@ -53,7 +53,7 @@
 
     - name: Start Postgresql
       become: yes
-      service:
+      ansible.builtin.service:
         name: "postgresql@{{ old_version }}-main"
         state: started
 

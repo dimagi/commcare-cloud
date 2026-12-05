@@ -2,14 +2,14 @@
 
 - name: Update the apt cache
   when: shared_drive_enabled|bool
-  apt:
+  ansible.builtin.apt:
     update_cache: yes
     cache_valid_time: 7200
 
 - name: Install NFS packages
   become: yes
   when: shared_drive_enabled|bool
-  apt:
+  ansible.builtin.apt:
     name:
       - nfs-kernel-server
       - portmap
@@ -18,7 +18,7 @@
 
 - name: ensure nfs service is running
   when: shared_drive_enabled|bool
-  service:
+  ansible.builtin.service:
     name: nfs-kernel-server
     state: started
   tags:
@@ -26,7 +26,7 @@
 
 - name: Create shared data dir
   become: yes
-  file:
+  ansible.builtin.file:
     path: "{{ shared_data_dir }}"
     owner: "nobody"
     group: "{{ shared_dir_gid }}"
@@ -52,7 +52,7 @@
 
 - name: Create shared directories
   become: yes
-  file:
+  ansible.builtin.file:
     path: "{{ item }}"
     owner: "nobody"
     group: "{{ shared_dir_gid }}"
@@ -67,7 +67,7 @@
 
 - name: Create purging cron jobs
   become: yes
-  cron:
+  ansible.builtin.cron:
     name: "{{ item.name }}"
     special_time: hourly
     job: "find {{ item.dir }} -maxdepth 1 -type f -mmin +{{ item.max_age }} -delete"
@@ -83,7 +83,7 @@
 - name: Add shared dir to exports
   become: yes
   when: shared_drive_enabled|bool
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: /etc/exports
     line: "{{ shared_data_dir }} {{ item }}(rw,sync,all_squash,no_subtree_check,anongid={{ shared_dir_gid }})"
     regexp: "^{{ shared_data_dir }} {{ item }}\\("
@@ -101,6 +101,6 @@
 - name: Export directories
   become: yes
   when: shared_drive_enabled|bool
-  command: "exportfs -a"
+  ansible.builtin.command: "exportfs -a"
   tags:
     - nfs

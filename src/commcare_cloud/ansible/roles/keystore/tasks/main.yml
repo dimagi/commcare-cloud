@@ -1,6 +1,6 @@
 - name: Send Keystore
   become: yes
-  copy:
+  ansible.builtin.copy:
     src: "{{ keystore_file }}"
     dest: "{{ www_dir }}/DimagiKeyStore"
     group: cchq

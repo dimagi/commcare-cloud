@@ -1,6 +1,6 @@
 - name: create required directories
   become: yes
-  file:
+  ansible.builtin.file:
     path: "{{ errors_home }}"
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
@@ -12,7 +12,7 @@
   become_user: "{{ cchq_user }}"
   vars:
     ansible_ssh_pipelining: true
-  git:
+  ansible.builtin.git:
     repo: "{{ commcarehq_errors_repository }}"
     dest: "{{ errors_home }}"
     version: "{{ commcare_errors_branch }}"
@@ -27,7 +27,7 @@
   become_user: "{{ cchq_user }}"
   vars:
     ansible_ssh_pipelining: true
-  git:
+  ansible.builtin.git:
     repo: "{{ commcarehq_errors_repository }}"
     dest: "{{ reach_errors_home }}"
     version: "{{ reach_commcare_errors_branch }}"

@@ -1,5 +1,5 @@
 - name: "Find stop scripts"
-  command: "find {{ chaos_dir }}/stop -executable -type f"
+  ansible.builtin.command: "find {{ chaos_dir }}/stop -executable -type f"
   register: stop_scripts
   changed_when: false
   failed_when: false
@@ -7,10 +7,10 @@
     - debug_stop
 
 - name: Stop chaos
-  command: "{{ item }}"
+  ansible.builtin.command: "{{ item }}"
   with_items: "{{ stop_scripts.stdout_lines }}"
   tags:
     - debug_stop
 
 - name: Remove chaos scripts
-  file: path="{{ chaos_dir }}" state=absent
+  ansible.builtin.file: path="{{ chaos_dir }}" state=absent

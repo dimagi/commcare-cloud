@@ -4,7 +4,7 @@
   tasks:
 
   - name: Ping if hosts are up
-    ping:
+    ansible.builtin.ping:
     tags:
      - ping
 
@@ -18,13 +18,13 @@
   tasks:
 
   - name: Check if /opt/data is mounted
-    command: grep '{{ encrypted_root }} ext4 rw' /etc/mtab
+    ansible.builtin.command: grep '{{ encrypted_root }} ext4 rw' /etc/mtab
     check_mode: no
     tags:
     - opt_data
 
   - name: Check for already mounted encrypted root drive
-    command: grep '{{ encrypted_root }} ecryptfs' /etc/mtab
+    ansible.builtin.command: grep '{{ encrypted_root }} ecryptfs' /etc/mtab
     failed_when: false
     changed_when: false
     check_mode: no
@@ -33,7 +33,7 @@
 
   - name: Check /opt/data is not read-only
     become: yes
-    file:
+    ansible.builtin.file:
       path: "{{ encrypted_root }}/ansible-test"
       state: touch
     register: opt_data_readable
@@ -42,7 +42,7 @@
 
   - name: Remove the test file
     become: yes
-    file:
+    ansible.builtin.file:
       path: /opt/data/ansible-test
       state: absent
     when: opt_data_readable is success
@@ -58,13 +58,13 @@
   tasks:
 
   - name: Check if /home/cchq is mounted
-    command: grep '/home/cchq ext4 rw' /etc/mtab
+    ansible.builtin.command: grep '/home/cchq ext4 rw' /etc/mtab
     tags:
     - home_cchq
 
   - name: Check /home/cchq is not read-only
     become: yes
-    file:
+    ansible.builtin.file:
       path: /home/cchq/ansible-test
       state: touch
     register: home_cchq_readable
@@ -73,7 +73,7 @@
 
   - name: Remove the test file
     become: yes
-    file:
+    ansible.builtin.file:
       path: /home/cchq/ansible-test
       state: absent
     when: home_cchq_readable is success

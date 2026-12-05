@@ -25,11 +25,11 @@
     executable: /bin/bash
 
 - name: Install nodejs packages
-  apt: name="nodejs" state=present
+  ansible.builtin.apt: name="nodejs" state=present
   become: yes
 
 - name: Set NPM registry
-  command: 'npm config set registry http://registry.npmjs.org/'
+  ansible.builtin.command: 'npm config set registry http://registry.npmjs.org/'
   become: yes
 
 - name: Install npm items
@@ -46,7 +46,7 @@
     - npm
 
 - name: Update Node
-  command: 'n 24.11'
+  ansible.builtin.command: 'n 24.11'
   become: yes
   tags:
     - npm

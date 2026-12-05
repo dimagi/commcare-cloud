@@ -1,12 +1,12 @@
 - name: Set sshd configuration
-  template:
+  ansible.builtin.template:
     src: sshd_config.j2
     dest: /etc/ssh/sshd_config
     mode: '0644'
   notify: Restart ssh
 
 - name: get sha256 sum of ssh_host_key
-  stat:
+  ansible.builtin.stat:
     path: /etc/ssh/ssh_host_rsa_key
     checksum_algorithm: sha256
     get_checksum: yes
@@ -15,7 +15,7 @@
    - generate_rsa
 
 - name: Remove TCL template generated ssh_host_keys
-  file:
+  ansible.builtin.file:
     state: absent
     path: "{{ item }}"
   loop:
@@ -26,7 +26,7 @@
    - generate_rsa
 
 - name: Generate /etc/ssh RSA host key
-  command: ssh-keygen -q -t rsa -f /etc/ssh/ssh_host_rsa_key -C "" -N ""
+  ansible.builtin.command: ssh-keygen -q -t rsa -f /etc/ssh/ssh_host_rsa_key -C "" -N ""
   args:
     creates: /etc/ssh/ssh_host_rsa_key
   notify: Restart ssh

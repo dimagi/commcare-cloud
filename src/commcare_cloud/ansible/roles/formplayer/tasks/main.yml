@@ -1,16 +1,16 @@
 - name: Make sure the log directory exists
-  import_tasks: ../../commcarehq/tasks/www_log_dir.yml
+  ansible.builtin.import_tasks: ../../commcarehq/tasks/www_log_dir.yml
 
 - name: Install formplayer packages
   become: yes
-  apt:
+  ansible.builtin.apt:
     name:
       - sqlite3
       - libsqlite3-dev
 
 - name: Create purging cron jobs
   become: yes
-  cron:
+  ansible.builtin.cron:
     name: "{{ item.name }}"
     special_time: daily
     job: "/usr/sbin/tmpreaper {{ item.time_spec }} {{ item.dir }} --protect '{{ formplayer_access_log_dir }}'"
@@ -23,7 +23,7 @@
 
 - name: Remove redundant purging cron jobs (cleanup)
   become: yes
-  cron:
+  ansible.builtin.cron:
     name: "{{ item.name }}"
     cron_file: purge_formplayer_files
     state: absent
@@ -34,7 +34,7 @@
 
 - name: Create cron job to delete empty sqlite db dirs
   become: yes
-  cron:
+  ansible.builtin.cron:
     name: 'Purge empty sqlite db dirs'
     special_time: daily
     # delete any empty directories so they don't just build up (to literally 100,000+)
@@ -50,7 +50,7 @@
 
 - name: Copy formplayer's archive_dbs
   become: yes
-  copy:
+  ansible.builtin.copy:
     src: "archive_dbs.sh"
     dest: "/usr/local/sbin/archive_dbs.sh"
     group: "{{ cchq_user }}"
@@ -61,7 +61,7 @@
 
 - name: Create cron job to archive sqlite db files
   become: yes
-  cron:
+  ansible.builtin.cron:
     # should run every minute by default
     name: 'Archive sqlite db files'
     job: '/usr/local/sbin/archive_dbs.sh {{ formplayer_data_dir }} +{{ formplayer_archive_time_spec|default(None) }}'
@@ -73,18 +73,18 @@
 - name: Cleanup existing releases
   block:
   - name: List of releases
-    find:
+    ansible.builtin.find:
       paths="{{ formplayer_releases_base_dir }}"
       file_type=directory
     register: releases
 
   - name: Get stats on current release
-    stat:
+    ansible.builtin.stat:
       path="{{ formplayer_current_dir }}"
     register: current_release
 
   - name: Delete all releases except the current and most recent 2 releases
-    file:
+    ansible.builtin.file:
       path="{{ item.path }}"
       state=absent
     with_items:
@@ -96,7 +96,7 @@
     - clean_releases
 
 - name: Formplayer build dir
-  file:
+  ansible.builtin.file:
     path: "{{ item }}"
     state: directory
     owner: "{{ cchq_user }}"
@@ -110,7 +110,7 @@
     - "{{ [] if _formplayer_update_in_place else formplayer_release_dir }}"
 
 - name: Check if the new release directory exists
-  stat:
+  ansible.builtin.stat:
     path: "{{ formplayer_release_dir }}"
   register: release_stat
   when: ansible_check_mode and not _should_update_formplayer_in_place
@@ -119,7 +119,7 @@
     - formplayer_deploy
 
 - name: Note that check mode compares against the current release
-  debug:
+  ansible.builtin.debug:
     msg: >-
       Check mode compares Formplayer against the current release
       ({{ formplayer_current_dir }}). Applying will create a new release in
@@ -133,7 +133,7 @@
     - formplayer_deploy
 
 - name: Formplayer data dir
-  file:
+  ansible.builtin.file:
     path: "{{ item }}"
     state: directory
     owner: "{{ cchq_user }}"
@@ -146,7 +146,7 @@
     - "{{ formplayer_data_dir }}"
 
 - name: Formplayer request-response logging directory
-  file:
+  ansible.builtin.file:
     path: "{{ formplayer_access_log_dir }}"
     state: directory
     owner: "{{ cchq_user }}"
@@ -154,7 +154,7 @@
     mode: 0755
 
 - name: Download formplayer release
-  get_url:
+  ansible.builtin.get_url:
     url: "{{ formplayer_build_url }}"
     dest: "{{ _formplayer_target_dir }}/formplayer.jar"
     mode: 0744
@@ -164,7 +164,7 @@
     - formplayer_deploy
 
 - name: Check if the "current" directory exists
-  stat:
+  ansible.builtin.stat:
     path: "{{ formplayer_current_dir }}"
   register: current_stat
   tags:
@@ -175,7 +175,7 @@
 # so that the next task prints out a nice diff instead of the full contents of the file
 - name: Copy formplayer config files from current release
   become: yes
-  copy:
+  ansible.builtin.copy:
     remote_src: yes
     src: "{{ formplayer_current_dir }}/{{ item.filename }}"
     dest: "{{ formplayer_release_dir }}/{{ item.filename }}"
@@ -190,7 +190,7 @@
   when: not _formplayer_update_in_place and current_stat.stat.exists
 
 - name: Register current formplayer release
-  command: "readlink {{ formplayer_current_dir }}"
+  ansible.builtin.command: "readlink {{ formplayer_current_dir }}"
   check_mode: no
   register: current_release_result
   changed_when: no
@@ -201,7 +201,7 @@
 
 - name: Update formplayer config files
   become: yes
-  template:
+  ansible.builtin.template:
     src: "{{ item.template }}"
     dest: "{{ _formplayer_target_dir }}/{{ item.filename }}"
     owner: "{{ cchq_user }}"
@@ -229,7 +229,7 @@
 # giving us nearly atomic formplayer deploys
 - name: Link formplayer jar
   become: yes
-  file:
+  ansible.builtin.file:
     state: link
     src: "{{ formplayer_release_dir }}"
     path: "{{ formplayer_current_dir }}"
@@ -243,7 +243,7 @@
 
 - name: Formplayer monit config
   become: yes
-  template:
+  ansible.builtin.template:
     src: "monit.formplayer.j2"
     dest: "/etc/monit/conf.d/formplayer"
     group: root
@@ -254,7 +254,7 @@
   when: use_monit_for_formplayer|bool
 
 - name: Flush handlers
-  meta: flush_handlers
+  ansible.builtin.meta: flush_handlers
 
 # NOTE: this check currently fails because of a bug in community.general.monit
 # A PR has been made to fix this, and we can uncomment this once that is merged/released

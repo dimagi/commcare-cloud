@@ -1,6 +1,6 @@
 - name: Remove old Hourly Cron job
   become: true
-  cron:
+  ansible.builtin.cron:
     name: "Backup postgres hourly"
     job: "/usr/local/sbin/create_postgres_dump.sh hourly {{ postgresql_backup_hours * 60 }}"
     minute: 15
@@ -12,7 +12,7 @@
 
 - name: Remove old Daily Cron job
   become: true
-  cron:
+  ansible.builtin.cron:
     name: "Backup postgres daily"
     job: "/usr/local/sbin/create_postgres_dump.sh daily {{ postgresql_backup_days }}"
     minute: 0
@@ -24,7 +24,7 @@
 
 - name: Remove old Weekly Cron job
   become: true
-  cron:
+  ansible.builtin.cron:
     name: "Backup postgres weekly"
     job: "/usr/local/sbin/create_postgres_dump.sh weekly {{ postgresql_backup_weeks * 7 }}"
     minute: 0
@@ -36,7 +36,7 @@
 
 - name: Remove plain backup files
   become: true
-  file:
+  ansible.builtin.file:
     dest: "{{ item }}"
     state: absent
   with_items:

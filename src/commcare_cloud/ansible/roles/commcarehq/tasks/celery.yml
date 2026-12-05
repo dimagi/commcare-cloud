@@ -2,7 +2,7 @@
 # validate_app_processes_config(), in app_processes.py, so they don't share a process with another queue.
 
 - name: Add celery_bash_runner files
-  template:
+  ansible.builtin.template:
     src: "{{ supervisor_service_files.celery_bash_runner.template }}"
     dest: "{{ supervisor_service_files.celery_bash_runner.file_path }}"
     owner: "{{ cchq_user }}"
@@ -11,7 +11,7 @@
   when: supervisor_service_files.celery_bash_runner.should_exist
 
 - name: define special celery services
-  template:
+  ansible.builtin.template:
     src: "{{ item.template }}"
     dest: "{{ item.file_path }}"
     owner: "{{ cchq_user }}"
@@ -23,7 +23,7 @@
     - "{{ supervisor_service_files.celery_beat }}"
 
 - name: define celery workers
-  template:
+  ansible.builtin.template:
     src: "{{ supervisor_service_files.celery_workers.template }}"
     dest: "{{ supervisor_service_files.celery_workers.file_path }}"
     owner: "{{ cchq_user }}"

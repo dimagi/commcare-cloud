@@ -12,8 +12,8 @@
       shared_mount_address: "{{ efs_shared_mount_endpoint }}"
       shared_mount_opts: "{{ efs_shared_mount_options }}"
   tasks:
-    - import_tasks: roles/shared_dir/tasks/install.yml
-    - import_tasks: roles/shared_dir/tasks/setup_client.yml
+    - ansible.builtin.import_tasks: roles/shared_dir/tasks/install.yml
+    - ansible.builtin.import_tasks: roles/shared_dir/tasks/setup_client.yml
   tags:
     - efs_mount_shared_dir
     - nfs
@@ -28,7 +28,7 @@
       shared_temp_dir_host: "{{ shared_mount_dir }}/temp"
   tasks:
     - name: Creates a purge_cache_files cron-file under /etc/cron.d
-      cron:
+      ansible.builtin.cron:
         name: "{{ item.name }}"
         special_time: hourly
         job: "find {{ item.dir }} -maxdepth 1 -type f -mmin +{{ item.max_age }} -delete"

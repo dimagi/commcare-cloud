@@ -1,12 +1,12 @@
 - name: Setup chaos directories
-  file: path="{{ item }}" owner=root group=root mode=0755 state=directory
+  ansible.builtin.file: path="{{ item }}" owner=root group=root mode=0755 state=directory
   with_items:
     - "{{ chaos_dir }}"
     - "{{ chaos_dir }}/start"
     - "{{ chaos_dir }}/stop"
 
 - name: Install chaos scripts
-  template:
+  ansible.builtin.template:
     src: "{{ chaos_strategy }}.j2"
     dest: "{{ chaos_dir }}/start/{{ chaos_strategy }}"
     group: root
@@ -15,6 +15,6 @@
     backup: yes
 
 - name: Start chaos
-  command: "{{ chaos_dir }}/start/{{ chaos_strategy }}"
+  ansible.builtin.command: "{{ chaos_dir }}/start/{{ chaos_strategy }}"
   args:
     creates: "{{ chaos_dir }}/stop/{{ chaos_strategy }}"

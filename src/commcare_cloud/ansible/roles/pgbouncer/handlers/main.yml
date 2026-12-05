@@ -3,29 +3,29 @@
 ## unfortunately -R (online restart) is not sufficient
 ## to make so_reuseport effective
 # shell: su -c "/usr/sbin/pgbouncer -R -d /etc/pgbouncer/pgbouncer.ini" - postgres
-  systemd:
+  ansible.builtin.systemd:
     name: "pgbouncer"
     state: restarted
 
 - name: Stop and disable pgbouncer (classic)
-  systemd:
+  ansible.builtin.systemd:
     name: "pgbouncer"
     state: stopped
     enabled: no
     masked: yes
 
 - name: Reload systemd
-  systemd:
+  ansible.builtin.systemd:
     daemon_reload: yes
 
 - name: Restart pgbouncer
-  systemd:
+  ansible.builtin.systemd:
     name: "pgbouncer-multiprocess@{{ item }}"
     state: restarted
   with_sequence: count={{ pgbouncer_processes | default(1) }}
 
 - name: Start and enable pgbouncer
-  systemd:
+  ansible.builtin.systemd:
     name: "pgbouncer-multiprocess@{{ item }}"
     state: started
     enabled: yes
@@ -33,7 +33,7 @@
   with_sequence: count={{ pgbouncer_processes | default(1) }}
 
 - name: Reload pgbouncer
-  systemd:
+  ansible.builtin.systemd:
     name: "pgbouncer-multiprocess@{{ item }}"
     state: reloaded
   with_sequence: count={{ pgbouncer_processes | default(1) }}

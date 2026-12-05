@@ -21,7 +21,7 @@
     userFrom: "{{ usernameA }}"
     state: "{{ 'present' if action == 'add' else 'absent' }}"
   tasks:
-    - import_tasks: roles/setup_auth_keys.yml
+    - ansible.builtin.import_tasks: roles/setup_auth_keys.yml
 
 - name: Setup auth from {{ hostB }} -> {{ hostA }}
   gather_facts: True
@@ -33,5 +33,5 @@
     userFrom: "{{ usernameB }}"
     state: "{{ 'present' if action == 'add' else 'absent' }}"
   tasks:
-    - import_tasks: roles/setup_auth_keys.yml
+    - ansible.builtin.import_tasks: roles/setup_auth_keys.yml
       when: bidirectional|default(True)|bool

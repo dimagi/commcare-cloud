@@ -164,7 +164,7 @@
       register: result
       tags: status
     - name: All provider status
-      debug:
+      ansible.builtin.debug:
         msg: "{{ result.results | reject(\"skipped\") | map(attribute=\"query_result\") | list }}"
       when: result.results | reject("skipped") | map(attribute="query_result") | list
       tags: status
@@ -177,7 +177,7 @@
       register: result
       tags: status
     - name: All subscriber status
-      debug:
+      ansible.builtin.debug:
         msg: "{{ result.results | reject(\"skipped\") | map(attribute=\"query_result\") | list }}"
       when: result.results | reject("skipped") | map(attribute="query_result") | list
       tags: status
@@ -190,7 +190,7 @@
       register: result
       tags: status
     - name: All provider rows
-      debug:
+      ansible.builtin.debug:
         msg: "{{ result.results | reject(\"skipped\") | map(attribute=\"query_result\")  | first | map(attribute=\"count\") | first }}"
       when: result.results | reject("skipped") | map(attribute="query_result") | list
       tags: status
@@ -203,7 +203,7 @@
       register: result
       tags: status
     - name: All subscriber status
-      debug:
+      ansible.builtin.debug:
         msg: "{{ result.results | reject(\"skipped\") | map(attribute=\"query_result\")  | first | map(attribute=\"count\") | first }}"
       when: result.results | reject("skipped") | map(attribute="query_result") | list
       tags: status

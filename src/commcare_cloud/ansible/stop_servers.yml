@@ -1,12 +1,12 @@
 - hosts:
   - all
   tasks:
-  - service:
+  - ansible.builtin.service:
       name: monit
       state: stopped
     become: yes
     name: Stop Monit
-  - service:
+  - ansible.builtin.service:
       name: cron
       state: stopped
     become: yes
@@ -15,7 +15,7 @@
 - hosts:
   - shared_dir_host
   tasks:
-  - service:
+  - ansible.builtin.service:
       name: nfs-kernel-server
       state: stopped
     become: yes
@@ -25,7 +25,7 @@
   - proxy
   - couchdb2_proxy
   tasks:
-  - service:
+  - ansible.builtin.service:
       name: nginx
       state: stopped
     become: yes
@@ -46,7 +46,7 @@
   - postgresql
   - pg_standby
   tasks:
-  - service:
+  - ansible.builtin.service:
       name: postgresql
       state: stopped
     become: yes
@@ -55,7 +55,7 @@
 - hosts:
   - couchdb2
   tasks:
-  - service:
+  - ansible.builtin.service:
       name: couchdb2
       state: stopped
     become: yes
@@ -64,7 +64,7 @@
 - hosts:
   - redis
   tasks:
-  - service:
+  - ansible.builtin.service:
       name: redis-server
       state: stopped
     name: Stop redis
@@ -73,7 +73,7 @@
 - hosts:
   - zookeeper
   tasks:
-  - service:
+  - ansible.builtin.service:
       name: zookeeper-server
       state: stopped
     name: Stop zookeeper
@@ -82,7 +82,7 @@
 - hosts:
   - kafka
   tasks:
-  - service:
+  - ansible.builtin.service:
       name: kafka-server
       state: stopped
     become: yes
@@ -91,7 +91,7 @@
 - hosts:
   - elasticsearch
   tasks:
-  - service:
+  - ansible.builtin.service:
       name: elasticsearch
       state: stopped
     become: yes

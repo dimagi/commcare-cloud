@@ -1,7 +1,7 @@
 ---
 - name: Copy compaction script
   become: yes
-  template:
+  ansible.builtin.template:
     src: "compact_couchdb.sh.j2"
     dest: "/usr/local/sbin/compact_couchdb.sh"
     group: couchdb
@@ -13,7 +13,7 @@
 
 - name: Create Daily Cron job (compact)
   become: yes
-  cron:
+  ansible.builtin.cron:
     name: "Compact DB"
     job: "/usr/local/sbin/compact_couchdb.sh"
     minute: 0

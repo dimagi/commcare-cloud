@@ -1,17 +1,17 @@
 ---
 - name: Check if current data directory exists
-  stat:
+  ansible.builtin.stat:
     path: /opt/data
   register: data_dir
 
 - name: Get stats of current data directory
-  stat:
+  ansible.builtin.stat:
     path: /opt/data
   register: data_stats
   when: data_dir.stat.exists
 
 - name: Save current data directory permissions
-  template:
+  ansible.builtin.template:
     src: opt_data_file_permissions.txt.j2
     dest: "{{ audit_directory }}/opt_data_file_permissions.txt"
     mode: '0644'

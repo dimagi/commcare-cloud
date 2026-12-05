@@ -7,14 +7,14 @@
   tasks:
     # Installation instructions: https://certbot.eff.org/instructions?ws=nginx&os=snap
     - name: Check certbot version
-      shell: "test -x /usr/bin/certbot && certbot --version"
+      ansible.builtin.shell: "test -x /usr/bin/certbot && certbot --version"
       register: certbot_version
       failed_when: false
       check_mode: no
 
     - block:
       - name: update snap core
-        shell: "snap install core; snap refresh core"
+        ansible.builtin.shell: "snap install core; snap refresh core"
 
       - name: Install certbot snap
         snap:
@@ -23,46 +23,46 @@
         register: certbot_install
 
       - name: Link certbot
-        file:
+        ansible.builtin.file:
           path: /usr/bin/certbot
           src: /snap/bin/certbot
           state: link
 
       - name: update certbot
-        command: "snap refresh certbot"
+        ansible.builtin.command: "snap refresh certbot"
         when: not certbot_install is changed
       when: certbot_version.rc != 0 or certbot_version.stdout.split()[1] is version(certbot_min_version, '<')
 
     - name: Check that /etc/letsencrypt/ exists
-      stat:
+      ansible.builtin.stat:
         path: /etc/letsencrypt/
       register: stat_result
 
     - name: Create the directory, if not exist already
-      file:
+      ansible.builtin.file:
         path: /etc/letsencrypt/
         state: directory
       when: not stat_result.stat.exists
 
     - name: Check that /etc/letsencrypt/cli.ini exists
-      stat:
+      ansible.builtin.stat:
         path: /etc/letsencrypt/cli.ini
       register: stat_result
 
     - name: Create the file, if not exist already
-      file:
+      ansible.builtin.file:
         path: /etc/letsencrypt/cli.ini
         state: touch
       when: not stat_result.stat.exists
 
     - name: Update cerbot to use alternate root chain
-      lineinfile:
+      ansible.builtin.lineinfile:
         dest: /etc/letsencrypt/cli.ini
         regexp: '^preferred-chain'
         line: "preferred-chain = DST Root CA X3"
 
     - name: Create Challenge Directory
-      file:
+      ansible.builtin.file:
         path: '/var/www/letsencrypt/.well-known/acme-challenge'
         owner: www-data
         group: www-data
@@ -70,7 +70,7 @@
         recurse: yes
 
     - name: Create a test file
-      copy:
+      ansible.builtin.copy:
         content: ""
         dest: '/var/www/letsencrypt/.well-known/acme-challenge/test.txt'
         owner: www-data
@@ -78,37 +78,37 @@
       ignore_errors: '{{ ansible_check_mode }}'
 
     - name: Check that a test page returns a status 200
-      uri:
+      ansible.builtin.uri:
         url: 'https://{{SITE_HOST}}/.well-known/acme-challenge/test.txt'
         validate_certs: no
 
     - name: Run Certbot command when there is a www host
-      command: "certbot certonly --webroot -w /var/www/letsencrypt/ -m {{ root_email }} --agree-tos -n -d {{SITE_HOST}} -d {{ NO_WWW_SITE_HOST }}{% if ALTERNATE_HOSTS %} -d {{ ALTERNATE_HOSTS | join(' -d ') }}{% endif %} --expand"
+      ansible.builtin.command: "certbot certonly --webroot -w /var/www/letsencrypt/ -m {{ root_email }} --agree-tos -n -d {{SITE_HOST}} -d {{ NO_WWW_SITE_HOST }}{% if ALTERNATE_HOSTS %} -d {{ ALTERNATE_HOSTS | join(' -d ') }}{% endif %} --expand"
       when: NO_WWW_SITE_HOST | default(False)
 
     - name: Run Certbot command when there is no www host
-      command: "certbot certonly --webroot -w /var/www/letsencrypt/ -m {{ root_email }} --agree-tos -n -d {{SITE_HOST}}{% if ALTERNATE_HOSTS %} -d {{ ALTERNATE_HOSTS | join(' -d ') }}{% endif %} --expand"
+      ansible.builtin.command: "certbot certonly --webroot -w /var/www/letsencrypt/ -m {{ root_email }} --agree-tos -n -d {{SITE_HOST}}{% if ALTERNATE_HOSTS %} -d {{ ALTERNATE_HOSTS | join(' -d ') }}{% endif %} --expand"
       when: not NO_WWW_SITE_HOST
 
     - name: Run Certbot command when there is special host
-      command: "certbot certonly --webroot -w /var/www/letsencrypt/ -m {{ root_email }} --agree-tos -n -d {{ item }} --expand"
+      ansible.builtin.command: "certbot certonly --webroot -w /var/www/letsencrypt/ -m {{ root_email }} --agree-tos -n -d {{ item }} --expand"
       with_items: "{{ extra_sites }}"
       when: extra_sites is defined
 
     - name: Reload Nginx
-      service:
+      ansible.builtin.service:
         name: nginx
         state: reloaded
 
     # Certbot auto installs this cron file,
     # but we want to replace it with our own
     - name: Remove default certbot cron
-      file:
+      ansible.builtin.file:
         path: /etc/cron.d/certbot
         state: absent
 
     - name: Add custom_certbot cron
-      cron:
+      ansible.builtin.cron:
         name: "Certbot Renew"
         job: "test -x /usr/bin/certbot && perl -e 'sleep int(rand(3600))' && certbot -q renew --post-hook '/etc/init.d/nginx reload'"
         minute: "0"
@@ -118,6 +118,6 @@
 
     # Cleanup
     - name: Remove "Reload Nginx to reread SSL" cron job
-      file:
+      ansible.builtin.file:
         path: /etc/cron.d/nginx_ssl_reread
         state: absent

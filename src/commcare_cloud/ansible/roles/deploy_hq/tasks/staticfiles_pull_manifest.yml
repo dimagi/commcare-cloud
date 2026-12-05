@@ -2,13 +2,13 @@
   when: shared_dir_for_staticfiles
   block:
     - name: Create cache directory
-      file:
+      ansible.builtin.file:
         path: '{{ code_source }}/staticfiles/CACHE'
         state: directory
         mode: 0755
 
     - name: Copy manifest.json from shared dir into staticfiles/CACHE
-      copy:
+      ansible.builtin.copy:
         src: '{{ shared_dir_for_staticfiles }}/{{ code_version }}/staticfiles/CACHE/manifest.json'
         dest: '{{ code_source }}/staticfiles/CACHE/'
         remote_src: true
@@ -16,7 +16,7 @@
       diff: false
 
 - name: Fetch manifest from redis
-  command:
+  ansible.builtin.command:
     cmd: ./manage.py update_manifest
     chdir: '{{ code_source }}'
   when: not shared_dir_for_staticfiles

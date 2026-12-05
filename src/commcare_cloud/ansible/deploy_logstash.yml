@@ -3,7 +3,7 @@
   become: yes
   gather_facts: true
   tasks:
-    - import_role:
+    - ansible.builtin.import_role:
         name: logstash
     - sysctl:
         name: net.core.rmem_max
@@ -16,6 +16,6 @@
   become: yes
   gather_facts: true
   tasks:
-    - import_role:
+    - ansible.builtin.import_role:
         name: filebeat
   tags: filebeat

@@ -3,7 +3,7 @@
 - name: Fail for hosts without an ec2_instance_id host var
   run_once: true
   delegate_to: localhost
-  fail:
+  ansible.builtin.fail:
     msg: >-
       No ec2_instance_id host var for: {{ _hosts_without_instance_id | join(', ') }}.
       Run 'commcare-cloud <env> aws-fill-inventory' to populate it from AWS.
@@ -36,7 +36,7 @@
   loop: "{{ _ec2_instance_state_result.instances }}"
   loop_control:
     label: "{{ item.instance_id }}"
-  debug:
+  ansible.builtin.debug:
     msg: >-
       {{ item.name }} ({{ item.instance_id }}) [{{ item.private_ip }}]:
       {{ item.previous_state }} -> {{ item.current_state }}

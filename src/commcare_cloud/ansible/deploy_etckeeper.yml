@@ -7,7 +7,7 @@
   become: True
   tasks:
     - name: Install EtcKeeper
-      apt:
+      ansible.builtin.apt:
         name: etckeeper
         state: latest
         update_cache: yes
@@ -20,11 +20,11 @@
         value: 'root@{{ ansible_fqdn }}'
 
     - name: Initial VCS
-      command: etckeeper init
+      ansible.builtin.command: etckeeper init
       args:
         creates: '/etc/.etckeeper'
       notify: Create root commit
 
   handlers:
     - name: Create root commit
-      command: etckeeper commit 'Initial commit created by Ansible.'
+      ansible.builtin.command: etckeeper commit 'Initial commit created by Ansible.'

@@ -1,6 +1,6 @@
 ---
 - name: Couchdb 2.0 Proxy
-  include_role:
+  ansible.builtin.include_role:
     name: "../roles/haproxy"
   vars:
     # https://github.com/apache/couchdb/blob/master/rel/haproxy.cfg
@@ -23,7 +23,7 @@
           - disable-on-404
 
 - name: Haproxy log rolling configurations
-  include_role:
+  ansible.builtin.include_role:
     name: ansible-logrotate
   vars:
     logrotate_scripts:
