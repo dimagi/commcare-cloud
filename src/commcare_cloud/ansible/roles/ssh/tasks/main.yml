@@ -9,7 +9,7 @@
   ansible.builtin.stat:
     path: /etc/ssh/ssh_host_rsa_key
     checksum_algorithm: sha256
-    get_checksum: yes
+    get_checksum: true
   register: rsa_stat
   tags:
    - generate_rsa

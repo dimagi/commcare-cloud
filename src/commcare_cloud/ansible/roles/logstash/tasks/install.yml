@@ -2,12 +2,12 @@
 
 # The logstash package creates a system user if none exists.
 - name: Create logstash group
-  become: yes
+  become: true
   ansible.builtin.group:
     name: "{{ logstash_group }}"
 
 - name: Create logstash user
-  become: yes
+  become: true
   ansible.builtin.user:
     name: "{{ logstash_user }}"
     group: "{{ logstash_group }}"
@@ -15,7 +15,7 @@
     shell: /bin/bash
 
 - name: Restrict logstash home directory
-  become: yes
+  become: true
   ansible.builtin.file:
     path: "/home/{{ logstash_user }}"
     owner: "{{ logstash_user }}"
@@ -24,26 +24,26 @@
     state: directory
 
 - name: Add Elastic gpg key
-  become: yes
+  become: true
   ansible.builtin.apt_key:
     url: "{{ logstash_apt_key_url }}"
     state: present
 
 - name: Install Logstash repo
-  become: yes
+  become: true
   ansible.builtin.apt_repository:
     repo: "{{ logstash_apt_repo }}"
     state: present
 
 - name: Install Logstash
-  become: yes
+  become: true
   ansible.builtin.apt:
     name: "logstash={{ logstash_version }}"
     state: present
   notify: restart logstash
 
 - name: Install any required Logstash plugins
-  become: yes
+  become: true
   ansible.builtin.shell: "bin/logstash-plugin list {{ item }} || bin/logstash-plugin install {{ item }}"
   register: install_result
   args:
@@ -53,8 +53,8 @@
   notify: restart logstash
 
 - name: Ensure Logstash service is enabled
-  become: yes
+  become: true
   ansible.builtin.systemd:
-    daemon_reload: yes
-    enabled: yes
+    daemon_reload: true
+    enabled: true
     name: logstash

@@ -20,27 +20,27 @@
     - cron
 
 - name: Copy celery bash runner kill cron script
-  become: yes
+  become: true
   ansible.builtin.template:
     src: "celery_bash_runner_kill.sh.j2"
     dest: "/usr/local/sbin/celery_bash_runner_kill.sh"
     group: root
     owner: root
     mode: 0744
-    backup: yes
+    backup: true
   when: "celery_hours_before_soft_kill"
   tags:
     - cron
 
 - name: Copy celery process kill cron script
-  become: yes
+  become: true
   ansible.builtin.template:
     src: "celery_task_kill.sh.j2"
     dest: "/usr/local/sbin/celery_task_kill.sh"
     group: root
     owner: root
     mode: 0744
-    backup: yes
+    backup: true
   when: "celery_hours_before_hard_kill"
   tags:
     - cron

@@ -22,14 +22,14 @@
     - hq-apt-requirements
 
 - name: set correct permission on /home/cchq
-  become: yes
+  become: true
   ansible.builtin.file:
     path: "{{ cchq_home }}"
     owner: cchq
     group: cchq
 
 - name: Ensure cchq ~/.ssh exists with correct permissions
-  become: yes
+  become: true
   ansible.builtin.file:
     path: "{{ cchq_home }}/.ssh"
     state: directory
@@ -38,7 +38,7 @@
     mode: '0700'
 
 - name: add deploy keys
-  become: yes
+  become: true
   ansible.builtin.copy:
     src: "{{ env_files_dir }}/{{ item.key }}"
     dest: "{{ cchq_home }}/.ssh/{{ item.value }}"
@@ -49,11 +49,11 @@
   when: deploy_keys is defined
 
 - name: Force GIT SSH to use port 443
-  become: yes
+  become: true
   become_user: "{{ cchq_user }}"
   ansible.builtin.blockinfile:
     dest: "{{ cchq_home }}/.ssh/config"
-    create: yes
+    create: true
     owner: cchq
     group: cchq
     mode: '0600'
@@ -63,7 +63,7 @@
         Port 443
 
 - name: create required directories
-  become: yes
+  become: true
   ansible.builtin.file:
     path: "{{ item }}"
     owner: "{{ cchq_user }}"
@@ -74,7 +74,7 @@
     - "{{ code_releases }}"
 
 - name: create required directories
-  become: yes
+  become: true
   ansible.builtin.file:
     path: "{{ item }}"
     owner: "{{ cchq_user }}"
@@ -94,7 +94,7 @@
     name: protocol.file.allow
     value: always
     scope: global
-  become: yes
+  become: true
   become_user: "{{ cchq_user }}"
   environment:
     XDG_CONFIG_HOME: ""  # prevents warning that causes task failure
@@ -146,6 +146,6 @@
       src: ".venv"
       dest: "{{ virtualenv_home }}"
       state: link
-      force: True
+      force: true
     tags:
       - services

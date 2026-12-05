@@ -1,5 +1,5 @@
 - name: Decrease console log level
-  become: yes
+  become: true
   ansible.builtin.lineinfile:
     dest: /etc/rsyslog.conf
     regexp: '^\$klogConsoleLogLevel'
@@ -7,7 +7,7 @@
   notify: restart rsyslog
 
 - name: Create custom syslog configs
-  become: yes
+  become: true
   ansible.builtin.copy:
     content: "{{ item.content }}"
     dest: "{{ item.dest }}"

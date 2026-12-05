@@ -5,11 +5,11 @@
     
   - name: Check if cloudwatch-agent-ctl exists
     ansible.builtin.command: /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a status
-    become: yes
+    become: true
     register: ctl_status
     failed_when: false
     changed_when: false
-    check_mode: no
+    check_mode: false
 
   - name: install cwa if check command fails
     ansible.builtin.include_tasks: install-cwa.yml
@@ -22,7 +22,7 @@
       group: root
       owner: root
       mode: 0644
-    become: yes
+    become: true
     notify: Reload cloudwatch agent
 
   - name: Ensure cloudwatch agent enabled

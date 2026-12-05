@@ -8,7 +8,7 @@
   tags: after-reboot
 
 - name: redis monit config
-  become: yes
+  become: true
   ansible.builtin.template:
     src: "monit.redis.j2"
     dest: "/etc/monit/conf.d/redis"
@@ -19,7 +19,7 @@
   tags: monit
 
 - name: Set net.core.somaxconn
-  become: yes
+  become: true
   ansible.posix.sysctl:
     name: net.core.somaxconn
     value: 65535

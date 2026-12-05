@@ -1,12 +1,12 @@
 ---
 
 - name: Format block storage volume
-  become: yes
+  become: true
   community.general.filesystem: fstype="{{ datavol_fstype }}" dev="{{ datavol_device1 }}"
   when: datavol_device is defined
 
 - name: Mount block storage volume
-  become: yes
+  become: true
   ansible.posix.mount:
     name: "{{ encrypted_root }}"
     src: "{{ datavol_device1 }}"
@@ -23,13 +23,13 @@
       register: mtab_contents
       failed_when: false
       changed_when: false
-      check_mode: no
+      check_mode: false
       tags:
         - mount-ecryptfs
         - after-reboot
 
     - name: Install ecryptfs-utils
-      become: yes
+      become: true
       ansible.builtin.apt: name=ecryptfs-utils state=present
       # Do not install ecryptfs utils if already mounted. This should trigger alarm
       # bells if something causes a false positive result on checking for encrypted
@@ -37,14 +37,14 @@
       when: encrypted_root not in mtab_contents.stdout
 
     - name: Create encrypted drive root directory
-      become: yes
+      become: true
       ansible.builtin.file: path="{{ encrypted_root }}" owner=root group=root mode=0755 state=directory
       tags:
         - mount-ecryptfs
         - after-reboot
 
     - name: Add encryption password to keyring
-      become: yes
+      become: true
       ansible.builtin.shell: |
         set -o pipefail
         printf "%s" "{{ ECRYPTFS_PASSWORD }}" | ecryptfs-add-passphrase | grep -o "\[.*\]" | sed "s/\[//g;s/\]//g"
@@ -60,7 +60,7 @@
       # command-instead-of-module: the `mount` module would persist the ecryptfs
       # passphrase to /etc/fstab (undesired), and it doesn't fit the keyring-
       # dependent same-path overlay mount
-      become: yes
+      become: true
       ansible.builtin.command: "mount -t ecryptfs -o key=passphrase:passphrase_passwd={{ ECRYPTFS_PASSWORD }},user,noauto,ecryptfs_cipher=aes,ecryptfs_key_bytes=32,ecryptfs_unlink_sigs,ecryptfs_enable_filename_crypto=y,ecryptfs_fnek_sig={{ password_hash.stdout }},verbosity=0 {{ encrypted_root }}/ {{ encrypted_root }}/"
       when: (password_hash.stdout is defined) and (encrypted_root not in mtab_contents.stdout)
       tags:
@@ -68,14 +68,14 @@
         - after-reboot
 
     - name: "Create {{ encrypted_root }}/blobdb directory for setups that do not use NFS"
-      become: yes
+      become: true
       when: not shared_drive_enabled|bool
       ansible.builtin.file: path="{{ encrypted_root }}/blobdb" owner=nobody group="{{ shared_dir_gid }}" mode=0775 state=directory
       tags:
         - ecryptfs-blobdb
 
     - name: Create shared data dir
-      become: yes
+      become: true
       ansible.builtin.file:
         path: "{{ shared_data_dir }}"
         owner: "nobody"
@@ -87,18 +87,18 @@
         - ecryptfs-blobdb
 
     - name: Create blob DB symlink (cchq looks for it in the shared drive)
-      become: yes
+      become: true
       when: not shared_drive_enabled|bool
       ansible.builtin.file: src="{{ encrypted_root }}/blobdb" dest="{{ shared_data_dir }}/blobdb" state=link
       tags:
         - ecryptfs-blobdb
 
     - name: Drop unencrypted readme in directory
-      become: yes
+      become: true
       ansible.builtin.lineinfile:
         dest: "{{ encrypted_root }}/README"
         line: 'If you can read this file the directory is unencrypted'
-        create: yes
+        create: true
         owner: root
         group: root
         mode: 0770

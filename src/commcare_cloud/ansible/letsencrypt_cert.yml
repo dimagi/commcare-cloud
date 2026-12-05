@@ -1,7 +1,7 @@
 ---
 # commcare-cloud <env> ansible-playbook letsencrypt_cert.yml
 - hosts: proxy
-  become: yes
+  become: true
   vars:
     certbot_min_version: 1.6.0
   tasks:
@@ -10,7 +10,7 @@
       ansible.builtin.shell: "test -x /usr/bin/certbot && certbot --version"
       register: certbot_version
       failed_when: false
-      check_mode: no
+      check_mode: false
 
     - block:
       - name: update snap core
@@ -19,7 +19,7 @@
       - name: Install certbot snap
         community.general.snap:
           name: certbot
-          classic: yes
+          classic: true
         register: certbot_install
 
       - name: Link certbot
@@ -67,7 +67,7 @@
         owner: www-data
         group: www-data
         state: directory
-        recurse: yes
+        recurse: true
 
     - name: Create a test file
       ansible.builtin.copy:
@@ -80,7 +80,7 @@
     - name: Check that a test page returns a status 200
       ansible.builtin.uri:
         url: 'https://{{SITE_HOST}}/.well-known/acme-challenge/test.txt'
-        validate_certs: no
+        validate_certs: false
 
     - name: Run Certbot command when there is a www host
       ansible.builtin.command: "certbot certonly --webroot -w /var/www/letsencrypt/ -m {{ root_email }} --agree-tos -n -d {{SITE_HOST}} -d {{ NO_WWW_SITE_HOST }}{% if ALTERNATE_HOSTS %} -d {{ ALTERNATE_HOSTS | join(' -d ') }}{% endif %} --expand"

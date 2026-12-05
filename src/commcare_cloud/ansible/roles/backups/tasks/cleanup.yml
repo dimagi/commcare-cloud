@@ -1,13 +1,13 @@
 ## Cleanup task is mainly to update the script with latest changes and set new cron tasks without removing all backup storages.
 
 - name: Cleanup old script
-  become: yes
+  become: true
   ansible.builtin.file:
     path: "/etc/cron.d/create_blobdb_backup.sh"
     state: absent
 
 - name: Create Hourly Cron job (cleanup)
-  become: yes
+  become: true
   ansible.builtin.cron:
     name: "Backup blobdb hourly"
     minute: 15
@@ -18,7 +18,7 @@
   when: "'shared_dir_host' not in group_names or not blobdb_backup_hourly"
 
 - name: Create Daily Cron job (cleanup)
-  become: yes
+  become: true
   ansible.builtin.cron:
     name: "Backup blobdb daily"
     minute: 0
@@ -29,7 +29,7 @@
   when: "'shared_dir_host' not in group_names"
 
 - name: Create Weekly Cron job (cleanup)
-  become: yes
+  become: true
   ansible.builtin.cron:
     name: "Backup blobdb weekly"
     minute: 0

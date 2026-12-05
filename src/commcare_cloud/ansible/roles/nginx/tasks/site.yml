@@ -4,7 +4,7 @@
   ansible.builtin.include_vars: "{{ site_config.vars_file }}.yml"
 
 - name: create paths
-  become: yes
+  become: true
   ansible.builtin.file:
     path: "{{ item.1.path }}"
     owner: "{{ cchq_user }}"
@@ -15,11 +15,11 @@
     - "{{ nginx_sites|default([]) }}"
     - server.proxy_cache_path
     - flags:
-      skip_missing: True
+      skip_missing: true
   notify: reload nginx
 
 - name: Create the site configurations
-  become: yes
+  become: true
   ansible.builtin.template:
     src: site.j2
     dest: "/etc/nginx/sites-available/{{ item.server.file_name }}"
@@ -32,7 +32,7 @@
   notify: reload nginx
 
 - name: Create the links to enable site configurations
-  become: yes
+  become: true
   ansible.builtin.file: >-
     path="/etc/nginx/sites-enabled/{{ item.server['file_name'] }}" state=link
     src="/etc/nginx/sites-available/{{ item.server['file_name'] }}" force=yes

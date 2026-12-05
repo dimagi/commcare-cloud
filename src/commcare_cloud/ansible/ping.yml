@@ -20,7 +20,7 @@
   tasks:
   - ansible.builtin.command: supervisorctl status  # noqa: command-instead-of-module
     # command-instead-of-module: the supervisorctl module can't report status
-    become: True
+    become: true
     name: Check supervisor processes status
 
 - hosts:
@@ -50,14 +50,14 @@
   tasks:
   - ansible.builtin.command: systemctl status redis-server
     name: Check redis status
-    become: True
+    become: true
 
 - hosts:
   - zookeeper
   tasks:
   - ansible.builtin.command: systemctl status zookeeper-server
     name: Check zookeeper status
-    become: True
+    become: true
 
 - hosts:
   - kafka
@@ -71,7 +71,7 @@
   tasks:
   - ansible.builtin.command: systemctl status postfix
     name: Check postfix status
-    become: True
+    become: true
 
 - hosts:
   - pillowtop
@@ -79,7 +79,7 @@
   tasks:
   - ansible.builtin.command: supervisorctl status  # noqa: command-instead-of-module
     # command-instead-of-module: the supervisorctl module can't report status
-    become: True
+    become: true
     name: Check supervisor processes status
 
 - hosts:
@@ -87,7 +87,7 @@
   tasks:
   - ansible.builtin.command: supervisorctl status  # noqa: command-instead-of-module
     # command-instead-of-module: the supervisorctl module can't report status
-    become: True
+    become: true
     name: Check supervisor processes status
 
 - hosts:

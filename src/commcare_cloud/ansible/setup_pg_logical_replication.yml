@@ -3,12 +3,12 @@
 # Install pglogical extension
 - hosts:
     - shard_dbs
-  become: yes
+  become: true
   vars_files:
     - roles/postgresql_base/defaults/main.yml
   tasks:
     - name: Create pglogical extension (providers)
-      become: yes
+      become: true
       become_user: postgres
       vars:
         ansible_ssh_pipelining: true
@@ -20,7 +20,7 @@
       when: item.source_host == inventory_hostname
 
     - name: Create pglogical extension (subscribers)
-      become: yes
+      become: true
       become_user: postgres
       vars:
         ansible_ssh_pipelining: true
@@ -34,7 +34,7 @@
 # Set up provider nodes
 - hosts:
     - shard_dbs
-  become: yes
+  become: true
   become_user: postgres
   vars_files:
     - roles/postgresql_base/defaults/main.yml
@@ -115,7 +115,7 @@
 # Set up subscriber nodes
 - hosts:
     - shard_dbs
-  become: yes
+  become: true
   become_user: postgres
   vars_files:
     - roles/postgresql_base/defaults/main.yml
@@ -150,7 +150,7 @@
 # status
 - hosts:
     - shard_dbs
-  become: yes
+  become: true
   become_user: postgres
   vars_files:
     - roles/postgresql_base/defaults/main.yml
@@ -211,7 +211,7 @@
 # synchronize sequences
 - hosts:
     - shard_dbs
-  become: yes
+  become: true
   become_user: postgres
   vars_files:
     - roles/postgresql_base/defaults/main.yml

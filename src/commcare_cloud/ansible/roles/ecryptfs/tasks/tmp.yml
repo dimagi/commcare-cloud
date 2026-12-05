@@ -1,6 +1,6 @@
 ---
 - name: Create {{ encrypted_tmp }} to use for as tmp directory.
-  become: yes
+  become: true
   ansible.builtin.file:
     path: "{{ encrypted_tmp }}"
     mode: "u=rwx,g=rwx,o=rx"
@@ -14,7 +14,7 @@
     - tmp-encrypt
 
 - name: Create purging cron jobs
-  become: yes
+  become: true
   ansible.builtin.cron:
     name: "Purge files in {{ item }}"
     special_time: daily
@@ -32,13 +32,13 @@
       register: mtab_contents
       failed_when: false
       changed_when: false
-      check_mode: no
+      check_mode: false
       tags:
         - mount-ecryptfs
         - after-reboot
 
     - name: Install ecryptfs-utils
-      become: yes
+      become: true
       ansible.builtin.apt: name=ecryptfs-utils state=present
       # Do not install ecryptfs utils if already mounted. This should trigger alarm
       # bells if something causes a false positive result on checking for encrypted
@@ -46,7 +46,7 @@
       when: encrypted_tmp not in mtab_contents.stdout
 
     - name: Add encryption password to keyring
-      become: yes
+      become: true
       ansible.builtin.shell: |
         set -o pipefail
         printf "%s" "{{ ECRYPTFS_PASSWORD }}" | ecryptfs-add-passphrase | grep -o "\[.*\]" | sed "s/\[//g;s/\]//g"
@@ -62,7 +62,7 @@
       # command-instead-of-module: the `mount` module would persist the ecryptfs
       # passphrase to /etc/fstab (undesired), and it doesn't fit the keyring-
       # dependent same-path overlay mount
-      become: yes
+      become: true
       ansible.builtin.command: "mount -t ecryptfs -o key=passphrase:passphrase_passwd={{ ECRYPTFS_PASSWORD }},user,noauto,ecryptfs_cipher=aes,ecryptfs_key_bytes=32,ecryptfs_unlink_sigs,ecryptfs_enable_filename_crypto=y,ecryptfs_fnek_sig={{ password_hash.stdout }},verbosity=0 {{ encrypted_tmp }}/ {{ encrypted_tmp }}/"
       when: (password_hash.stdout is defined) and ( encrypted_tmp not in mtab_contents.stdout )
       tags:
@@ -70,11 +70,11 @@
         - after-reboot
 
     - name: Drop unencrypted readme in directory
-      become: yes
+      become: true
       ansible.builtin.lineinfile:
         dest: "{{ encrypted_tmp }}/README"
         line: 'If you can read this file the directory is unencrypted'
-        create: yes
+        create: true
         owner: root
         group: root
         mode: 0770

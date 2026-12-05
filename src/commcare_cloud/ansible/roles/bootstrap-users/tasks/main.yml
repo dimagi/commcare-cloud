@@ -59,7 +59,7 @@
     groups: "sudo"
     password: "{{ new_ansible_sudo_pass|default(ansible_sudo_pass)|password_hash('sha512', (inventory_hostname|hash('sha256'))[:16]) }}"
     uid: "{{ ansible_uid if ansible_uid and 'update_users' not in ansible_run_tags else omit }}"
-    append: yes
+    append: true
   tags:
     - new_ansible_sudo_pass
 
@@ -71,7 +71,7 @@
     group: "{{ cchq_group if cchq_gid and 'update_users' not in ansible_run_tags else omit }}"
     groups: "{{ dev_group }}"
     uid: "{{ cchq_uid if cchq_uid and 'update_users' not in ansible_run_tags else omit }}"
-    append: yes
+    append: true
   tags: commcarehq
 
 - name: Create and/or set permissions on ansible log
@@ -120,7 +120,7 @@
     user: "{{ cchq_user }}"
     key: ''
     state: present
-    exclusive: yes
+    exclusive: true
   tags: commcarehq
 
 - name: Find users with password max age set

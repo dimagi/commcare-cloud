@@ -31,7 +31,7 @@
     redis_sentinel_password: "{{ redis_password }}"
     redis_sentinel_dir: "{{ encrypted_root }}/redis"
     redis_sentinel_logfile: "{{ redis_dir }}/sentinel.log"
-    redis_sentinel: True
+    redis_sentinel: true
   roles:
     - {role: redis, tags: 'redis'}
 

@@ -24,7 +24,7 @@
 - name: Unarchive HATop
   ansible.builtin.unarchive:
     src: "{{ haproxy_hatop_download_path }}/{{ haproxy_hatop_download_url | basename }}"
-    remote_src: yes
+    remote_src: true
     dest: "/opt"
   ignore_errors: "{{ ansible_check_mode }}"
 

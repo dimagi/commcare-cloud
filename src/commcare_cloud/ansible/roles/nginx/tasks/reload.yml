@@ -1,11 +1,11 @@
 ---
 - name: check nginx configuration
-  become: yes
+  become: true
   ansible.builtin.command: "nginx -t"
   register: result
-  check_mode: no
+  check_mode: false
   failed_when: "result.rc != 0"
-  changed_when: no
+  changed_when: false
 
 - name: check for nginx PID
   ansible.builtin.stat:
@@ -13,16 +13,16 @@
   register: pid_file
 
 - name: restart nginx if pid file empty
-  become: yes
+  become: true
   ansible.builtin.service: name=nginx state=restarted enabled=yes
   when: "pid_file.stat.size == 0"
 
 - name: reload the nginx service
-  become: yes
+  become: true
   ansible.builtin.service: name=nginx state=reloaded enabled=yes
 
 - name: Assert nginx is running
-  become: yes
+  become: true
   # `systemctl status` is exempt from ansible-lint's command-instead-of-module
   # rule but `is-active` is not, hence the noqa. is-active is used because it
   # gives a precise active/inactive result instead of substring-matching on

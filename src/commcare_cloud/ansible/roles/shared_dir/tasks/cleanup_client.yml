@@ -1,5 +1,5 @@
 - name: Unmount directory from /etc/fstab
-  become: yes
+  become: true
   when: shared_drive_enabled|bool
   ansible.posix.mount:
     name: "{{ old_shared_mount_dir }}"
@@ -10,7 +10,7 @@
     - nfs-cleanup
 
 - name: Remove old mount point
-  become: yes
+  become: true
   ansible.builtin.file:
     path: "{{ old_shared_mount_dir }}"
     state: absent

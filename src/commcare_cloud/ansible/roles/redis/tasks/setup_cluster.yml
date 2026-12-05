@@ -1,6 +1,6 @@
 ---
 - name: Add cluster config
-  become: yes
+  become: true
   ansible.builtin.lineinfile:
     dest: /etc/redis/{{ redis_port }}.conf
     line: '{{ item.key }} {{ item.value }}'

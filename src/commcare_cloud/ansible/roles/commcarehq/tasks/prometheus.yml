@@ -1,5 +1,5 @@
 - name: Creates Prometheus Metrics directory
-  become: yes
+  become: true
   ansible.builtin.file:
     path: "{{ metrics_home }}"
     state: directory
@@ -9,7 +9,7 @@
   tags: services
 
 - name: define prometheus service
-  become: yes
+  become: true
   ansible.builtin.template:
     src: "{{ supervisor_service_files.prometheus.template }}"
     dest: "{{ supervisor_service_files.prometheus.file_path }}"

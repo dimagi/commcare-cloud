@@ -1,6 +1,6 @@
 ---
 - name: Create directories for certificates
-  become: yes
+  become: true
   ansible.builtin.file:
     path: "{{ item }}"
     owner: "root"
@@ -12,7 +12,7 @@
     - "{{ ssl_keys_dir }}"
 
 - name: Link CCHQ SSL cert
-  become: yes
+  become: true
   ansible.builtin.file:
     src: "/etc/letsencrypt/live/{{ SITE_HOST }}/fullchain.pem"
     dest: "{{ ssl_certs_dir }}/{{ nginx_ssl_cert }}"
@@ -23,7 +23,7 @@
     - letsencrypt
 
 - name: Link CCHQ SSL Key
-  become: yes
+  become: true
   ansible.builtin.file:
     src: "/etc/letsencrypt/live/{{ SITE_HOST }}/privkey.pem"
     dest: "{{ ssl_keys_dir }}/{{ nginx_ssl_key }}"
@@ -35,7 +35,7 @@
 
 # support for custom certs
 - name: Copy cchq SSL cert
-  become: yes
+  become: true
   ansible.builtin.copy:
     content: '{{ nginx_combined_cert_value }}'
     dest: "{{ ssl_certs_dir }}/{{ nginx_ssl_cert }}"
@@ -47,7 +47,7 @@
     - update-cert
 
 - name: Copy cchq SSL Key
-  become: yes
+  become: true
   ansible.builtin.copy:
     content: "{{ nginx_key_value }}"
     dest: "{{ ssl_keys_dir }}/{{ nginx_ssl_key }}"

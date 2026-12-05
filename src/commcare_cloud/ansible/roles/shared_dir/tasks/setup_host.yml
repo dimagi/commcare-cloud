@@ -3,11 +3,11 @@
 - name: Update the apt cache
   when: shared_drive_enabled|bool
   ansible.builtin.apt:
-    update_cache: yes
+    update_cache: true
     cache_valid_time: 7200
 
 - name: Install NFS packages
-  become: yes
+  become: true
   when: shared_drive_enabled|bool
   ansible.builtin.apt:
     name:
@@ -25,7 +25,7 @@
     - nfs
 
 - name: Create shared data dir
-  become: yes
+  become: true
   ansible.builtin.file:
     path: "{{ shared_data_dir }}"
     owner: "nobody"
@@ -37,21 +37,21 @@
     - shared_files
 
 - name: Format system data disk
-  become: yes
+  become: true
   community.general.filesystem: fstype=ext4 dev="{{ datadisk_device }}1"
   when: datadisk_device is defined
   tags:
     - shared_files
 
 - name: Mount system data disk
-  become: yes
+  become: true
   ansible.posix.mount: name="{{ shared_data_dir }}" src="{{ datadisk_device }}1" fstype=ext4 state=mounted opts=defaults,noatime,nofail
   when: datadisk_device is defined
   tags:
     - shared_files
 
 - name: Create shared directories
-  become: yes
+  become: true
   ansible.builtin.file:
     path: "{{ item }}"
     owner: "nobody"
@@ -66,7 +66,7 @@
     - shared_files
 
 - name: Create purging cron jobs
-  become: yes
+  become: true
   ansible.builtin.cron:
     name: "{{ item.name }}"
     special_time: hourly
@@ -81,7 +81,7 @@
     - shared_files
 
 - name: Add shared dir to exports
-  become: yes
+  become: true
   when: shared_drive_enabled|bool
   ansible.builtin.lineinfile:
     dest: /etc/exports
@@ -99,7 +99,7 @@
     - nfs
 
 - name: Export directories
-  become: yes
+  become: true
   when: shared_drive_enabled|bool
   ansible.builtin.command: "exportfs -a"
   tags:

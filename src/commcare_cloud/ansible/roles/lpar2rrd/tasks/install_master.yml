@@ -46,7 +46,7 @@
   ansible.builtin.file:
     path: "{{ lpar2rrd_server_dir }}"
     state: directory
-    recurse: yes
+    recurse: true
     owner: lpar2rrd
     group: lpar2rrd
 

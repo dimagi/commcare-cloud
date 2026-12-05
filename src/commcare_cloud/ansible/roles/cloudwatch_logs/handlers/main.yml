@@ -3,8 +3,8 @@
 - name: Reload cloudwatch agent
   ansible.builtin.command: /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s
     -c file:/opt/aws/amazon-cloudwatch-agent/etc/cloudwatch_logs.json
-  become: yes
+  become: true
 
 - name: Start cloudwatch agent
   ansible.builtin.command: /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a start
-  become: yes
+  become: true

@@ -64,7 +64,7 @@
     # datadog-agent is intentionally kept current for security fixes
     state: latest  # noqa: package-latest
     cache_valid_time: 7200
-    install_recommends: no
+    install_recommends: false
 
 # datadog-signing-keys is recommended by datadog-agent and gets installed
 # when not using `install_recommends: no` above

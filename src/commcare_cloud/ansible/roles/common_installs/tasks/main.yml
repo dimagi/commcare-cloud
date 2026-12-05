@@ -17,7 +17,7 @@
 
 # Install base packages, common to all servers
 - name: Install common packages
-  become: yes
+  become: true
   ansible.builtin.apt:
     name:
       - build-essential
@@ -54,7 +54,7 @@
 
 # Install ntp package
 - name: Install NTP package when Chrony is not defined.
-  become: yes
+  become: true
   ansible.builtin.apt:
     name:
       - ntp
@@ -62,7 +62,7 @@
 
 # Install chrony package
 - name: Install chrony package
-  become: yes
+  become: true
   ansible.builtin.apt:
     name:
       - chrony
@@ -78,7 +78,7 @@
   when: use_chrony
 
 - name: Install common packages (Jammy)
-  become: yes
+  become: true
   ansible.builtin.apt:
     name:
       - acl
@@ -88,7 +88,7 @@
 
 - name: Install uv
   # snap does a system-wide install with automatic updates
-  become: yes
+  become: true
   community.general.snap:
     name: [astral-uv]
     classic: true
@@ -98,14 +98,14 @@
   delay: 2
 
 - name: Install pip packages
-  become: yes
+  become: true
   ansible.builtin.pip:
     name:
       - sh
     umask: "0022"
 
 - name: Remove pip-installed uv
-  become: yes
+  become: true
   ansible.builtin.pip:
     name: [uv]
     state: absent

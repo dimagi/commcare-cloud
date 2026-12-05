@@ -4,13 +4,13 @@
 
 - name: Put /etc under version control using etckeeper
   hosts: all_commcarehq
-  become: True
+  become: true
   tasks:
     - name: Install EtcKeeper
       ansible.builtin.apt:
         name: etckeeper
         state: latest
-        update_cache: yes
+        update_cache: true
 
     - name: Config git for /etc
       community.general.git_config:

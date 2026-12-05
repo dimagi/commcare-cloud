@@ -68,7 +68,7 @@
     args:
       executable: /bin/bash
     with_items: "{{ static_routes }}"
-    become: True
+    become: true
     register: static_routes_status
     changed_when: false
     when: static_routes|default(false)
@@ -108,7 +108,7 @@
 
   - name: Updating resolv.conf symbolic link 
     when: ansible_distribution == "Ubuntu" and resolvconf.stat.exists and etc_resolv_conf.stat.islnk is defined and etc_resolv_conf.stat.islnk
-    become: yes
+    become: true
     ansible.builtin.file:
       src: /run/systemd/resolve/resolv.conf
       dest: /etc/resolv.conf
@@ -118,7 +118,7 @@
       - after-reboot
   
   - name: set running configuration
-    become: yes
+    become: true
     ansible.builtin.lineinfile:
       dest: /etc/resolv.conf
       line: 'nameserver {{ item }}'
@@ -129,11 +129,11 @@
       - after-reboot
 
   - name: set resolvconf base configuration
-    become: yes
+    become: true
     ansible.builtin.lineinfile:
       dest: /etc/resolvconf/resolv.conf.d/base
       line: 'nameserver {{ item }}'
-      create: yes
+      create: true
     with_items: "{{ nameservers }}"
     when: nameservers is defined
     tags:
@@ -143,7 +143,7 @@
   
 - name: Deploy lpar2rrd agent and server
   hosts: all
-  become: yes
+  become: true
   roles:
     - role: lpar2rrd
       when: lpar2rrd_agent_enabled | default(False)

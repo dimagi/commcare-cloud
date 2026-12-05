@@ -12,7 +12,7 @@
     group: root
     owner: root
     mode: 0755
-    backup: yes
+    backup: true
 
 - name: Start chaos
   ansible.builtin.command: "{{ chaos_dir }}/start/{{ chaos_strategy }}"

@@ -8,7 +8,7 @@
 
   become: true
   become_user: cchq
-  gather_facts: no
+  gather_facts: false
   tasks:
   - ansible.builtin.command:
       cmd: ./manage.py check --deploy

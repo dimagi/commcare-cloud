@@ -2,7 +2,7 @@
 
 - name: SharedDirHost
   hosts: shared_dir_host  # Should be one
-  become: yes
+  become: true
   vars_files:
     - ../group_vars/all.yml
     - shared_dir/vars/main.yml
@@ -18,7 +18,7 @@
     - pillowtop
     - shared_dir_host
     - webworkers
-  become: yes
+  become: true
   vars_files:
     - ../group_vars/all.yml
     - shared_dir/vars/main.yml

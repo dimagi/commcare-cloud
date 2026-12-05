@@ -1,14 +1,14 @@
 ---
 
 - name: Install gnupg2 for apt
-  become: yes
+  become: true
   ansible.builtin.apt:
     name: gnupg2
     state: present
 
 - name: Download OpenJDK PGP key (works with Bionic behind a proxy)
   when: not ansible_check_mode
-  become: yes
+  become: true
   ansible.builtin.get_url:
     dest: /usr/local/src/java_openjdk.asc
     mode: 0644
@@ -19,21 +19,21 @@
   until: sansible_java_pgp_result is succeeded
 
 - name: Ensures OpenJDK PGP key is known
-  become: yes
+  become: true
   ansible.builtin.apt_key:
     file: /usr/local/src/java_openjdk.asc
     id: "{{ sansible_java_apt_key_id }}"
     state: present
 
 - name: Add OpenJDK repo
-  become: yes
+  become: true
   ansible.builtin.apt_repository:
     repo: "{{ sansible_java_apt_repo }}"
     state: present
-    update_cache: yes
+    update_cache: true
 
 - name: "Install OpenJDK Java {{ sansible_java_version }}"
-  become: yes
+  become: true
   ansible.builtin.apt:
     name: "openjdk-{{ sansible_java_version }}-jdk"
     state: present
@@ -41,11 +41,11 @@
 - name: Get DEB architecture
   ansible.builtin.command: dpkg --print-architecture
   register: sansible_java_deb_architecture
-  changed_when: False
-  check_mode: no
+  changed_when: false
+  check_mode: false
 
 - name: Set OpenJDK Java as default
-  become: yes
+  become: true
   community.general.alternatives:
     name: java
     path: "/usr/lib/jvm/java-{{ sansible_java_version }}-openjdk-{{ sansible_java_deb_architecture.stdout | lower }}\
@@ -53,13 +53,13 @@
   when: sansible_java_set_as_default
 
 - name: Ensure Java CA certs installed
-  become: yes
+  become: true
   ansible.builtin.apt:
     name: ca-certificates-java
     state: present
 
 - name: Ensure Java CA cert exists
-  become: yes
+  become: true
   ansible.builtin.command: update-ca-certificates -f
   args:
     creates: /etc/ssl/certs/java/cacerts

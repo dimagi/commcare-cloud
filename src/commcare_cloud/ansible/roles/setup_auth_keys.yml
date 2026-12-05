@@ -2,7 +2,7 @@
   become: true
   ansible.builtin.user:
     name: "{{ userFrom }}"
-    generate_ssh_key: yes
+    generate_ssh_key: true
   when: state == 'present'
 
 - ansible.builtin.shell: |
@@ -11,7 +11,7 @@
   args:
     executable: /bin/bash
   become: true
-  check_mode: no
+  check_mode: false
   register: user_home
 
 - name: Downloading pub key from {{ inventory_hostname }}
@@ -19,8 +19,8 @@
   ansible.builtin.fetch:
     src: "{{ user_home.stdout }}/.ssh/id_rsa.pub"
     dest: /tmp/id_rsa_{{inventory_hostname}}.tmp
-    flat: yes
-    fail_on_missing: yes
+    flat: true
+    fail_on_missing: true
 
 - name: "{{ 'Add' if state == 'present' else 'Remove' }} public key on {{ hostTo }} for {{ userTo }}"
   become: true

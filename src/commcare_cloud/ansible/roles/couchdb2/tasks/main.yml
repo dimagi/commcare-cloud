@@ -103,7 +103,7 @@
     group: couchdb
     owner: couchdb
     mode: 0750
-    backup: yes
+    backup: true
   when: backup_couch|bool
   tags:
     - cron
@@ -116,7 +116,7 @@
     group: couchdb
     owner: couchdb
     mode: 0750
-    backup: yes
+    backup: true
   when: backup_couch|bool
   tags:
     - cron

@@ -102,8 +102,8 @@
       become: true
       ansible.builtin.command: find {{ service_home|quote }} -type f
       register: contents
-      check_mode: no
-      changed_when: no
+      check_mode: false
+      changed_when: false
     - name: "Remove supervisor configs that are no longer needed"
       become: true
       ansible.builtin.file:

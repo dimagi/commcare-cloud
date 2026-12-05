@@ -27,14 +27,14 @@
 # Throughout the file, each task uses the passed-in `db_is_remote` variable to decide
 # how to authenticate and how to target the pg instance.
 - name: Ensure service is running
-  become: yes
+  become: true
   ansible.builtin.service:
     name: "postgresql@{{ postgresql_version }}-main"
     state: started
   when: not db_is_remote
 
 - name: Create PostgreSQL users
-  become: yes
+  become: true
   become_user: "{{ db_is_remote and 'ansible' or 'postgres' }}"
   vars:
     ansible_ssh_pipelining: true
@@ -48,7 +48,7 @@
     login_user: "{{ db_is_remote and postgres_users.root.username or omit }}"
     login_password: "{{ db_is_remote and postgres_users.root.password or omit }}"
     db: 'postgres'
-    encrypted: True
+    encrypted: true
   when: not is_pg_standby
   with_items: "{{ postgres_users.values() | list }}"
   tags:
@@ -59,7 +59,7 @@
   delay: 20
 
 - name: Add user privs
-  become: yes
+  become: true
   become_user: "{{ db_is_remote and 'ansible' or 'postgres' }}"
   vars:
     ansible_ssh_pipelining: true
@@ -79,12 +79,12 @@
     - "{{ postgres_users.values() | list }}"
     - privs
     - flags:
-      skip_missing: True
+      skip_missing: true
   tags:
     - postgres_users
 
 - name: Create PostgreSQL databases
-  become: yes
+  become: true
   become_user: "{{ db_is_remote and 'ansible' or 'postgres' }}"
   vars:
     ansible_ssh_pipelining: true
@@ -105,7 +105,7 @@
   when: item.create and ((item.host == postgresql_host) or is_monolith|bool)
 
 - name: Update PostgreSQL database config
-  become: yes
+  become: true
   become_user: "{{ db_is_remote and 'ansible' or 'postgres' }}"
   vars:
     ansible_ssh_pipelining: true
@@ -121,7 +121,7 @@
   when: item.0.create and ((item.0.host == postgresql_host) or is_monolith|bool)
 
 - name: Enable postgres_fdw extension in the main db
-  become: yes
+  become: true
   become_user: "{{ db_is_remote and 'ansible' or 'postgres' }}"
   when: postgresql_dbs.repeaters and postgresql_host == postgresql_dbs.main.host
   block:
@@ -147,7 +147,7 @@
         login_password: "{{ db_is_remote and postgres_users.root.password or omit }}"
 
 - name: Drop unused repeaters_fdw_user in repeaters database
-  become: yes
+  become: true
   become_user: "{{ db_is_remote and 'ansible' or 'postgres' }}"
   community.postgresql.postgresql_user:
     name: repeaters_fdw_user
@@ -162,7 +162,7 @@
 # Create pgbouncer user for auth_query calls
 # to validate dynamically provisioned roles (for ProjectDB)
 - name: Create pgbouncer auth user
-  become: yes
+  become: true
   become_user: "{{ 'ansible' if db_is_remote else 'postgres' }}"
   vars:
     ansible_ssh_pipelining: true
@@ -191,11 +191,11 @@
         login_host: "{{ postgresql_host if db_is_remote else omit }}"
         login_user: "{{ postgres_users.root.username if db_is_remote else omit }}"
         login_password: "{{ postgres_users.root.password if db_is_remote else omit }}"
-        encrypted: True
+        encrypted: true
       no_log: true
 
 - name: Set up the project_db database
-  become: yes
+  become: true
   become_user: "{{ 'ansible' if db_is_remote else 'postgres' }}"
   community.postgresql.postgresql_query:
     db: '{{ postgresql_dbs.project_db.name }}'

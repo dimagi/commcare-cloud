@@ -5,7 +5,7 @@
   vars_prompt:
     - name: confirm_wipe
       prompt: "Are you sure you want to delete all Kafka topics? [yN]"
-      private: no
+      private: false
 
   tasks:
     - name: Check confirm_wipe
@@ -26,19 +26,19 @@
     - name: Get Kafka topics (version <= 0.9)
       ansible.builtin.command: "/opt/kafka/bin/kafka-topics.sh --list --zookeeper localhost:{{ zookeeper_client_port }}"
       register: topics_result_0_9
-      check_mode: no
+      check_mode: false
       when: kafka_version is version('0.9', '<=')
 
     - name: Get Kafka topics (version > 0.9 and < 3.x)
       ansible.builtin.command: "/opt/kafka/bin/kafka-topics.sh --list --exclude-internal --zookeeper localhost:{{ zookeeper_client_port }}"
       register: topics_result_1_to_3
-      check_mode: no
+      check_mode: false
       when: (kafka_version is version('0.9', '>')) and (kafka_version is version('3.0', '<'))
 
     - name: Get Kafka topics (version >= 3.0)
       ansible.builtin.command: "/opt/kafka/bin/kafka-topics.sh --list --exclude-internal -bootstrap-server localhost:9092"
       register: topics_result_3_0
-      check_mode: no
+      check_mode: false
       when: kafka_version is version('3.0', '>=')
 
     - ansible.builtin.set_fact:

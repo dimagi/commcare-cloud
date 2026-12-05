@@ -11,8 +11,8 @@
   ansible.builtin.command: "{{ postgres_install_dir }}/bin/pg_repack --version"
   register: pg_repack_installed_version
   when: pg_repack_stat.stat.exists
-  check_mode: no
-  changed_when: False
+  check_mode: false
+  changed_when: false
 
 - name: Report pg_repack version upgrade
   ansible.builtin.debug:
@@ -27,14 +27,14 @@
 
   - name: Unzip pg_repack
     ansible.builtin.unarchive:
-      remote_src: yes
+      remote_src: true
       src: /tmp/pg_repack.zip
       dest: /tmp
       creates: "/tmp/pg_repack-{{ pg_repack_version }}"
     when: not ansible_check_mode
 
   - name: Install pg_repack
-    become: yes
+    become: true
     ansible.builtin.command: make install
     environment:
       PG_CONFIG: "{{ postgres_install_dir }}/bin/pg_config"
@@ -44,7 +44,7 @@
     when: not ansible_check_mode
 
   - name: Create pg_repack extension
-    become: yes
+    become: true
     become_user: postgres
     vars:
       ansible_ssh_pipelining: true
@@ -77,7 +77,7 @@
     when: not ansible_check_mode
 
 - name: Create pg_repack script
-  become: yes
+  become: true
   ansible.builtin.copy:
     src: pg_repack.py
     dest: "{{ pg_repack_script_path }}"
@@ -94,7 +94,7 @@
   loop: "{{ pg_repack.get(inventory_hostname, []) }}"
 
 - name: Copy pg_repack execution script
-  become: yes
+  become: true
   ansible.builtin.template:
     src: "pg_repack_cron.sh.j2"
     dest: "/usr/local/sbin/pg_repack_cron_{{ item.database }}.sh"
@@ -104,7 +104,7 @@
   loop: "{{ pg_repack.get(inventory_hostname, []) }}"
 
 - name: Create pg_repack cron
-  become: yes
+  become: true
   ansible.builtin.cron:
     name: "pg_repack {{ item.database }}"
     job: "/usr/local/sbin/pg_repack_cron_{{ item.database }}.sh"

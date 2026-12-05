@@ -1,22 +1,22 @@
 ---
 - name: Install lvm tools
-  become: yes
+  become: true
   ansible.builtin.apt: name=lvm2 state=present
 
 - name: Check for valid partition table on block storage device  # noqa: risky-shell-pipe
   # risky-shell-pipe: partition creation must not fail on a grep no-match
-  become: yes
+  become: true
   ansible.builtin.shell: fdisk -l 2>&1 | grep 'Disk {{ item }} doesn.t contain a valid partition table'
   register: partition_check
   when: item is defined
   changed_when: false
   failed_when: false
-  check_mode: no
+  check_mode: false
   with_items: "{{ devices }}"
 
 - name: Create partition on block storage volume  # noqa: risky-shell-pipe
   # risky-shell-pipe: pipe required to send commands to fdisk
-  become: yes
+  become: true
   ansible.builtin.shell: echo -e "o\nn\np\n1\n\n\nt\n8e\nw" | fdisk {{ item.item }}
   # http://superuser.com/a/739586/86694
   # o  - clear in memory partition table
@@ -42,16 +42,16 @@
   community.general.lvol:
     vg: consolidated
     lv: data1
-    shrink: False
+    shrink: false
     size: 100%FREE
 
 - name: Format block storage volume
-  become: yes
+  become: true
   community.general.filesystem: fstype=ext4 dev={{ datavol_device1 }}
   when: datavol_device is defined
 
 - name: Mount block storage volume
-  become: yes
+  become: true
   ansible.posix.mount:
     name: "{{ encrypted_root }}"
     src: "{{ datavol_device1 }}"

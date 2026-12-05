@@ -8,7 +8,7 @@ formplayer_purge_time_spec: '2d'
 # Unless tasks are further filtered (i.e. with a tag), this can cause unncessary downtime.
 # This variable should never be set in public.yml,
 # and is only meant to be used by update-config
-_should_update_formplayer_in_place: no
+_should_update_formplayer_in_place: false
 formplayer_data_dir: "{{ encrypted_root }}/formplayer"
 use_monit_for_formplayer: false
 # Default release name for cases like deploy-stack where it is not

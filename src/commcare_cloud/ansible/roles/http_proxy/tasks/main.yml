@@ -3,10 +3,10 @@
     dest: "/etc/environment"
     line: "{{ item.var }}={{ item.protocol }}://{{ http_proxy_address }}:{{ http_proxy_port }}/"
     regexp: "{{ item.var }}="
-    create: yes
+    create: true
     state: present
     mode: '0644'
-  become: yes
+  become: true
   with_items:
     - {'var': 'http_proxy', 'protocol': 'http'}
     - {'var': 'https_proxy', 'protocol': 'http'}
@@ -20,10 +20,10 @@
     dest: "/etc/apt/apt.conf"
     line: 'Acquire::{{ item.protocol }}::Proxy "http://{{ http_proxy_address }}:{{ http_proxy_port }}";'
     regexp: "Acquire::{{ item.protocol }}::Proxy"
-    create: yes
+    create: true
     state: present
     mode: '0644'
-  become: yes
+  become: true
   with_items:
     - {'protocol': 'http'}
     - {'protocol': 'https'}
@@ -34,10 +34,10 @@
     dest: "/etc/environment"
     line: "{{ item.0 }}=\"{{ item.1|regex_replace('\\s','') }}\""
     regexp: "{{ item.0 }}="
-    create: yes
+    create: true
     state: present
     mode: '0644'
-  become: yes
+  become: true
   with_nested:
     - ['no_proxy', 'NO_PROXY']
     - >-
@@ -61,7 +61,7 @@
 
 - name: NPM proxy
   ansible.builtin.command: 'npm config set {{ item.var }} {{ item.protocol }}://{{ http_proxy_address }}:{{ http_proxy_port }}/'
-  become: yes
+  become: true
   become_user: "{{ item.user }}"
   vars:
     ansible_ssh_pipelining: true
@@ -82,7 +82,7 @@
     name: "{{ item.var }}"
     value: "{{ item.protocol }}://{{ http_proxy_address }}:{{ http_proxy_port }}/"
     scope: global
-  become: yes
+  become: true
   become_user: "{{ item.user }}"
   vars:
     ansible_ssh_pipelining: true
@@ -100,7 +100,7 @@
     name: 'url.{{ item.var }}.insteadOf'
     value: "{{ item.insteadof }}"
     scope: global
-  become: yes
+  become: true
   become_user: "{{ item.user }}"
   vars:
     ansible_ssh_pipelining: true

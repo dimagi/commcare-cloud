@@ -3,13 +3,13 @@
   ansible.builtin.systemd: 
     name: supervisor
     state: restarted
-    daemon_reload: yes 
+    daemon_reload: true 
 
 - name: restart clickhouse-server
   ansible.builtin.systemd:
     name: clickhouse-server
     state: restarted
-    daemon_reload: yes
+    daemon_reload: true
 
 - name: restart sentry
   community.general.supervisorctl: name={{ item }} state=restarted

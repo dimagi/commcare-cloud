@@ -6,5 +6,5 @@ zookeeper_data_dir: "/var/lib/zookeeper"
 zookeeper_conf_dir: "/opt/zookeeper-{{ zookeeper_version }}/conf"
 zookeeper_log_dir: "/opt/zookeeper-{{ zookeeper_version }}/logs"
 zookeeper_server_id: "{{ kafka_broker_id }}"
-zookeeper_cluster: False
+zookeeper_cluster: false
 zookeeper_download_sha1: sha1:0285717bf5ea87a7a36936bf37851d214a32bb99

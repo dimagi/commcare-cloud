@@ -12,7 +12,7 @@
 #   To only setup auth in a single direction (hostA -> hostB) add the following:
 #        -e bidirectional=False
 - name: Setup auth from {{ hostA }} -> {{ hostB }}
-  gather_facts: True
+  gather_facts: true
   hosts:
     - "{{ hostA }}"
   vars:
@@ -24,7 +24,7 @@
     - ansible.builtin.import_tasks: roles/setup_auth_keys.yml
 
 - name: Setup auth from {{ hostB }} -> {{ hostA }}
-  gather_facts: True
+  gather_facts: true
   hosts:
     - "{{ hostB }}"
   vars:

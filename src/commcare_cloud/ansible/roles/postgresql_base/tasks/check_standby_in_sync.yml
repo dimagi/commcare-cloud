@@ -7,7 +7,7 @@
   args:
     executable: /bin/bash
   register: primary_checkpoint
-  check_mode: no
+  check_mode: false
   when: retry_count == 0 or not checkpoints_match
 
 - name: Get standby checkpoint location
@@ -17,7 +17,7 @@
   args:
     executable: /bin/bash
   register: standby_checkpoint
-  check_mode: no
+  check_mode: false
   when: retry_count == 0 or not checkpoints_match
 
 - name: Show primary and standby checkpoint locations

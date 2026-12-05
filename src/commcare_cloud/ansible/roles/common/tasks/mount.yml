@@ -1,5 +1,5 @@
 - name: "Mount additional disks"
-  become: yes
+  become: true
   ansible.posix.mount:
     src: "{{ item.partition }}"
     path: "{{ item.dest }}"

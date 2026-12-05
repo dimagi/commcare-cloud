@@ -13,10 +13,10 @@
   ansible.builtin.service:
     name: "haproxy"
     state: "restarted"
-    enabled: yes
+    enabled: true
 
 - name: Restart rsyslog
   ansible.builtin.service:
     name: "rsyslog"
     state: "restarted"
-    enabled: yes
+    enabled: true

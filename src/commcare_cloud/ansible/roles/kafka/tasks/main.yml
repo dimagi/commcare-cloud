@@ -33,7 +33,7 @@
   ansible.builtin.file: path=/opt/kafka/ owner=root group=root recurse=yes follow=no
 
 - name: Create Kafka data directories
-  become: yes
+  become: true
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory

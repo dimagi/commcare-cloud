@@ -1,5 +1,5 @@
 - name: Hard file limits
-  become: yes
+  become: true
   community.general.pam_limits:
     domain: "{{ item }}"
     limit_type: hard
@@ -12,7 +12,7 @@
     - 'root'
 
 - name: Soft file limits
-  become: yes
+  become: true
   community.general.pam_limits:
     domain: "{{ item }}"
     limit_type: soft
@@ -43,7 +43,7 @@
     - nofile_limits
 
 - name: set timezone to Etc/UTC
-  become: yes
+  become: true
   community.general.timezone:
     name: Etc/UTC
   tags:
@@ -51,7 +51,7 @@
     - after-reboot
 
 - name: "Sets hostname"
-  become: yes
+  become: true
   ansible.builtin.hostname:
     name: "{{ hostname }}"
   when: hostname is defined
@@ -60,7 +60,7 @@
     - after-reboot
 
 - name: "Sets /etc/hosts"
-  become: yes
+  become: true
   ansible.builtin.lineinfile:
     dest: /etc/hosts
     regexp: '^{{ internal_ipv4.address }}\s'
@@ -71,7 +71,7 @@
     - after-reboot
 
 - name: "Sets /etc/hosts (no internal_domain_name)"
-  become: yes
+  become: true
   ansible.builtin.lineinfile:
     dest: /etc/hosts
     regexp: '^{{ ansible_default_ipv4.address }}\s'
@@ -108,30 +108,30 @@
     - after-reboot
 
 - name: "RFC 2142 email aliases and forwarding"
-  become: yes
+  become: true
   ansible.builtin.template:
     src: etc_aliases.j2
     dest: /etc/aliases
     owner: root
     group: root
     mode: 0644
-    backup: yes
+    backup: true
   notify: rebuild alias database
   tags:
     - postfix
 
 - name: "Set at.deny"
-  become: yes
+  become: true
   ansible.builtin.template:
     src: at.deny
     dest: /etc/at.deny
     owner: root
     group: daemon
     mode: 0640
-    backup: yes
+    backup: true
 
 - name: "remove at.allow"
-  become: yes
+  become: true
   ansible.builtin.file:
     path: /etc/at.allow
     state: absent

@@ -9,7 +9,7 @@
     name: nginx
     tasks_from: set_site_present
   vars:
-    site_present: True
+    site_present: true
     site_config: {name: couchdb2, vars_file: couchdb2}
 
 - name: Nginx log rolling configurations

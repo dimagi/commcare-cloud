@@ -1,10 +1,10 @@
 - block:
   - name: "Set up nvme mapping automatically"
-    become: yes
+    become: true
     ansible.builtin.apt: name=amazon-ec2-utils state=present
     notify: "Reload udev rules"
   - name: "Modify amazon-ec2-utils udev roles"
-    become: yes
+    become: true
     ansible.builtin.replace:
       dest: /lib/udev/rules.d/70-ec2-nvme-devices.rules
       regexp: '^ACTION=="add", '

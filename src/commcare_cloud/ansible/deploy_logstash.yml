@@ -1,6 +1,6 @@
 - name: Logstash
   hosts: logproxy
-  become: yes
+  become: true
   gather_facts: true
   tasks:
     - ansible.builtin.import_role:
@@ -13,7 +13,7 @@
 
 - name: FileBeat
   hosts: proxy
-  become: yes
+  become: true
   gather_facts: true
   tasks:
     - ansible.builtin.import_role:

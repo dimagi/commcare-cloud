@@ -1,5 +1,5 @@
 - name: Create purging cron jobs (cleanup)
-  become: yes
+  become: true
   ansible.builtin.cron:
     name: "{{ item.name }}"
     special_time: daily
@@ -12,7 +12,7 @@
   when: "'formplayer' not in group_names"
 
 - name: Create cron job to archive sqlite db files (cleanup)
-  become: yes
+  become: true
   ansible.builtin.cron:
     name: 'Archive sqlite db files'
     user: '{{ cchq_user }}'

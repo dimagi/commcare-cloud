@@ -3,5 +3,5 @@
   ansible.builtin.include_tasks: reload.yml
 
 - name: quick start nginx
-  become: yes
+  become: true
   ansible.builtin.service: name=nginx state=started enabled=yes

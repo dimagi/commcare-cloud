@@ -9,7 +9,7 @@
 - hosts:
     - all
   any_errors_fatal: true
-  become: yes
+  become: true
   vars:
     target_version: "{{ postgresql_version }}"
     new_pg_port: "{{ postgresql_port }}"
@@ -40,7 +40,7 @@
 
         ===================================================================================
         Respond with [y/N]
-      private: no
+      private: false
   tasks:
     - ansible.builtin.assert:
         that: confirm_upgrade == 'y'
@@ -54,7 +54,7 @@
       ansible.builtin.stat:
         path: "{{ log_file }}"
       register: log_file_stat
-      check_mode: no
+      check_mode: false
 
     - ansible.builtin.assert:
         that: "force|default('no') == 'yes' or not log_file_stat.stat.exists"
@@ -77,19 +77,19 @@
         path: /opt/data/postgresql/{{ new_version }}/main
         state: absent
       when: not is_standby
-      no_log: True
+      no_log: true
 
     - name: Get locale data from current version
-      become: yes
+      become: true
       become_user: postgres
       ansible.builtin.shell: |
         psql -q -t -c "select row_to_json(t) from (select datcollate, datctype From pg_database where datname = 'postgres') t"
       register: datcollate
       when: inventory_hostname not in groups.get('pg_standby', [])
-      check_mode: no
+      check_mode: false
 
     - name: Re-initialize new version DB (v{{ new_version }})
-      become: yes
+      become: true
       become_user: postgres
       when: not is_standby
       ansible.builtin.command: |
@@ -98,7 +98,7 @@
         --lc-collate={{ (datcollate.stdout | from_json).datcollate }} --lc-ctype={{ (datcollate.stdout | from_json).datctype }}
 
     - name: Check upgrade compatability
-      become: yes
+      become: true
       become_user: postgres
       ansible.builtin.command:
         cmd: "{{ upgrade_command }} --check"
@@ -107,7 +107,7 @@
       when: not is_standby
 
     - name: Get replication delay (>= v10)
-      become: yes
+      become: true
       become_user: postgres
       ansible.builtin.shell: |
         psql -q  -t \
@@ -115,10 +115,10 @@
         GREATEST (0, EXTRACT (EPOCH FROM now() - pg_last_xact_replay_timestamp())) END"
       register: replication_delay_new
       when: old_version is version('10', '>=') and inventory_hostname in groups.get('pg_standby', [])
-      check_mode: no
+      check_mode: false
 
     - name: Get replication delay (< v10)
-      become: yes
+      become: true
       become_user: postgres
       ansible.builtin.shell: |
         psql -q  -t \
@@ -126,7 +126,7 @@
         GREATEST (0, EXTRACT (EPOCH FROM now() - pg_last_xact_replay_timestamp())) END"
       register: replication_delay_old
       when: old_version is version('10', '<') and inventory_hostname in groups.get('pg_standby', [])
-      check_mode: no
+      check_mode: false
 
     - ansible.builtin.set_fact:
         replication_delay: "{{ replication_delay_old if old_version is version('10', '<') else replication_delay_new }}"
@@ -196,7 +196,7 @@
         - "/opt/data/postgresql/pg_upgrade_utility.log"
 
     - name: Perform upgrade
-      become: yes
+      become: true
       become_user: postgres
       ansible.builtin.shell: |
         set -o pipefail

@@ -7,7 +7,7 @@
 #
 - hosts: pg_standby
   any_errors_fatal: true
-  become: yes
+  become: true
   vars:
     new_version_service: "postgresql@{{ new_version }}-main.service"
     old_version_service: "postgresql@{{ old_version }}-main.service"
@@ -29,7 +29,7 @@
 
         ===================================================================================
         Respond with [y/N]
-      private: no
+      private: false
   tasks:
     - name: assert response
       ansible.builtin.assert:
@@ -50,7 +50,7 @@
         become_user: postgres
         delegate_to: "{{ hot_standby_master }}"
         ansible.builtin.command: "{{ rsync_command }} --dry-run"
-        check_mode: no
+        check_mode: false
         register: rsync_dry_run
 
       - ansible.builtin.set_fact:

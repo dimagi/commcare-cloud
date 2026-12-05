@@ -4,7 +4,7 @@ couchdb_port : "{{ couchdb2_port }}"
 couchdb_node_port : "{{ couchdb2_local_port }}"
 couchdb_dir: /opt/couchdb
 couchdb_data_dir: '{{ encrypted_root }}/couchdb2'
-couchdb_secure: False
+couchdb_secure: false
 couchdb_bind:
   ty: static
   host: '{{ inventory_hostname }}'

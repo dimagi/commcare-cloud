@@ -1,5 +1,5 @@
 - name: create services home
-  become: yes
+  become: true
   ansible.builtin.file:
     path: "{{ service_home }}"
     owner: "{{ cchq_user }}"
@@ -10,7 +10,7 @@
     - formplayer_deploy
 
 - name: define formplayer spring services
-  become: yes
+  become: true
   ansible.builtin.template:
     src: "{{ supervisor_service_files.formplayer_spring.template }}"
     dest: "{{ supervisor_service_files.formplayer_spring.file_path }}"

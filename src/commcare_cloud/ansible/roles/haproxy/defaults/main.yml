@@ -4,7 +4,7 @@ haproxy_version: 2.4
 
 # Validate Certificates when downloading hatop. May be set to "no" when proxy server
 # is intercepting the certificates.
-haproxy_hatop_download_validate_certs: yes
+haproxy_hatop_download_validate_certs: true
 
 ## Haproxy Configuration
 haproxy_rise: 3
@@ -12,7 +12,7 @@ haproxy_fall: 3
 haproxy_interval: 12000
 
 ## Haproxy Stats
-haproxy_stats_enabled: False
+haproxy_stats_enabled: false
 haproxy_stats_bind_address: 127.0.0.1
 haproxy_stats_port: 1936
 haproxy_username: admin

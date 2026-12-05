@@ -43,7 +43,7 @@
   when: postgresql_version is version('10', '<') and postgresql_wal_level == 'logical'
 
 - name: Create service config folder
-  become: yes
+  become: true
   ansible.builtin.file:
     path: "{{ postgresql_systemd_config_dir }}"
     owner: root
@@ -52,7 +52,7 @@
     state: directory
 
 - name: Configure service limits
-  become: yes
+  become: true
   ansible.builtin.template:
     src: systemd_limits.conf.j2
     dest: "{{ postgresql_systemd_config_dir }}/limits.conf"
@@ -64,7 +64,7 @@
     - reload systemd
 
 - name: Configure postgres to restart on failure
-  become: yes
+  become: true
   ansible.builtin.template:
     src: restart.conf.j2
     dest: "{{ postgresql_systemd_config_dir }}/restart.conf"
@@ -118,7 +118,7 @@
   when: postgresql_enable_archive|bool and not is_pg_standby|bool
 
 - name: Create clean WAL archive cron
-  become: yes
+  become: true
   ansible.builtin.cron:
     name: "Clean PG WAL Archive"
     job: "find {{ postgresql_archive_path }} -type f -mmin +10 -delete"
@@ -145,7 +145,7 @@
 - name: Set up PostgreSQL DBs
   ansible.builtin.import_tasks: set_up_dbs.yml
   vars:
-    db_is_remote: no
+    db_is_remote: false
     postgresql_host: "{{ inventory_hostname }}"
   tags:
     - configure
@@ -171,7 +171,7 @@
     name: "{{ item }}"
     port: "{{ postgresql_port }}"
     state: present
-  become: yes
+  become: true
   become_user: postgres
   vars:
     ansible_ssh_pipelining: true
@@ -206,7 +206,7 @@
     - configure
 
 - name: Enable query stat collection
-  become: yes
+  become: true
   become_user: postgres
   vars:
     ansible_ssh_pipelining: true
@@ -219,19 +219,19 @@
     - configure
 
 - name: Copy log rotation script
-  become: yes
+  become: true
   ansible.builtin.template:
     src: "rotate_logs.sh.j2"
     dest: "/usr/local/sbin/rotate_postgres_logs_{{ postgresql_version }}.sh"
     group: postgres
     owner: postgres
     mode: 0700
-    backup: yes
+    backup: true
   tags:
     - cron
 
 - name: Create log rotation cron
-  become: yes
+  become: true
   ansible.builtin.cron:
     name: "Rotate postgres {{ postgresql_version }} logs"
     job: "/usr/local/sbin/rotate_postgres_logs_{{ postgresql_version }}.sh"
@@ -242,7 +242,7 @@
     - cron
 
 - name: PostgreSQL monit config
-  become: yes
+  become: true
   ansible.builtin.template:
     src: "monit.postgresql.j2"
     dest: "/etc/monit/conf.d/postgresql_{{ postgresql_version }}"
@@ -270,7 +270,7 @@
   when: not ansible_check_mode
 
 - name: Create 1GB Dummmy file for Emergency
-  become: yes
+  become: true
   ansible.builtin.command: "dd if=/dev/zero of={{ encrypted_root }}/emerg_delete.dummy count=1024 bs=1048576"
   args:
     creates: "{{ encrypted_root }}/emerg_delete.dummy"

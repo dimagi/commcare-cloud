@@ -3,7 +3,7 @@
 - name: pgbouncer install
   ansible.builtin.apt:
     name: pgbouncer
-    update_cache: yes
+    update_cache: true
     # kept latest to satisfy the pgbouncer_min_version check below
     state: latest  # noqa: package-latest
 
@@ -65,7 +65,7 @@
     name: "{{ item.key }}"
     value: "{{ item.value }}"
     sysctl_file: /etc/sysctl.d/99-commcare-cloud.conf
-    reload: yes
+    reload: true
   with_dict: "{{ pgbouncer_kernel_settings }}"
 
 - name: pgbouncer number current processes
@@ -83,7 +83,7 @@
       ansible.builtin.systemd:
         name: "pgbouncer-multiprocess@{{ item }}"
         state: stopped
-        enabled: no
+        enabled: false
       with_sequence: start={{ pgbouncer_processes + 1 }} end={{ pgbouncer_current_processes | max if pgbouncer_current_processes | max > pgbouncer_processes else pgbouncer_processes + 1 }}
     - name: pgbouncer remove conf for excess processes
       ansible.builtin.file:

@@ -7,7 +7,7 @@
 #
 - hosts: all
   any_errors_fatal: true
-  become: yes
+  become: true
   vars:
     new_version_service: "postgresql@{{ new_version }}-main.service"
     old_version_service: "postgresql@{{ old_version }}-main.service"
@@ -27,7 +27,7 @@
         restoring from a backup.
         ===================================================================================
         Respond with [y/N]
-      private: no
+      private: false
   tasks:
     - name: assert response
       ansible.builtin.assert:

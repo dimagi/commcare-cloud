@@ -2,7 +2,7 @@
 
 - name: EFS Mount Target
   hosts: shared_efs_client_host
-  become: yes
+  become: true
   vars:
       shared_dir_user: nobody
       shared_dir_group: "{{ shared_dir_gid }}"
@@ -20,7 +20,7 @@
 
 - name: Create purging cron jobs
   hosts: proxy[0]
-  become: yes
+  become: true
   vars:
       shared_mount_dir: "/mnt/{{ efs_shared_mount_dir }}"
       restore_payload_dir_host: "{{ shared_mount_dir }}/restore_payloads"

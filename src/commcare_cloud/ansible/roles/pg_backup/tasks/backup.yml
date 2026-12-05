@@ -1,5 +1,5 @@
 - name: create backup directory
-  become: yes
+  become: true
   ansible.builtin.file:
     path: '{{ postgresql_backup_dir }}'
     owner: postgres

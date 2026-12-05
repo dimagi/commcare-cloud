@@ -3,7 +3,7 @@
     url: "{{ item.url }}"
     dest: "/etc/datadog-agent/checks.d/{{ item.name }}.py"
     checksum: "{{ item.checksum }}"
-    force: yes
+    force: true
     owner: dd-agent
     group: dd-agent
   notify: restart datadog

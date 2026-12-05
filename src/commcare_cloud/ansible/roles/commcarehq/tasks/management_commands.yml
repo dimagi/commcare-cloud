@@ -1,5 +1,5 @@
 - name: define management command services
-  become: yes
+  become: true
   ansible.builtin.template:
     src: "{{ supervisor_service_files.management_commands.template }}"
     dest: "{{ supervisor_service_files.management_commands.file_path }}"
@@ -15,5 +15,5 @@
         DD_SERVICE: "management_command"
         # Set app-processes.yml:management_commands.<host>.<command>.env_vars.DD_TRACE_ENABLED=True
         # to enable APM on management commands.
-        DD_TRACE_ENABLED: False
-        DD_INSTRUMENTATION_TELEMETRY_ENABLED: False
+        DD_TRACE_ENABLED: false
+        DD_INSTRUMENTATION_TELEMETRY_ENABLED: false

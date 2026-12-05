@@ -35,7 +35,7 @@
   hosts: django_manage
   tasks:
     - name: Install python-psycopg2 to be able to set up remote postgresql
-      become: yes
+      become: true
       block:
         - ansible.builtin.pip: name=psycopg2-binary
     - name: Remote PostgreSQL
@@ -46,8 +46,8 @@
       loop_control:
         loop_var: 'postgresql_host'
       vars:
-        db_is_remote: yes
-        is_pg_standby: no
+        db_is_remote: true
+        is_pg_standby: false
   tags:
     - remote_postgresql
 

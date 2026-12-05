@@ -1,6 +1,6 @@
 ---
 - name: Install Java
-  become: yes
+  become: true
   ansible.builtin.apt:
     name: "{{ java_packages }}"
 

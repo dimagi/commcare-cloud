@@ -1,5 +1,5 @@
 - name: "Create plproxy extension for {{ item.name }} on {{ item.host }}"
-  become: yes
+  become: true
   become_user: postgres
   vars:
     ansible_ssh_pipelining: true
@@ -10,19 +10,19 @@
   when: postgresql_dbs.form_processing and item.host == inventory_hostname
 
 - name: Make plproxy a trusted language
-  become: yes
+  become: true
   become_user: postgres
   vars:
     ansible_ssh_pipelining: true
   community.postgresql.postgresql_lang:
     lang: plproxy
-    trust: True
+    trust: true
     db: "{{ item.name }}"
     port: "{{ postgresql_port }}"
   when: postgresql_dbs.form_processing and item.host == inventory_hostname
 
 - name: Grant usage on plproxy FDW
-  become: yes
+  become: true
   become_user: postgres
   vars:
     ansible_ssh_pipelining: true

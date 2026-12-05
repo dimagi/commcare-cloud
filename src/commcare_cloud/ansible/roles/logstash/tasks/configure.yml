@@ -1,7 +1,7 @@
 ---
 
 - name: Configure logstash
-  become: yes
+  become: true
   ansible.builtin.template:
     src: "{{ item }}.j2"
     dest: "/etc/logstash/conf.d/{{ item }}"
@@ -13,7 +13,7 @@
     - restart logstash
 
 - name: Ensure Logstash service is started
-  become: yes
+  become: true
   ansible.builtin.service:
     name: logstash
     state: started

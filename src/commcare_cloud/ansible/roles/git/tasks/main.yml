@@ -16,7 +16,7 @@
   when: add_git_repo is changed
 
 - name: Install git packages
-  become: yes
+  become: true
   ansible.builtin.apt:
     name:
       - git

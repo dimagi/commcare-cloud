@@ -1,18 +1,18 @@
 ---
 
 - name: restart monit
-  become: yes
+  become: true
   ansible.builtin.service: name=monit state=restarted
 
 - name: reload monit
-  become: yes
+  become: true
   ansible.builtin.service: name=monit state=reloaded
 
 - name: start monit
-  become: yes
+  become: true
   ansible.builtin.service: name=monit state=started
 
 - name: stop monit
-  become: yes
+  become: true
   ansible.builtin.service: name=monit state=stopped
 

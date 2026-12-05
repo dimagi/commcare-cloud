@@ -7,7 +7,7 @@
   vars_prompt:
     - name: confirm_wipe
       prompt: "Are you sure you want to delete all PostgreSQL databases? [yN]"
-      private: no
+      private: false
 
   tasks:
     - name: Check confirm_wipe

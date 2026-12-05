@@ -12,7 +12,7 @@
       ansible.builtin.unarchive:
         src: /tmp/netvault.tar.gz
         dest: /tmp/
-        remote_src: yes
+        remote_src: true
 
     - name: "Create symlink for lib64"
       ansible.builtin.file:

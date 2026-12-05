@@ -15,7 +15,7 @@
         name: nginx
         tasks_from: set_site_present
       vars:
-        site_present: False
+        site_present: false
         site_config: {name: couchdb2, vars_file: couchdb2}
         couchdb2_proxy_port: 25984
       when: "'proxy' in group_names"

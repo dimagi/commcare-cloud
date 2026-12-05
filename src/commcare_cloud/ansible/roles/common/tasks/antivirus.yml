@@ -6,11 +6,11 @@
     - after-reboot
 
 - name: "Disables anti-virus (nails)"
-  become: yes
+  become: true
   ansible.builtin.service:
     name: nails
     state: stopped
-    enabled: no
+    enabled: false
   when: antivirus_nails.stat.exists
   tags:
     - antivirus
@@ -24,11 +24,11 @@
     - after-reboot
 
 - name: "Disables other anti-virus services (cma)"
-  become: yes
+  become: true
   ansible.builtin.service:
     name: cma
     state: stopped
-    enabled: no
+    enabled: false
   when: antivirus_cma.stat.exists
   tags:
     - antivirus
@@ -42,23 +42,23 @@
     - after-reboot
 
 - name: "Disables other anti-virus services (ma)"
-  become: yes
+  become: true
   ansible.builtin.service:
     name: ma
     state: stopped
-    enabled: no
+    enabled: false
   when: antivirus_ma.stat.exists
   tags:
     - antivirus
     - after-reboot
 
 - name: "Removes anti-virus check health cron (ma)"
-  become: yes
+  become: true
   ansible.builtin.lineinfile:
     dest: /var/spool/cron/crontabs/root
     regexp: '^([^#])(.*)/opt/McAfee/agent/scripts/ma checkhealth$'
     line: '#\1\2/opt/McAfee/agent/scripts/ma checkhealth'
-    backrefs: yes
+    backrefs: true
     state: present
   when: antivirus_ma.stat.exists
   tags:
@@ -66,12 +66,12 @@
     - after-reboot
 
 - name: "Removes anti-virus cron (nails)"
-  become: yes
+  become: true
   ansible.builtin.lineinfile:
     dest: /etc/crontab
     regexp: '^([^#])(.*)/opt/NAI/LinuxShield/bin/nails runsched 1$'
     line: '#\1\2/opt/NAI/LinuxShield/bin/nails runsched 1'
-    backrefs: yes
+    backrefs: true
     state: present
   when: antivirus_nails.stat.exists
   tags:

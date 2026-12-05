@@ -3,7 +3,7 @@
   ansible.builtin.include_vars: 'roles/pg_backup/defaults/main.yml'
 
 - name: create backup directory (cleanup)
-  become: yes
+  become: true
   ansible.builtin.stat: 
     path: '{{ postgresql_backup_dir }}'
   register: backup_dir

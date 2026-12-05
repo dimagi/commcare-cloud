@@ -8,7 +8,7 @@
   register: swapfile
   changed_when: false
   failed_when: false
-  check_mode: no
+  check_mode: false
   tags: swap
 
 - name: Create swap space

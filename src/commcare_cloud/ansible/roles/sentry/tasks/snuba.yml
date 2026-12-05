@@ -22,7 +22,7 @@
   ansible.builtin.unarchive:
     src: "{{ snuba_get_url }}"
     dest: "{{ snuba_virtualenv_path }}"
-    remote_src: yes
+    remote_src: true
 
 - name: Rename snuba version directory
   ansible.builtin.command: "mv snuba-{{ snuba_version }} snuba"

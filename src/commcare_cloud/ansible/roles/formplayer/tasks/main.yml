@@ -2,14 +2,14 @@
   ansible.builtin.import_tasks: ../../commcarehq/tasks/www_log_dir.yml
 
 - name: Install formplayer packages
-  become: yes
+  become: true
   ansible.builtin.apt:
     name:
       - sqlite3
       - libsqlite3-dev
 
 - name: Create purging cron jobs
-  become: yes
+  become: true
   ansible.builtin.cron:
     name: "{{ item.name }}"
     special_time: daily
@@ -22,7 +22,7 @@
     - cron
 
 - name: Remove redundant purging cron jobs (cleanup)
-  become: yes
+  become: true
   ansible.builtin.cron:
     name: "{{ item.name }}"
     cron_file: purge_formplayer_files
@@ -33,7 +33,7 @@
     - cron
 
 - name: Create cron job to delete empty sqlite db dirs
-  become: yes
+  become: true
   ansible.builtin.cron:
     name: 'Purge empty sqlite db dirs'
     special_time: daily
@@ -49,7 +49,7 @@
 
 
 - name: Copy formplayer's archive_dbs
-  become: yes
+  become: true
   ansible.builtin.copy:
     src: "archive_dbs.sh"
     dest: "/usr/local/sbin/archive_dbs.sh"
@@ -60,7 +60,7 @@
     - cron
 
 - name: Create cron job to archive sqlite db files
-  become: yes
+  become: true
   ansible.builtin.cron:
     # should run every minute by default
     name: 'Archive sqlite db files'
@@ -90,7 +90,7 @@
     with_items:
       - "{{ (releases.files | sort(attribute='ctime'))[:-2] }}"
     when: item.path != current_release.stat.lnk_target
-  become: yes
+  become: true
   tags:
     - formplayer_deploy
     - clean_releases
@@ -174,9 +174,9 @@
 # This task copies the respective config files from "current", if applicable
 # so that the next task prints out a nice diff instead of the full contents of the file
 - name: Copy formplayer config files from current release
-  become: yes
+  become: true
   ansible.builtin.copy:
-    remote_src: yes
+    remote_src: true
     src: "{{ formplayer_current_dir }}/{{ item.filename }}"
     dest: "{{ formplayer_release_dir }}/{{ item.filename }}"
     owner: "{{ cchq_user }}"
@@ -191,16 +191,16 @@
 
 - name: Register current formplayer release
   ansible.builtin.command: "readlink {{ formplayer_current_dir }}"
-  check_mode: no
+  check_mode: false
   register: current_release_result
-  changed_when: no
-  failed_when: no
+  changed_when: false
+  failed_when: false
   tags:
     - localsettings
     - formplayer_deploy
 
 - name: Update formplayer config files
-  become: yes
+  become: true
   ansible.builtin.template:
     src: "{{ item.template }}"
     dest: "{{ _formplayer_target_dir }}/{{ item.filename }}"
@@ -228,7 +228,7 @@
 # so that if setting up a release fails, `current` never gets linked to it
 # giving us nearly atomic formplayer deploys
 - name: Link formplayer jar
-  become: yes
+  become: true
   ansible.builtin.file:
     state: link
     src: "{{ formplayer_release_dir }}"
@@ -242,7 +242,7 @@
 
 
 - name: Formplayer monit config
-  become: yes
+  become: true
   ansible.builtin.template:
     src: "monit.formplayer.j2"
     dest: "/etc/monit/conf.d/formplayer"

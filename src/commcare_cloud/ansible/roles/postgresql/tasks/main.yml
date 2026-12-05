@@ -16,13 +16,13 @@
   ansible.builtin.unarchive:
     src: /tmp/pghashlib.zip
     dest: /tmp
-    remote_src: yes
+    remote_src: true
     creates: /tmp/pghashlib-master
   when: not hashlib_stat.stat.exists
   tags: pghashlib
 
 - name: Install pghashlib
-  become: yes
+  become: true
   ansible.builtin.command: make install
   environment:
     PG_CONFIG: "{{ postgres_install_dir }}/bin/pg_config"
@@ -43,7 +43,7 @@
     - "{{ postgresql_dbs.form_processing.proxy_standby|default({}) }}"
 
 - name: Create pghashlib extension
-  become: yes
+  become: true
   become_user: postgres
   vars:
     ansible_ssh_pipelining: true
@@ -56,7 +56,7 @@
   tags: pghashlib
 
 - name: Set vm.dirty_background_bytes
-  become: yes
+  become: true
   ansible.posix.sysctl:
     name: vm.dirty_background_bytes
     value: '{{ dirty_background_bytes }}'

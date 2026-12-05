@@ -8,7 +8,7 @@
         name: nginx
         tasks_from: set_site_present
       vars:
-        site_present: False
+        site_present: false
       with_items:
         - motech
         - motech_http

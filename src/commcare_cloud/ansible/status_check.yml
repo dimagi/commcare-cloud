@@ -1,6 +1,6 @@
 - hosts: all
-  gather_facts: no
-  become: no
+  gather_facts: false
+  become: false
   tasks:
 
   - name: Ping if hosts are up
@@ -14,12 +14,12 @@
    - couchdb2
    - kafka
    - redis
-  gather_facts: no
+  gather_facts: false
   tasks:
 
   - name: Check if /opt/data is mounted
     ansible.builtin.command: grep '{{ encrypted_root }} ext4 rw' /etc/mtab
-    check_mode: no
+    check_mode: false
     tags:
     - opt_data
 
@@ -27,12 +27,12 @@
     ansible.builtin.command: grep '{{ encrypted_root }} ecryptfs' /etc/mtab
     failed_when: false
     changed_when: false
-    check_mode: no
+    check_mode: false
     tags:
     - ecryptfs
 
   - name: Check /opt/data is not read-only
-    become: yes
+    become: true
     ansible.builtin.file:
       path: "{{ encrypted_root }}/ansible-test"
       state: touch
@@ -41,7 +41,7 @@
     - opt_data
 
   - name: Remove the test file
-    become: yes
+    become: true
     ansible.builtin.file:
       path: /opt/data/ansible-test
       state: absent
@@ -54,7 +54,7 @@
    - pillowtop
    - webworkers
    - formplayer
-  gather_facts: no
+  gather_facts: false
   tasks:
 
   - name: Check if /home/cchq is mounted
@@ -63,7 +63,7 @@
     - home_cchq
 
   - name: Check /home/cchq is not read-only
-    become: yes
+    become: true
     ansible.builtin.file:
       path: /home/cchq/ansible-test
       state: touch
@@ -72,7 +72,7 @@
     - home_cchq
 
   - name: Remove the test file
-    become: yes
+    become: true
     ansible.builtin.file:
       path: /home/cchq/ansible-test
       state: absent
