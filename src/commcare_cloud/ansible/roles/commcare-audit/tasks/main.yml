@@ -5,6 +5,7 @@
 
 - name: Create host's audit directory
   delegate_to: localhost
+  become: true
   become_user: "{{ control_user }}"
   file:
     path: "{{ host_audit_directory }}/"

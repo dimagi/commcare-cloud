@@ -9,4 +9,5 @@
     dest: "{{ audit_directory }}/disk_usage.txt"
     mode: '0644'
   delegate_to: localhost
+  become: true
   become_user: "{{ control_user }}"

@@ -46,6 +46,7 @@
 
     - block:
       - name: Sync data to standby (dry run)
+        become: true
         become_user: postgres
         delegate_to: "{{ hot_standby_master }}"
         command: "{{ rsync_command }} --dry-run"
@@ -71,6 +72,7 @@
       when: not ansible_check_mode
 
     - name: Sync data to standby
+      become: true
       become_user: postgres
       delegate_to: "{{ hot_standby_master }}"
       shell: "{{ rsync_command | replace('\n', ' ') }} | tee {{ log_file }}"
@@ -82,12 +84,14 @@
         postgresql_port: "{{ old_pg_port }}"
 
     - name: create "recovery.conf" for v{{old_version}}
+      become: true
       become_user: postgres
       template:
         src: roles/postgresql_base/templates/recovery.conf.j2
         dest: "/opt/data/postgresql/{{ old_version }}/main/recovery.conf"
 
     - name: update config for standby v{{new_version}}
+      become: true
       become_user: postgres
       blockinfile:
         path: "/opt/data/postgresql/{{ new_version }}/main/postgresql.auto.conf"
@@ -97,6 +101,7 @@
           recovery_target_timeline = 'latest'
 
     - name: create standby signal file for v{{new_version}}
+      become: true
       become_user: postgres
       file:
         path: "/opt/data/postgresql/{{ new_version }}/main/standby.signal"

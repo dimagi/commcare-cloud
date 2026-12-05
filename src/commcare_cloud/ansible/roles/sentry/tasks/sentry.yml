@@ -57,6 +57,7 @@
   notify: restart supervisor
 
 - name: Create citext extension
+  become: true
   become_user: postgres
   postgresql_ext:
     name: citext
