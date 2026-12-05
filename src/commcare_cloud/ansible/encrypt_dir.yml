@@ -20,7 +20,11 @@
 
     - name: Add encryption password to keyring
       become: yes
-      shell: 'printf "%s" "{{ ECRYPTFS_PASSWORD }}" | ecryptfs-add-passphrase | grep -o "\[.*\]" | sed "s/\[//g;s/\]//g"'
+      shell: |
+        set -o pipefail
+        printf "%s" "{{ ECRYPTFS_PASSWORD }}" | ecryptfs-add-passphrase | grep -o "\[.*\]" | sed "s/\[//g;s/\]//g"
+      args:
+        executable: /bin/bash
       register: password_hash
       when: dir_path not in mtab_contents.stdout
       tags:

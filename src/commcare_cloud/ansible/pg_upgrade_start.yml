@@ -198,8 +198,11 @@
     - name: Perform upgrade
       become: yes
       become_user: postgres
-      shell: "{{ upgrade_command |  replace('\n', ' ') }} | tee {{ log_file }}"
+      shell: |
+        set -o pipefail
+        {{ upgrade_command | replace('\n', ' ') }} | tee {{ log_file }}
       args:
+        executable: /bin/bash
         chdir: "/opt/data/postgresql"
       when: not ansible_check_mode and not is_standby
       async: 2592000

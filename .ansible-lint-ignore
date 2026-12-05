@@ -38,7 +38,6 @@ src/commcare_cloud/ansible/deploy_common.yml name[missing] skip
 src/commcare_cloud/ansible/deploy_common.yml name[play] skip
 src/commcare_cloud/ansible/deploy_common.yml no-free-form skip
 src/commcare_cloud/ansible/deploy_common.yml risky-file-permissions skip
-src/commcare_cloud/ansible/deploy_common.yml risky-shell-pipe skip
 src/commcare_cloud/ansible/deploy_common.yml yaml[indentation] skip
 src/commcare_cloud/ansible/deploy_common.yml yaml[trailing-spaces] skip
 src/commcare_cloud/ansible/deploy_common.yml yaml[truthy] skip
@@ -121,7 +120,6 @@ src/commcare_cloud/ansible/encrypt_dir.yml key-order[task] skip
 src/commcare_cloud/ansible/encrypt_dir.yml name[missing] skip
 src/commcare_cloud/ansible/encrypt_dir.yml name[template] skip
 src/commcare_cloud/ansible/encrypt_dir.yml no-free-form skip
-src/commcare_cloud/ansible/encrypt_dir.yml risky-shell-pipe skip
 src/commcare_cloud/ansible/encrypt_dir.yml yaml[line-length] skip
 src/commcare_cloud/ansible/encrypt_dir.yml yaml[octal-values] skip
 src/commcare_cloud/ansible/encrypt_dir.yml yaml[truthy] skip
@@ -186,7 +184,6 @@ src/commcare_cloud/ansible/pg_upgrade_standbys.yml name[missing] skip
 src/commcare_cloud/ansible/pg_upgrade_standbys.yml name[play] skip
 src/commcare_cloud/ansible/pg_upgrade_standbys.yml no-free-form skip
 src/commcare_cloud/ansible/pg_upgrade_standbys.yml risky-file-permissions skip
-src/commcare_cloud/ansible/pg_upgrade_standbys.yml risky-shell-pipe skip
 src/commcare_cloud/ansible/pg_upgrade_standbys.yml yaml[indentation] skip
 src/commcare_cloud/ansible/pg_upgrade_standbys.yml yaml[line-length] skip
 src/commcare_cloud/ansible/pg_upgrade_standbys.yml yaml[truthy] skip
@@ -197,7 +194,6 @@ src/commcare_cloud/ansible/pg_upgrade_start.yml name[missing] skip
 src/commcare_cloud/ansible/pg_upgrade_start.yml name[play] skip
 src/commcare_cloud/ansible/pg_upgrade_start.yml name[template] skip
 src/commcare_cloud/ansible/pg_upgrade_start.yml no-free-form skip
-src/commcare_cloud/ansible/pg_upgrade_start.yml risky-shell-pipe skip
 src/commcare_cloud/ansible/pg_upgrade_start.yml yaml[truthy] skip
 src/commcare_cloud/ansible/ping.yml command-instead-of-module skip
 src/commcare_cloud/ansible/ping.yml fqcn[action-core] skip
@@ -480,7 +476,6 @@ src/commcare_cloud/ansible/roles/ecryptfs/tasks/main.yml key-order[task] skip
 src/commcare_cloud/ansible/roles/ecryptfs/tasks/main.yml name[missing] skip
 src/commcare_cloud/ansible/roles/ecryptfs/tasks/main.yml name[template] skip
 src/commcare_cloud/ansible/roles/ecryptfs/tasks/main.yml no-free-form skip
-src/commcare_cloud/ansible/roles/ecryptfs/tasks/main.yml risky-shell-pipe skip
 src/commcare_cloud/ansible/roles/ecryptfs/tasks/main.yml var-naming[no-role-prefix] skip
 src/commcare_cloud/ansible/roles/ecryptfs/tasks/main.yml yaml[line-length] skip
 src/commcare_cloud/ansible/roles/ecryptfs/tasks/main.yml yaml[octal-values] skip
@@ -490,7 +485,6 @@ src/commcare_cloud/ansible/roles/ecryptfs/tasks/tmp.yml key-order[task] skip
 src/commcare_cloud/ansible/roles/ecryptfs/tasks/tmp.yml name[missing] skip
 src/commcare_cloud/ansible/roles/ecryptfs/tasks/tmp.yml name[template] skip
 src/commcare_cloud/ansible/roles/ecryptfs/tasks/tmp.yml no-free-form skip
-src/commcare_cloud/ansible/roles/ecryptfs/tasks/tmp.yml risky-shell-pipe skip
 src/commcare_cloud/ansible/roles/ecryptfs/tasks/tmp.yml var-naming[no-role-prefix] skip
 src/commcare_cloud/ansible/roles/ecryptfs/tasks/tmp.yml yaml[line-length] skip
 src/commcare_cloud/ansible/roles/ecryptfs/tasks/tmp.yml yaml[octal-values] skip
@@ -866,7 +860,6 @@ src/commcare_cloud/ansible/roles/setup_auth_keys.yml fqcn[action] skip
 src/commcare_cloud/ansible/roles/setup_auth_keys.yml jinja[spacing] skip
 src/commcare_cloud/ansible/roles/setup_auth_keys.yml name[missing] skip
 src/commcare_cloud/ansible/roles/setup_auth_keys.yml name[template] skip
-src/commcare_cloud/ansible/roles/setup_auth_keys.yml risky-shell-pipe skip
 src/commcare_cloud/ansible/roles/setup_auth_keys.yml yaml[truthy] skip
 src/commcare_cloud/ansible/roles/shared_dir.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/roles/shared_dir.yml name[missing] skip

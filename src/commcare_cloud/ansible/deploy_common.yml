@@ -62,7 +62,11 @@
   tasks:
 
   - name: Checks existing static routes
-    shell: 'ip route show {{ item.prefix }} | wc -l'
+    shell: |
+      set -o pipefail
+      ip route show {{ item.prefix }} | wc -l
+    args:
+      executable: /bin/bash
     with_items: "{{ static_routes }}"
     become: True
     register: static_routes_status

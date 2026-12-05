@@ -75,7 +75,11 @@
       become: true
       become_user: postgres
       delegate_to: "{{ hot_standby_master }}"
-      shell: "{{ rsync_command | replace('\n', ' ') }} | tee {{ log_file }}"
+      shell: |
+        set -o pipefail
+        {{ rsync_command | replace('\n', ' ') }} | tee {{ log_file }}
+      args:
+        executable: /bin/bash
       when: not ansible_check_mode
       async: 2592000
       poll: 5
