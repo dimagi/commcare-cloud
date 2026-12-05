@@ -1,7 +1,7 @@
 - hosts:
   - all
   tasks:
-  - action: ping
+  - ansible.builtin.ping:
   - wait_for:
       host: "{{ item }}"
       port: 22

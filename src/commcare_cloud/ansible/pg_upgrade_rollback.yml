@@ -47,7 +47,9 @@
     - name: revert pg_control.old
       become: yes
       become_user: postgres
-      command: "mv /opt/data/postgresql/{{ old_version }}/main/global/pg_control.old /opt/data/postgresql/{{ old_version }}/main/global/pg_control"
+      ansible.builtin.command: >-
+        mv /opt/data/postgresql/{{ old_version }}/main/global/pg_control.old
+        /opt/data/postgresql/{{ old_version }}/main/global/pg_control
 
     - name: Start Postgresql
       become: yes
