@@ -247,16 +247,8 @@ src/commcare_cloud/ansible/roles/bootstrap-users/defaults/main.yml yaml[line-len
 src/commcare_cloud/ansible/roles/bootstrap-users/tasks/main.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/roles/bootstrap-users/tasks/main.yml fqcn[action] skip
 src/commcare_cloud/ansible/roles/bootstrap-users/tasks/main.yml jinja[spacing] skip
-src/commcare_cloud/ansible/roles/bootstrap-users/tasks/main.yml name[casing] skip
-src/commcare_cloud/ansible/roles/bootstrap-users/tasks/main.yml name[missing] skip
 src/commcare_cloud/ansible/roles/bootstrap-users/tasks/main.yml yaml[octal-values] skip
 src/commcare_cloud/ansible/roles/bootstrap-users/tasks/main.yml yaml[truthy] skip
-src/commcare_cloud/ansible/roles/bootstrap-users/tasks/remove_users.yml fqcn[action-core] skip
-src/commcare_cloud/ansible/roles/bootstrap-users/tasks/remove_users.yml fqcn[action] skip
-src/commcare_cloud/ansible/roles/bootstrap-users/tasks/remove_users.yml jinja[spacing] skip
-src/commcare_cloud/ansible/roles/bootstrap-users/tasks/remove_users.yml name[casing] skip
-src/commcare_cloud/ansible/roles/bootstrap-users/tasks/remove_users.yml no-free-form skip
-src/commcare_cloud/ansible/roles/bootstrap-users/tasks/remove_users.yml yaml[truthy] skip
 src/commcare_cloud/ansible/roles/chaos/defaults/main.yml var-naming[no-role-prefix] skip
 src/commcare_cloud/ansible/roles/chaos/tasks/main.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/roles/chaos/tasks/main.yml name[missing] skip
@@ -599,10 +591,8 @@ src/commcare_cloud/ansible/roles/kafka/tasks/main.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/roles/kafka/tasks/main.yml name[casing] skip
 src/commcare_cloud/ansible/roles/kafka/tasks/main.yml no-free-form skip
 src/commcare_cloud/ansible/roles/kafka/tasks/main.yml risky-file-permissions skip
-src/commcare_cloud/ansible/roles/kafka/tasks/main.yml var-naming[no-role-prefix] skip
 src/commcare_cloud/ansible/roles/kafka/tasks/main.yml yaml[line-length] skip
 src/commcare_cloud/ansible/roles/kafka/tasks/main.yml yaml[octal-values] skip
-src/commcare_cloud/ansible/roles/kafka/tasks/main.yml yaml[trailing-spaces] skip
 src/commcare_cloud/ansible/roles/kafka/tasks/main.yml yaml[truthy] skip
 src/commcare_cloud/ansible/roles/keepalived/defaults/main.yml var-naming[no-role-prefix] skip
 src/commcare_cloud/ansible/roles/keepalived/handlers/main.yml fqcn[action-core] skip
@@ -951,7 +941,6 @@ src/commcare_cloud/ansible/roles/zookeeper/tasks/main.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/roles/zookeeper/tasks/main.yml name[casing] skip
 src/commcare_cloud/ansible/roles/zookeeper/tasks/main.yml no-free-form skip
 src/commcare_cloud/ansible/roles/zookeeper/tasks/main.yml risky-file-permissions skip
-src/commcare_cloud/ansible/roles/zookeeper/tasks/main.yml var-naming[no-role-prefix] skip
 src/commcare_cloud/ansible/roles/zookeeper/tasks/main.yml yaml[comments] skip
 src/commcare_cloud/ansible/roles/zookeeper/tasks/main.yml yaml[truthy] skip
 src/commcare_cloud/ansible/rollback_formplayer.yml fqcn[action-core] skip
