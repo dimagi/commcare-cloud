@@ -12,13 +12,14 @@
 - hosts:
   - proxy
   tasks:
-  - command: service nginx status
+  - command: systemctl status nginx
     name: Check nginx status
 
 - hosts:
   - webworkers
   tasks:
-  - command: supervisorctl status
+  - command: supervisorctl status  # noqa: command-instead-of-module
+    # command-instead-of-module: the supervisorctl module can't report status
     become: True
     name: Check supervisor processes status
 
@@ -27,7 +28,7 @@
   - postgresql
   - pg_standby
   tasks:
-  - command: service pgbouncer-multiprocess@{{ item }} status
+  - command: systemctl status pgbouncer-multiprocess@{{ item }}
     name: Check pgbouncer status
     loop: "{{ range(1, (pgbouncer_processes | default(1) | int) + 1) | list }}"
 
@@ -35,40 +36,40 @@
   - postgresql
   - pg_standby
   tasks:
-  - command: service postgresql status
+  - command: systemctl status postgresql
     name: Check postgresql status
 
 - hosts:
   - couchdb2
   tasks:
-  - command: service couchdb status
+  - command: systemctl status couchdb
     name: Check couchdb status
 
 - hosts:
   - redis
   tasks:
-  - command: service redis-server status
+  - command: systemctl status redis-server
     name: Check redis status
     become: True
 
 - hosts:
   - zookeeper
   tasks:
-  - command: service zookeeper-server status
+  - command: systemctl status zookeeper-server
     name: Check zookeeper status
     become: True
 
 - hosts:
   - kafka
   tasks:
-  - command: service kafka-server status
+  - command: systemctl status kafka-server
     name: Check kafka status
 
 - hosts:
   - all
   - mailrelay
   tasks:
-  - command: service postfix status
+  - command: systemctl status postfix
     name: Check postfix status
     become: True
 
@@ -76,21 +77,23 @@
   - pillowtop
   - celery
   tasks:
-  - command: supervisorctl status
+  - command: supervisorctl status  # noqa: command-instead-of-module
+    # command-instead-of-module: the supervisorctl module can't report status
     become: True
     name: Check supervisor processes status
 
 - hosts:
   - formplayer
   tasks:
-  - command: supervisorctl status
+  - command: supervisorctl status  # noqa: command-instead-of-module
+    # command-instead-of-module: the supervisorctl module can't report status
     become: True
     name: Check supervisor processes status
 
 - hosts:
   - elasticsearch
   tasks:
-  - command: service elasticsearch status
+  - command: systemctl status elasticsearch
     name: Check elasticsearch status
 
 - hosts:
@@ -109,5 +112,5 @@
 - hosts:
   - shared_dir_host
   tasks:
-  - command: service nfs-kernel-server status
+  - command: systemctl status nfs-kernel-server
     name: Check NFS status

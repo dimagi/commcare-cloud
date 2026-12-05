@@ -132,7 +132,6 @@ src/commcare_cloud/ansible/group_vars/redis.yml jinja[spacing] skip
 src/commcare_cloud/ansible/host_group_aliases.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/host_group_aliases.yml jinja[spacing] skip
 src/commcare_cloud/ansible/host_group_aliases.yml yaml[truthy] skip
-src/commcare_cloud/ansible/hq_rolling_restart.yml command-instead-of-module skip
 src/commcare_cloud/ansible/hq_rolling_restart.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/letsencrypt_cert.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/letsencrypt_cert.yml fqcn[action] skip
@@ -191,7 +190,6 @@ src/commcare_cloud/ansible/pg_upgrade_start.yml name[play] skip
 src/commcare_cloud/ansible/pg_upgrade_start.yml name[template] skip
 src/commcare_cloud/ansible/pg_upgrade_start.yml no-free-form skip
 src/commcare_cloud/ansible/pg_upgrade_start.yml yaml[truthy] skip
-src/commcare_cloud/ansible/ping.yml command-instead-of-module skip
 src/commcare_cloud/ansible/ping.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/ping.yml key-order[task] skip
 src/commcare_cloud/ansible/ping.yml name[missing] skip
@@ -206,9 +204,7 @@ src/commcare_cloud/ansible/promote_pg_standby.yml name[missing] skip
 src/commcare_cloud/ansible/promote_pg_standby.yml name[play] skip
 src/commcare_cloud/ansible/promote_pg_standby.yml yaml[empty-lines] skip
 src/commcare_cloud/ansible/promote_pg_standby.yml yaml[truthy] skip
-src/commcare_cloud/ansible/restart_commcare_services.yml command-instead-of-module skip
 src/commcare_cloud/ansible/restart_commcare_services.yml fqcn[action-core] skip
-src/commcare_cloud/ansible/restart_webworker_services.yml command-instead-of-module skip
 src/commcare_cloud/ansible/restart_webworker_services.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/restart_webworker_services.yml var-naming[no-role-prefix] skip
 src/commcare_cloud/ansible/roles/backups/defaults/main.yml var-naming[no-role-prefix] skip
@@ -963,7 +959,6 @@ src/commcare_cloud/ansible/status_check.yml name[play] skip
 src/commcare_cloud/ansible/status_check.yml risky-file-permissions skip
 src/commcare_cloud/ansible/status_check.yml yaml[indentation] skip
 src/commcare_cloud/ansible/status_check.yml yaml[truthy] skip
-src/commcare_cloud/ansible/stop_servers.yml command-instead-of-module skip
 src/commcare_cloud/ansible/stop_servers.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/stop_servers.yml key-order[task] skip
 src/commcare_cloud/ansible/stop_servers.yml name[play] skip

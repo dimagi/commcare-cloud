@@ -14,7 +14,9 @@
       run_once: true
 
     - name: Restart services
-      command: supervisorctl {{ item }}
+      command: supervisorctl {{ item }}  # noqa: command-instead-of-module
+      # command-instead-of-module: the supervisorctl module can't run reread
+      # or update on their own
       register: stop_loop_hack
       when: >-
         inventory_hostname not in groups.webworkers
