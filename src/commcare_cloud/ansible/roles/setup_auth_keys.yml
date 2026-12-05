@@ -24,7 +24,7 @@
 
 - name: "{{ 'Add' if state == 'present' else 'Remove' }} public key on {{ hostTo }} for {{ userTo }}"
   become: true
-  authorized_key:
+  ansible.posix.authorized_key:
     user: "{{userTo}}"
     state: "{{ state }}"
     key: "{{ lookup('file', '/tmp/id_rsa_' + inventory_hostname + '.tmp') }}"

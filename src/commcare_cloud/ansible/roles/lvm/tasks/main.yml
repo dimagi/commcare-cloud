@@ -33,13 +33,13 @@
   with_items: "{{ partition_check.results }}"
 
 - name: Create volume group
-  lvg:
+  community.general.lvg:
     vg: consolidated
     pvs: '{{ partitions |join(",") }}'
 
 
 - name: Create logical volume
-  lvol:
+  community.general.lvol:
     vg: consolidated
     lv: data1
     shrink: False
@@ -47,12 +47,12 @@
 
 - name: Format block storage volume
   become: yes
-  filesystem: fstype=ext4 dev={{ datavol_device1 }}
+  community.general.filesystem: fstype=ext4 dev={{ datavol_device1 }}
   when: datavol_device is defined
 
 - name: Mount block storage volume
   become: yes
-  mount:
+  ansible.posix.mount:
     name: "{{ encrypted_root }}"
     src: "{{ datavol_device1 }}"
     fstype: ext4

@@ -47,7 +47,7 @@
   become_user: postgres
   vars:
     ansible_ssh_pipelining: true
-  postgresql_ext:
+  community.postgresql.postgresql_ext:
     name: hashlib
     db: "{{ item.name }}"
     port: "{{ postgresql_port }}"
@@ -57,7 +57,7 @@
 
 - name: Set vm.dirty_background_bytes
   become: yes
-  sysctl:
+  ansible.posix.sysctl:
     name: vm.dirty_background_bytes
     value: '{{ dirty_background_bytes }}'
     state: present

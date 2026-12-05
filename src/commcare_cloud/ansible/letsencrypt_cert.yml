@@ -17,7 +17,7 @@
         ansible.builtin.shell: "snap install core; snap refresh core"
 
       - name: Install certbot snap
-        snap:
+        community.general.snap:
           name: certbot
           classic: yes
         register: certbot_install

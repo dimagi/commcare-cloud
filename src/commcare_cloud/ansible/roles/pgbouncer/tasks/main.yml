@@ -61,7 +61,7 @@
    - configure
 
 - name: pgbouncer kernel settings
-  sysctl:
+  ansible.posix.sysctl:
     name: "{{ item.key }}"
     value: "{{ item.value }}"
     sysctl_file: /etc/sysctl.d/99-commcare-cloud.conf
@@ -168,7 +168,7 @@
   ansible.builtin.meta: flush_handlers
 
 - name: pgbouncer monit monitor
-  monit:
+  community.general.monit:
     name: pgbouncer
     state: monitored
   ignore_errors: "{{ ansible_check_mode }}"

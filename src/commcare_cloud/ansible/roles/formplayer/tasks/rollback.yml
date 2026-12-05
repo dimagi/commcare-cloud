@@ -47,6 +47,6 @@
     ansible.builtin.command: supervisorctl reread  # noqa: command-instead-of-module
 
   - name: Restart formplayer service
-    supervisorctl:
+    community.general.supervisorctl:
       name: "{{ project }}-{{ deploy_env }}-formsplayer-spring"
       state: restarted

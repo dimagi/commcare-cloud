@@ -33,7 +33,7 @@
   become: yes
 
 - name: Install npm items
-  npm: name="{{ item.name }}" version="{{ item.version }}" state=present global=yes
+  community.general.npm: name="{{ item.name }}" version="{{ item.version }}" state=present global=yes
   become: yes
   with_items:
     - {name: 'n', version: '10.2.0'}
@@ -52,7 +52,7 @@
     - npm
 
 - name: Install correct npm version
-  npm: name="{{ item.name }}" version="{{ item.version }}" state=present global=yes
+  community.general.npm: name="{{ item.name }}" version="{{ item.version }}" state=present global=yes
   become: yes
   with_items:
     - {name: 'npm', version: '11.6.*'}

@@ -19,7 +19,7 @@
   become: yes
 
 - name: "Tune vm.max_map_count (for current session)"
-  sysctl:
+  ansible.posix.sysctl:
     name: vm.max_map_count
     value: '262144'
     state: present

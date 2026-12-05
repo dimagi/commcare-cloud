@@ -3,7 +3,7 @@
   become_user: postgres
   vars:
     ansible_ssh_pipelining: true
-  postgresql_ext:
+  community.postgresql.postgresql_ext:
     name: plproxy
     db: "{{ item.name }}"
     port: "{{ postgresql_port }}"
@@ -14,7 +14,7 @@
   become_user: postgres
   vars:
     ansible_ssh_pipelining: true
-  postgresql_lang:
+  community.postgresql.postgresql_lang:
     lang: plproxy
     trust: True
     db: "{{ item.name }}"

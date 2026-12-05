@@ -28,7 +28,7 @@
       with_items: "{{ postgresql_dbs.all }}"
       # Only delete the databases we created (standby DB is not created, and not deleted)
       when: item.create and ((item.host == postgresql_host) or is_monolith|bool)
-      postgresql_db:
+      community.postgresql.postgresql_db:
         name: "{{ item.name }}"
         state: absent
         port: "{{ postgresql_port }}"

@@ -46,7 +46,7 @@
   tags: swap
 
 - name: Set swappiness
-  sysctl:
+  ansible.posix.sysctl:
     name: vm.swappiness
     value: 1
     state: present

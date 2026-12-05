@@ -38,7 +38,7 @@
   become_user: "{{ db_is_remote and 'ansible' or 'postgres' }}"
   vars:
     ansible_ssh_pipelining: true
-  postgresql_user:
+  community.postgresql.postgresql_user:
     name: "{{ item.username }}"
     password: "{{ item.password }}"
     role_attr_flags: "{{ item.role_attr_flags|default('CREATEDB') }}"
@@ -63,7 +63,7 @@
   become_user: "{{ db_is_remote and 'ansible' or 'postgres' }}"
   vars:
     ansible_ssh_pipelining: true
-  postgresql_privs:
+  community.postgresql.postgresql_privs:
     db: postgres
     state: present
     type: "{{ item.1.type|default(omit) }}"
@@ -88,7 +88,7 @@
   become_user: "{{ db_is_remote and 'ansible' or 'postgres' }}"
   vars:
     ansible_ssh_pipelining: true
-  postgresql_db:
+  community.postgresql.postgresql_db:
     name: "{{ item.name }}"
     state: present
     port: "{{ postgresql_port }}"
@@ -109,7 +109,7 @@
   become_user: "{{ db_is_remote and 'ansible' or 'postgres' }}"
   vars:
     ansible_ssh_pipelining: true
-  postgresql_set:
+  community.postgresql.postgresql_set:
     name: "{{ item.1.name }}"
     value: "{{ item.1.value }}"
     db: "{{ item.0.name }}"
@@ -126,7 +126,7 @@
   when: postgresql_dbs.repeaters and postgresql_host == postgresql_dbs.main.host
   block:
     - name: Create the postgres_fdw extension
-      postgresql_ext:
+      community.postgresql.postgresql_ext:
         name: postgres_fdw
         db: '{{ postgresql_dbs.main.name }}'
         port: "{{ postgresql_port }}"
@@ -135,7 +135,7 @@
         login_password: "{{ db_is_remote and postgres_users.root.password or omit }}"
 
     - name: Grant postgres_fdw usage to the commcare user
-      postgresql_privs:
+      community.postgresql.postgresql_privs:
         type: foreign_data_wrapper
         objs: postgres_fdw
         privs: USAGE
@@ -149,7 +149,7 @@
 - name: Drop unused repeaters_fdw_user in repeaters database
   become: yes
   become_user: "{{ db_is_remote and 'ansible' or 'postgres' }}"
-  postgresql_user:
+  community.postgresql.postgresql_user:
     name: repeaters_fdw_user
     state: absent
     db: '{{ postgresql_dbs.main.name }}'
@@ -181,7 +181,7 @@
         fail_msg: 'PROJECTDB_USERS_PASSWORD must be set for envs with a project_db'
 
     - name: Create the role
-      postgresql_user:
+      community.postgresql.postgresql_user:
         name: "{{ pgbouncer_auth_username }}"
         password: "{{ PGBOUNCER_AUTH_PASSWORD }}"
         role_attr_flags: 'LOGIN,NOCREATEROLE,NOCREATEDB'
@@ -197,7 +197,7 @@
 - name: Set up the project_db database
   become: yes
   become_user: "{{ 'ansible' if db_is_remote else 'postgres' }}"
-  postgresql_query:
+  community.postgresql.postgresql_query:
     db: '{{ postgresql_dbs.project_db.name }}'
     port: "{{ postgresql_port }}"
     login_host: "{{ postgresql_host if db_is_remote else omit }}"

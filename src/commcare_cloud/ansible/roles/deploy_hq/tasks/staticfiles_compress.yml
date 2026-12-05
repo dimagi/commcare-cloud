@@ -25,7 +25,7 @@
         mode: 0755
 
     - name: Copy staticfiles/CACHE to shared dir
-      synchronize:
+      ansible.posix.synchronize:
         src: '{{ code_source }}/staticfiles/CACHE/'
         dest: '{{ shared_dir_for_staticfiles }}/{{ code_version }}/staticfiles/CACHE/'
         recursive: true

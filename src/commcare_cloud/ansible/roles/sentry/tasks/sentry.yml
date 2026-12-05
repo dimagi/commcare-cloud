@@ -59,7 +59,7 @@
 - name: Create citext extension
   become: true
   become_user: postgres
-  postgresql_ext:
+  community.postgresql.postgresql_ext:
     name: citext
     db: "{{ sentry_database }}"
     port: "{{ sentry_dbport | default('5432') }}"

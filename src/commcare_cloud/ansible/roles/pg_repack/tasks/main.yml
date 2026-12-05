@@ -48,7 +48,7 @@
     become_user: postgres
     vars:
       ansible_ssh_pipelining: true
-    postgresql_ext:
+    community.postgresql.postgresql_ext:
       name: pg_repack
       db: "{{ item.database }}"
       login_host: "{{ item.host|default('localhost') }}"

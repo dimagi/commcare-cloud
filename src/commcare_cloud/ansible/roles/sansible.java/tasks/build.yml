@@ -46,7 +46,7 @@
 
 - name: Set OpenJDK Java as default
   become: yes
-  alternatives:
+  community.general.alternatives:
     name: java
     path: "/usr/lib/jvm/java-{{ sansible_java_version }}-openjdk-{{ sansible_java_deb_architecture.stdout | lower }}\
       {{ '/jre' if sansible_java_version < 11 else '' }}/bin/java"

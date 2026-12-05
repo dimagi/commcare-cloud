@@ -13,7 +13,7 @@
         update_cache: yes
 
     - name: Config git for /etc
-      git_config:
+      community.general.git_config:
         name: user.email
         repo: /etc
         scope: local

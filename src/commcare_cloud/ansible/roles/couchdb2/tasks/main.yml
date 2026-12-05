@@ -209,7 +209,7 @@
     state: started
 
 - name: Enable monit monitoring for couchdb2
-  monit:
+  community.general.monit:
     name: couchdb2
     state: monitored
   ignore_errors: "{{ ansible_check_mode }}"

@@ -1,6 +1,6 @@
 - name: "Mount additional disks"
   become: yes
-  mount:
+  ansible.posix.mount:
     src: "{{ item.partition }}"
     path: "{{ item.dest }}"
     fstype: "{{ item.fstype }}"

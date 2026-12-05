@@ -31,7 +31,7 @@
 - name: Mount directory in /etc/fstab
   become: yes
   when: shared_drive_enabled|bool
-  mount:
+  ansible.posix.mount:
     name: "{{ shared_mount_dir }}"
     src: "{{ shared_mount_address }}"
     opts: "{{ shared_mount_opts|default(omit) }}"

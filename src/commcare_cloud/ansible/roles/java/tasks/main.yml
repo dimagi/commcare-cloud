@@ -5,7 +5,7 @@
     name: "{{ java_packages }}"
 
 - name: Correct java version selected
-  alternatives:
+  community.general.alternatives:
     name: java
     path: "{{ java_bin_path }}/java"
 

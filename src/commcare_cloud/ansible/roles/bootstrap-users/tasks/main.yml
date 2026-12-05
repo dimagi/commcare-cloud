@@ -116,7 +116,7 @@
 
 - name: Remove public key for cchq user
   # todo: remove after applied to all envs
-  authorized_key:
+  ansible.posix.authorized_key:
     user: "{{ cchq_user }}"
     key: ''
     state: present

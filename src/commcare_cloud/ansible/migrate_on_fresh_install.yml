@@ -5,7 +5,7 @@
     - name: Migrate DB
       become: yes
       become_user: "{{ cchq_user }}"
-      django_manage:
+      community.general.django_manage:
         command: 'migrate_multi --noinput'
         app_path: "{{ code_home }}"
         virtualenv: "{{ virtualenv_home }}"
@@ -15,7 +15,7 @@
     - name: Configure Pl/Proxy cluster
       become: yes
       become_user: "{{ cchq_user }}"
-      django_manage:
+      community.general.django_manage:
         command: 'configure_pl_proxy_cluster --create_only'
         app_path: "{{ code_home }}"
         virtualenv: "{{ virtualenv_home }}"

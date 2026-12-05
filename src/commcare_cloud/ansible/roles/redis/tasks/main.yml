@@ -20,7 +20,7 @@
 
 - name: Set net.core.somaxconn
   become: yes
-  sysctl:
+  ansible.posix.sysctl:
     name: net.core.somaxconn
     value: 65535
     state: present
@@ -37,7 +37,7 @@
   ansible.builtin.meta: flush_handlers
 
 - name: Enable monit monitoring for redis
-  monit:
+  community.general.monit:
     name: redis
     state: monitored
   tags: monit

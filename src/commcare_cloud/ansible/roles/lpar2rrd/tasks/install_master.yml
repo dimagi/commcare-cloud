@@ -7,7 +7,7 @@
   ansible.builtin.apt: name=apache2 update_cache=yes state=present
 
 - name: enabled mod_cgi
-  apache2_module: name=cgid state=present
+  community.general.apache2_module: name=cgid state=present
   notify:
     - restart apache2
 

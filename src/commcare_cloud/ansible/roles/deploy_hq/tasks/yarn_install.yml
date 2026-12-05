@@ -1,4 +1,4 @@
 - name: Yarn install
-  yarn:
+  community.general.yarn:
     path: '{{ code_source }}'
     production: true
