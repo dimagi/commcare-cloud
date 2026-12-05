@@ -1,0 +1,4 @@
+- name: Restart kinesis agent
+  ansible.builtin.service:
+    name: aws-kinesis-agent
+    state: restarted

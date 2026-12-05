@@ -23,8 +23,8 @@
       command: etckeeper init
       args:
         creates: '/etc/.etckeeper'
-      register: etckeeper__register_init
+      notify: Create root commit
 
+  handlers:
     - name: Create root commit
       command: etckeeper commit 'Initial commit created by Ansible.'
-      when: etckeeper__register_init is changed

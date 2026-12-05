@@ -57,7 +57,6 @@ src/commcare_cloud/ansible/deploy_efs_mount_shared_dir.yml yaml[truthy] skip
 src/commcare_cloud/ansible/deploy_etckeeper.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/deploy_etckeeper.yml fqcn[action] skip
 src/commcare_cloud/ansible/deploy_etckeeper.yml name[play] skip
-src/commcare_cloud/ansible/deploy_etckeeper.yml no-handler skip
 src/commcare_cloud/ansible/deploy_etckeeper.yml package-latest skip
 src/commcare_cloud/ansible/deploy_etckeeper.yml yaml[truthy] skip
 src/commcare_cloud/ansible/deploy_formplayer.yml fqcn[action-core] skip
@@ -618,7 +617,6 @@ src/commcare_cloud/ansible/roles/keystore/tasks/main.yml yaml[octal-values] skip
 src/commcare_cloud/ansible/roles/keystore/tasks/main.yml yaml[truthy] skip
 src/commcare_cloud/ansible/roles/kinesis_agent/tasks/main.yml fqcn[action-core] skip
 src/commcare_cloud/ansible/roles/kinesis_agent/tasks/main.yml key-order[task] skip
-src/commcare_cloud/ansible/roles/kinesis_agent/tasks/main.yml no-handler skip
 src/commcare_cloud/ansible/roles/kinesis_agent/tasks/main.yml var-naming[no-role-prefix] skip
 src/commcare_cloud/ansible/roles/kinesis_agent/tasks/main.yml yaml[colons] skip
 src/commcare_cloud/ansible/roles/kinesis_agent/tasks/main.yml yaml[empty-lines] skip
