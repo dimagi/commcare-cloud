@@ -16,6 +16,9 @@ skip_list:
   - meta-no-info     # local roles are not published on Ansible Galaxy
   - no-changed-when  # command/shell tasks intentionally omit changed_when
   - role-name        # roles use path-style names (nested role directories)
+  # run_once is unreliable under the free strategy, which run-once[play]
+  # flags on any play that uses it.
+  - run-once[task]
 
 # Galaxy roles and collections are installed by `manage-commcare-cloud install`.
 offline: true
