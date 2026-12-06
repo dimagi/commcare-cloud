@@ -4,12 +4,12 @@
 - name: install apt requirements for machines running hq code
   ansible.builtin.apt:
     name:
-      - libxml2-dev
-      - libxmlsec1-dev
-      - libxmlsec1-openssl
-      - pkg-config
+    - libxml2-dev
+    - libxmlsec1-dev
+    - libxmlsec1-openssl
+    - pkg-config
   tags:
-    - hq-apt-requirements
+  - hq-apt-requirements
 
 - name: set correct permission on /home/cchq
   become: true
@@ -61,7 +61,7 @@
     mode: "0755"
     state: directory
   with_items:
-    - "{{ code_releases }}"
+  - "{{ code_releases }}"
 
 - name: create required directories
   become: true
@@ -72,7 +72,7 @@
     mode: "0777"
     state: directory
   with_items:
-    - "{{ service_home }}"
+  - "{{ service_home }}"
   tags: services
 
 - name: check for existing release (via localsettings.py)
@@ -96,9 +96,9 @@
     # This also creates the virtualenv when initializing a new machine
     ansible.builtin.include_tasks: git_repository.yml
     loop:
-      - url: "{{ commcarehq_repository }}"
-        version: "{{ commcarehq_version }}"
-        requirements_path: "requirements/prod-requirements.txt"
+    - url: "{{ commcarehq_repository }}"
+      version: "{{ commcarehq_version }}"
+      requirements_path: "requirements/prod-requirements.txt"
 
   - name: Link source to code_home
     become: true
@@ -118,14 +118,14 @@
     group: "{{ cchq_user }}"
     mode: "0600"
   tags:
-    - localsettings
-    - hq-localsettings
+  - localsettings
+  - hq-localsettings
 
 - name: Setup python_env
   become: true
   become_user: "{{ cchq_user }}"
   tags:
-    - python
+  - python
   block:
   - name: create "python_env" symlink
     # All references to the virtualenv should be made using this symlink.
@@ -138,4 +138,4 @@
       state: link
       force: true
     tags:
-      - services
+    - services

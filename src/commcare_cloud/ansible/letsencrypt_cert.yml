@@ -13,24 +13,24 @@
       check_mode: false
 
     - block:
-      - name: update snap core
-        ansible.builtin.shell: "snap install core; snap refresh core"
+        - name: update snap core
+          ansible.builtin.shell: "snap install core; snap refresh core"
 
-      - name: Install certbot snap
-        community.general.snap:
-          name: certbot
-          classic: true
-        register: certbot_install
+        - name: Install certbot snap
+          community.general.snap:
+            name: certbot
+            classic: true
+          register: certbot_install
 
-      - name: Link certbot
-        ansible.builtin.file:
-          path: /usr/bin/certbot
-          src: /snap/bin/certbot
-          state: link
+        - name: Link certbot
+          ansible.builtin.file:
+            path: /usr/bin/certbot
+            src: /snap/bin/certbot
+            state: link
 
-      - name: update certbot
-        ansible.builtin.command: "snap refresh certbot"
-        when: not certbot_install is changed
+        - name: update certbot
+          ansible.builtin.command: "snap refresh certbot"
+          when: not certbot_install is changed
       when: certbot_version.rc != 0 or certbot_version.stdout.split()[1] is version(certbot_min_version, '<')
 
     - name: Check that /etc/letsencrypt/ exists

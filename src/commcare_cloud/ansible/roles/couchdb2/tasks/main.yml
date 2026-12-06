@@ -83,9 +83,9 @@
   retries: 5
   delay: 20
   with_items:
-   - _users
-   - _replicator
-   - _global_changes
+    - _users
+    - _replicator
+    - _global_changes
 
 - name: Create couch backup dir
   ansible.builtin.file:

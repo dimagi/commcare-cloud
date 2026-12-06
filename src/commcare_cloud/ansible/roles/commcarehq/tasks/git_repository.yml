@@ -23,8 +23,8 @@
       reference: "{{ code_releases }}/.git_mirrors"
       key_file: "{{ deploy_key|default(omit, true) }}"
     tags:
-      - git
-      - slow
+    - git
+    - slow
 
   - name: uv sync ({{ item.url }})
     ansible.builtin.command:
@@ -32,7 +32,7 @@
       chdir: "{{ code_source }}"
     when: not testing|default(False)
     tags:
-      - python
+    - python
 
   when: (CCHQ_IS_FRESH_INSTALL is defined and CCHQ_IS_FRESH_INSTALL) or not gitdir.stat.exists
   become: true

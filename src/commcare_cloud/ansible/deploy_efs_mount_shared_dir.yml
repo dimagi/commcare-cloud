@@ -4,13 +4,13 @@
   hosts: shared_efs_client_host
   become: true
   vars:
-      shared_dir_user: nobody
-      shared_dir_group: "{{ shared_dir_gid }}"
-      shared_dir_groupname: nfs
-      shared_dir_name: "{{ efs_shared_mount_dir }}"
-      shared_mount_dir: "/mnt/{{ efs_shared_mount_dir }}"
-      shared_mount_address: "{{ efs_shared_mount_endpoint }}"
-      shared_mount_opts: "{{ efs_shared_mount_options }}"
+    shared_dir_user: nobody
+    shared_dir_group: "{{ shared_dir_gid }}"
+    shared_dir_groupname: nfs
+    shared_dir_name: "{{ efs_shared_mount_dir }}"
+    shared_mount_dir: "/mnt/{{ efs_shared_mount_dir }}"
+    shared_mount_address: "{{ efs_shared_mount_endpoint }}"
+    shared_mount_opts: "{{ efs_shared_mount_options }}"
   tasks:
     - ansible.builtin.import_tasks: roles/shared_dir/tasks/install.yml
     - ansible.builtin.import_tasks: roles/shared_dir/tasks/setup_client.yml
@@ -22,10 +22,10 @@
   hosts: proxy[0]
   become: true
   vars:
-      shared_mount_dir: "/mnt/{{ efs_shared_mount_dir }}"
-      restore_payload_dir_host: "{{ shared_mount_dir }}/restore_payloads"
-      transfer_payload_dir_host: "{{ shared_mount_dir }}/transfer_payloads"
-      shared_temp_dir_host: "{{ shared_mount_dir }}/temp"
+    shared_mount_dir: "/mnt/{{ efs_shared_mount_dir }}"
+    restore_payload_dir_host: "{{ shared_mount_dir }}/restore_payloads"
+    transfer_payload_dir_host: "{{ shared_mount_dir }}/transfer_payloads"
+    shared_temp_dir_host: "{{ shared_mount_dir }}/temp"
   tasks:
     - name: Creates a purge_cache_files cron-file under /etc/cron.d
       ansible.builtin.cron:

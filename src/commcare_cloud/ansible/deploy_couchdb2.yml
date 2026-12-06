@@ -52,8 +52,8 @@
   hosts: couchdb2_proxy
   become: true
   vars:
-     keepalived_check_process: "pgrep haproxy"
-     keepalived_router_id: 52
+    keepalived_check_process: "pgrep haproxy"
+    keepalived_router_id: 52
   roles:
     - role: keepalived
       when: groups.couchdb2_proxy |length == 2

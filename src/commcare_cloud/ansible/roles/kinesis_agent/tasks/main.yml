@@ -12,24 +12,24 @@
 - name: Install, configure kinesis-agent
   block:
 
-    - name: Install from script
-      ansible.builtin.command:
-        cmd: "./setup --install"
-        chdir: "{{ kinesis_agent_src_dir }}"
-      environment:
-        DEBUG: "1"
-      register: install_task
-      become: true
+  - name: Install from script
+    ansible.builtin.command:
+      cmd: "./setup --install"
+      chdir: "{{ kinesis_agent_src_dir }}"
+    environment:
+      DEBUG: "1"
+    register: install_task
+    become: true
 
   rescue:
-    - name: Remove source repo so the next run retries the install
-      ansible.builtin.file:
-        path: "{{ kinesis_agent_src_dir }}"
-        state: absent
+  - name: Remove source repo so the next run retries the install
+    ansible.builtin.file:
+      path: "{{ kinesis_agent_src_dir }}"
+      state: absent
 
-    - name: Fail after removing source repo
-      ansible.builtin.fail:
-        msg: "kinesis-agent install failed: {{ install_task.stderr | default('') }}"
+  - name: Fail after removing source repo
+    ansible.builtin.fail:
+      msg: "kinesis-agent install failed: {{ install_task.stderr | default('') }}"
 
   when: (kinesis_flows | length) and git_task.changed and not ansible_check_mode
   tags: kinesis-agent

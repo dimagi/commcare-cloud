@@ -96,7 +96,7 @@
 
 - name: Nginx log rolling configurations
   hosts:
-   - proxy
+    - proxy
   become: true
   roles:
     - role: ansible-logrotate

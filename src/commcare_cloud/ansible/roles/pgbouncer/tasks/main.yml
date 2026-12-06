@@ -55,10 +55,10 @@
     dest: /etc/systemd/system/pgbouncer-multiprocess@.service
     mode: '0644'
   notify:
-   - Reload systemd
-   - Restart pgbouncer
+    - Reload systemd
+    - Restart pgbouncer
   tags:
-   - configure
+    - configure
 
 - name: pgbouncer kernel settings
   ansible.posix.sysctl:

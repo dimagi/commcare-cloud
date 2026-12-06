@@ -1,0 +1,8 @@
+---
+# ansible-lint layers this on top of its own yamllint config.
+rules:
+  indentation:
+    spaces: 2
+    # Lists nested under a key may be indented or not, but each file must
+    # pick one style.
+    indent-sequences: consistent

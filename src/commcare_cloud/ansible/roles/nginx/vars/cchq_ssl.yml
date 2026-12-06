@@ -1,7 +1,7 @@
 ---
 nginx_sites:
 - server:
-   balancers:
+    balancers:
     - name: "{{ deploy_env }}_commcare"
       hosts: "{{ groups['hq_webworkers'] | default('webworkers') }}"
       port: "{{ django_port }}"
@@ -20,21 +20,21 @@ nginx_sites:
       # (If a request sends _both_, that will break sticky routing
       # unless it's done perfectly consistently. Please don't!)
       method: "hash $cookie_formplayer_session$http_x_formplayer_session consistent"
-   mappings:
-     # Remove 'username' query param from request uri for use in cache key
-     # https://stackoverflow.com/a/45587134
-     # https://stackoverflow.com/a/35772678
-     - name: "$request_uri_no_username"
-       variable: "$request_uri"
-       default_value: "$request_uri"
-       var_mappings:
-         # username is first query param
-         - key: '"~^(?P<path>[^?]*)\?(username=[^&]*)&?(?P<args>.*)?$"'
-           value: '$path?$args'
-         # username is not first query param
-         - key: '"~^(?P<path>[^?]*)\?(?P<args1>.*?)(&?username=[^&]*)(?P<args2>&?.*)?$"'
-           value: '$path?$args1$args2'
-   proxy_cache_path:
+    mappings:
+      # Remove 'username' query param from request uri for use in cache key
+      # https://stackoverflow.com/a/45587134
+      # https://stackoverflow.com/a/35772678
+    - name: "$request_uri_no_username"
+      variable: "$request_uri"
+      default_value: "$request_uri"
+      var_mappings:
+        # username is first query param
+      - key: '"~^(?P<path>[^?]*)\?(username=[^&]*)&?(?P<args>.*)?$"'
+        value: '$path?$args'
+      # username is not first query param
+      - key: '"~^(?P<path>[^?]*)\?(?P<args1>.*?)(&?username=[^&]*)(?P<args2>&?.*)?$"'
+        value: '$path?$args1$args2'
+    proxy_cache_path:
     - name: "hq_media_cache"
       path: "{{ www_home }}/hq_media/cache"
       max_size: "2g"
@@ -43,25 +43,25 @@ nginx_sites:
       path: "{{ www_home }}/app_downloads/cache"
       max_size: "1g"
       inactive_time: "24h"
-   file_name: "{{ deploy_env }}_commcare"
-   listen: "443 ssl http2{{ ' default_server' if deploy_env == primary_ssl_env else '' }}"
-   root: "/var/www/html"
-   server_name: "{{ SITE_HOST }}{% if ALTERNATE_HOSTS %} {{ ALTERNATE_HOSTS | join(' ') }}{% endif %}"
-   client_max_body_size: 600m
-   proxy_max_temp_file_size: 5120m
-   proxy_set_headers:
-   - "Host $host"
-   # if trusted_proxies is used, $remote_addr is set by
-   # real_ip_header, set_real_ip_from, real_ip_recursive directives in site.j2
-   # to the the real client IP address (and not just an upstream proxy)
-   - "X-Forwarded-For $remote_addr"
-   - "X-Forwarded-Protocol  $scheme"
-   access_log: "{{ log_home }}/{{ deploy_env }}-timing.log timing"
-   add_header:
+    file_name: "{{ deploy_env }}_commcare"
+    listen: "443 ssl http2{{ ' default_server' if deploy_env == primary_ssl_env else '' }}"
+    root: "/var/www/html"
+    server_name: "{{ SITE_HOST }}{% if ALTERNATE_HOSTS %} {{ ALTERNATE_HOSTS | join(' ') }}{% endif %}"
+    client_max_body_size: 600m
+    proxy_max_temp_file_size: 5120m
+    proxy_set_headers:
+    - "Host $host"
+    # if trusted_proxies is used, $remote_addr is set by
+    # real_ip_header, set_real_ip_from, real_ip_recursive directives in site.j2
+    # to the the real client IP address (and not just an upstream proxy)
+    - "X-Forwarded-For $remote_addr"
+    - "X-Forwarded-Protocol  $scheme"
+    access_log: "{{ log_home }}/{{ deploy_env }}-timing.log timing"
+    add_header:
     - 'Strict-Transport-Security "max-age={{ nginx_hsts_max_age|default(0) }}; includeSubDomains"'
     - 'X-XSS-Protection "1; mode=block"'
     - 'X-Content-Type-Options nosniff'
-   locations:
+    locations:
     - name: /
       balancer: "{{ deploy_env }}_commcare"
       proxy_redirect: "http://{{ SITE_HOST }} https://{{ SITE_HOST }}"
@@ -125,4 +125,4 @@ nginx_sites:
       proxy_next_upstream_tries: 1
       proxy_read_timeout: 900s
       proxy_cache: hq_media_cache
-   extra_locations: "{{ site_locations|default([]) }}"
+    extra_locations: "{{ site_locations|default([]) }}"

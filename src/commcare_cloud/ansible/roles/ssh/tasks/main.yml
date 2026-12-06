@@ -12,7 +12,7 @@
     get_checksum: true
   register: rsa_stat
   tags:
-   - generate_rsa
+  - generate_rsa
 
 - name: Remove TCL template generated ssh_host_keys
   ansible.builtin.file:
@@ -23,7 +23,7 @@
   - /etc/ssh/ssh_host_rsa_key.pub
   when: rsa_stat.stat.checksum == '4e10e3206dabbe18d91080329cecd4796b43c20cf197fea95d84d9e34c4e4ac4'
   tags:
-   - generate_rsa
+  - generate_rsa
 
 - name: Generate /etc/ssh RSA host key
   ansible.builtin.command: ssh-keygen -q -t rsa -f /etc/ssh/ssh_host_rsa_key -C "" -N ""
@@ -31,4 +31,4 @@
     creates: /etc/ssh/ssh_host_rsa_key
   notify: Restart ssh
   tags:
-   - generate_rsa
+  - generate_rsa

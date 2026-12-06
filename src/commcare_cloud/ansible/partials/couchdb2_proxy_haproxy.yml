@@ -10,17 +10,17 @@
     haproxy_connect_timeout: 500ms
     haproxy_http_request_timeout:
     haproxy_service_configs:
-    - service:
-        haproxy_service_name: couchdb2
-        haproxy_backend_nodes: "{{ groups['couchdb2'] | default([]) }}"
-        haproxy_port: "{{ couchdb2_proxy_port }}"
-        haproxy_backend_port: "{{ couchdb2_port }}"
-        haproxy_balance_type: http
-        haproxy_interval: 5s
-        haproxy_backend_options:
-          - httpchk GET /_up
-        backend_httpcheck_options:
-          - disable-on-404
+      - service:
+          haproxy_service_name: couchdb2
+          haproxy_backend_nodes: "{{ groups['couchdb2'] | default([]) }}"
+          haproxy_port: "{{ couchdb2_proxy_port }}"
+          haproxy_backend_port: "{{ couchdb2_port }}"
+          haproxy_balance_type: http
+          haproxy_interval: 5s
+          haproxy_backend_options:
+            - httpchk GET /_up
+          backend_httpcheck_options:
+            - disable-on-404
 
 - name: Haproxy log rolling configurations
   ansible.builtin.include_role:

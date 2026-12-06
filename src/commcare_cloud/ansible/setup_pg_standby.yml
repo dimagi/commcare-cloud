@@ -30,15 +30,15 @@
         state: stopped
 
     - ansible.builtin.file:
-       path: "{{ postgresql_data_dir }}"
-       state: absent
+        path: "{{ postgresql_data_dir }}"
+        state: absent
 
     - ansible.builtin.file:
-       path: "{{ postgresql_data_dir }}"
-       owner: postgres
-       group: postgres
-       mode: "0700"
-       state: directory
+        path: "{{ postgresql_data_dir }}"
+        owner: postgres
+        group: postgres
+        mode: "0700"
+        state: directory
 
     - name: get master size
       delegate_to: "{{ hot_standby_master }}"
