@@ -73,6 +73,10 @@
     - cron
 
 - name: Cleanup existing releases
+  become: true
+  tags:
+    - formplayer_deploy
+    - clean_releases
   block:
     - name: List of releases
       ansible.builtin.find:
@@ -92,10 +96,6 @@
       with_items:
         - "{{ (releases.files | sort(attribute='ctime'))[:-2] }}"
       when: item.path != current_release.stat.lnk_target
-  become: true
-  tags:
-    - formplayer_deploy
-    - clean_releases
 
 - name: Formplayer build dir
   ansible.builtin.file:

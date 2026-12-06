@@ -44,7 +44,8 @@
         - "{{ new_version_service }}"
         - "{{ old_version_service }}"
 
-    - block:
+    - when: ansible_check_mode
+      block:
         - name: Sync data to standby (dry run)
           become: true
           become_user: postgres
@@ -56,8 +57,6 @@
         - ansible.builtin.set_fact:
             dry_run_output: {"command": "{{ rsync_command|replace('\n', ' ') }}", "truncated_output": "{{ rsync_dry_run.stdout_lines[-50:] }}"}
         - ansible.builtin.debug: var=dry_run_output
-
-      when: ansible_check_mode
 
     # Each line of the prompt is a command to copy and run.
     # yamllint disable rule:line-length

@@ -1,4 +1,5 @@
-- block:
+- when: ansible_distribution_version == '22.04'
+  block:
   - name: "Set up nvme mapping automatically"
     become: true
     ansible.builtin.apt: name=amazon-ec2-utils state=present
@@ -10,4 +11,3 @@
       regexp: '^ACTION=="add", '
       replace: ''
     notify: "Reload udev rules"
-  when: ansible_distribution_version == '22.04'

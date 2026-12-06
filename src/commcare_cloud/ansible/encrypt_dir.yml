@@ -1,5 +1,6 @@
 ---
-- block:
+- when: root_encryption_mode == 'ecryptfs'
+  block:
     - name: Check for already mounted encrypted {{ dir_path }} drive
       ansible.builtin.command: grep '{{ dir_path }} ecryptfs' /etc/mtab
       register: mtab_contents
@@ -55,4 +56,3 @@
         group: root
         mode: "0770"
       tags: mount-ecryptfs
-  when: root_encryption_mode == 'ecryptfs'

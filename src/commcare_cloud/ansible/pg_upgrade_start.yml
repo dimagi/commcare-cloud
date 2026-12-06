@@ -153,7 +153,8 @@
         state: stopped
       when: hot_standby_master is defined
 
-    - block:
+    - when: hot_standby_master is defined
+      block:
         - name: Check standby in sync
           ansible.builtin.include_tasks: roles/postgresql_base/tasks/check_standby_in_sync.yml
           when: inventory_hostname in groups.get('pg_standby', [])
@@ -182,8 +183,6 @@
 
         - ansible.builtin.fail:
             msg: Abort
-
-      when: hot_standby_master is defined
 
     - name: Remove previous log files
       ansible.builtin.file:

@@ -10,6 +10,8 @@
   when: (kinesis_flows | length)
 
 - name: Install, configure kinesis-agent
+  when: (kinesis_flows | length) and git_task.changed and not ansible_check_mode
+  tags: kinesis-agent
   block:
 
   - name: Install from script
@@ -31,10 +33,9 @@
     ansible.builtin.fail:
       msg: "kinesis-agent install failed: {{ install_task.stderr | default('') }}"
 
-  when: (kinesis_flows | length) and git_task.changed and not ansible_check_mode
-  tags: kinesis-agent
-
 - name: Install, configure kinesis-agent
+  when: kinesis_flows | length
+  tags: kinesis-agent
   block:
   - name: Create checkpoint file
     ansible.builtin.file:
@@ -58,5 +59,3 @@
     ansible.builtin.service:
       name: aws-kinesis-agent
       state: started
-  when: kinesis_flows | length
-  tags: kinesis-agent

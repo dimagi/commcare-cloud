@@ -81,6 +81,9 @@
     - configure
 
 - name: pgbouncer clean up tasks for excess processes
+  when: pgbouncer_current_processes | max > pgbouncer_processes
+  tags:
+    - configure
   block:
     - name: pgbouncer stop and disable excess processes
       ansible.builtin.systemd:
@@ -107,9 +110,6 @@
         start={{ pgbouncer_processes + 1 }}
         end={{ pgbouncer_current_processes | max if pgbouncer_current_processes | max > pgbouncer_processes
         else pgbouncer_processes + 1 }}
-  when: pgbouncer_current_processes | max > pgbouncer_processes
-  tags:
-    - configure
 
 - name: pgbouncer create unix socket directory
   ansible.builtin.file:

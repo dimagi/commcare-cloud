@@ -1,5 +1,6 @@
 ---
 - name: Prepare for upgrade/downgrade
+  when: couchdb_version != couchdb_version_current and couchdb_version_current != "none"
   block:
     - name: Stop monit
       ansible.builtin.service: name=monit state=stopped
@@ -14,7 +15,6 @@
         pkill couchjs
         sleep 60
       failed_when: false
-  when: couchdb_version != couchdb_version_current and couchdb_version_current != "none"
 
 - name: Copy extra config
   ansible.builtin.template:

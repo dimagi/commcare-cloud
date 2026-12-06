@@ -1,6 +1,8 @@
 ---
 
 - name: Configure and start cloudwatch agent
+  when: enable_cloudwatch_logs and log_files_collect_list | length
+  tags: cloudwatch-logs
   block:
 
   - name: Check if cloudwatch-agent-ctl exists
@@ -29,6 +31,3 @@
     ansible.builtin.command: /bin/true
     notify: Start cloudwatch agent
     when: '"\"status\": \"running\"" not in ctl_status.stdout'
-
-  when: enable_cloudwatch_logs and log_files_collect_list | length
-  tags: cloudwatch-logs

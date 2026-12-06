@@ -17,7 +17,8 @@
     passno: "0"
   when: datavol_device is defined
 
-- block:
+- when: root_encryption_mode == 'ecryptfs'
+  block:
     - name: Check for already mounted encrypted drive
       ansible.builtin.command: grep '{{ encrypted_root }} ecryptfs' /etc/mtab
       register: mtab_contents
@@ -106,4 +107,3 @@
         group: root
         mode: "0770"
       tags: mount-ecryptfs
-  when: root_encryption_mode == 'ecryptfs'

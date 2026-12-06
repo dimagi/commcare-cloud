@@ -12,7 +12,8 @@
       failed_when: false
       check_mode: false
 
-    - block:
+    - when: certbot_version.rc != 0 or certbot_version.stdout.split()[1] is version(certbot_min_version, '<')
+      block:
         - name: update snap core
           ansible.builtin.shell: "snap install core; snap refresh core"
 
@@ -31,7 +32,6 @@
         - name: update certbot
           ansible.builtin.command: "snap refresh certbot"
           when: not certbot_install is changed
-      when: certbot_version.rc != 0 or certbot_version.stdout.split()[1] is version(certbot_min_version, '<')
 
     - name: Check that /etc/letsencrypt/ exists
       ansible.builtin.stat:

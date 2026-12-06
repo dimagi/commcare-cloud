@@ -7,7 +7,10 @@
   ansible.builtin.stat: path="{{ repo_dest }}/.git"
   register: gitdir
 
-- block:
+- when: (CCHQ_IS_FRESH_INSTALL is defined and CCHQ_IS_FRESH_INSTALL) or not gitdir.stat.exists
+  become: true
+  become_user: "{{ cchq_user }}"
+  block:
   - name: Create releses directory
     ansible.builtin.file:
       path: "{{ code_releases }}"
@@ -33,7 +36,3 @@
     when: not testing|default(False)
     tags:
     - python
-
-  when: (CCHQ_IS_FRESH_INSTALL is defined and CCHQ_IS_FRESH_INSTALL) or not gitdir.stat.exists
-  become: true
-  become_user: "{{ cchq_user }}"

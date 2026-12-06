@@ -26,7 +26,8 @@
     - "/tmp"
   tags: cron
 
-- block:
+- when: root_encryption_mode == 'ecryptfs'
+  block:
     - name: Check for already mounted encrypted tmp drive
       ansible.builtin.command: grep '{{ encrypted_tmp }} ecryptfs' /etc/mtab
       register: mtab_contents
@@ -82,4 +83,3 @@
         group: root
         mode: "0770"
       tags: mount-ecryptfs
-  when: root_encryption_mode == 'ecryptfs'
