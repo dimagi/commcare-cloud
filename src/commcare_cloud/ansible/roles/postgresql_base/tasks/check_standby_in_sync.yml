@@ -3,7 +3,8 @@
   delegate_to: "{{ hot_standby_master }}"
   ansible.builtin.shell: |
     set -o pipefail
-    /usr/lib/postgresql/{{ old_version }}/bin/pg_controldata -D /opt/data/postgresql/{{ old_version }}/main | grep 'Latest checkpoint location' | awk '{ print $4 }'
+    /usr/lib/postgresql/{{ old_version }}/bin/pg_controldata -D /opt/data/postgresql/{{ old_version }}/main |
+      grep 'Latest checkpoint location' | awk '{ print $4 }'
   args:
     executable: /bin/bash
   register: primary_checkpoint
@@ -13,7 +14,8 @@
 - name: Get standby checkpoint location
   ansible.builtin.shell: |
     set -o pipefail
-    /usr/lib/postgresql/{{ old_version }}/bin/pg_controldata -D /opt/data/postgresql/{{ old_version }}/main | grep 'Latest checkpoint location' | awk '{ print $4 }'
+    /usr/lib/postgresql/{{ old_version }}/bin/pg_controldata -D /opt/data/postgresql/{{ old_version }}/main |
+      grep 'Latest checkpoint location' | awk '{ print $4 }'
   args:
     executable: /bin/bash
   register: standby_checkpoint

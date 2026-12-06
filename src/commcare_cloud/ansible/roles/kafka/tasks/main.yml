@@ -22,7 +22,9 @@
   notify: Restart Kafka
 
 - name: Extract Kafka
-  ansible.builtin.unarchive: src="/opt/kafka_{{ kafka_scala_version }}-{{ kafka_version }}.tgz" dest=/opt/ copy=no creates="/opt/kafka_{{ kafka_scala_version }}-{{ kafka_version }}"
+  ansible.builtin.unarchive: >-
+    src="/opt/kafka_{{ kafka_scala_version }}-{{ kafka_version }}.tgz" dest=/opt/ copy=no
+    creates="/opt/kafka_{{ kafka_scala_version }}-{{ kafka_version }}"
   notify: Restart Kafka
 
 - name: Symlink install directory

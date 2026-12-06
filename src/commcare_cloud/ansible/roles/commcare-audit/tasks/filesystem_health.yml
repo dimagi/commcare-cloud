@@ -5,8 +5,9 @@
 
 - name: Filter JSON output for non-null mountpoints
   ansible.builtin.set_fact:
-    filtered_mountpoints: "{{ (lsblk_output.stdout | from_json).blockdevices\
-    | selectattr('mountpoint', '!=', None) | map(attribute='name') }}"
+    filtered_mountpoints: >-
+      {{ (lsblk_output.stdout | from_json).blockdevices
+      | selectattr('mountpoint', '!=', None) | map(attribute='name') }}
 
 - name: Get filesystem health
   ansible.builtin.command: "sudo tune2fs -l /dev/{{ item }}"
@@ -16,8 +17,8 @@
 
 - name: Filter for successfull checks
   ansible.builtin.set_fact:
-    successfull_filesystem_checks: "{{ filesystems_health.results | selectattr('rc', 'eq', 0)\
-    | map(attribute='stdout_lines') | flatten }}"
+    successfull_filesystem_checks: >-
+      {{ filesystems_health.results | selectattr('rc', 'eq', 0) | map(attribute='stdout_lines') | flatten }}
 
 - name: Save to file
   ansible.builtin.lineinfile:

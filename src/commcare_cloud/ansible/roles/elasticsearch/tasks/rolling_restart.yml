@@ -1,7 +1,9 @@
 # http://engineering.datarank.com/2015/03/14/performing-rolling-restarts-of-elasticsearch-using-ansible.html
 - name: disable cluster routing  # noqa: command-instead-of-module
   # command-instead-of-module: conditions rely on curl's stdout, which the `uri` module doesn't expose
-  ansible.builtin.shell: "curl -H \"Content-Type: application/json\" -XPUT {{ inventory_hostname }}:9200/_cluster/settings -d '{\"transient\" : {\"cluster.routing.allocation.enable\" : \"none\" }}'"
+  ansible.builtin.shell: >-
+    curl -H "Content-Type: application/json" -XPUT {{ inventory_hostname }}:9200/_cluster/settings
+    -d '{"transient" : {"cluster.routing.allocation.enable" : "none" }}'
   register: result
   until: result.stdout.find('"acknowledged"') != -1
   retries: 20
@@ -51,7 +53,9 @@
 
 - name: enable cluster routing  # noqa: command-instead-of-module
   # command-instead-of-module: conditions rely on curl's stdout, which the `uri` module doesn't expose
-  ansible.builtin.shell: "curl -H \"Content-Type: application/json\" -XPUT {{ es_host }}:9200/_cluster/settings -d '{\"transient\" : {\"cluster.routing.allocation.enable\" : \"all\" }}'"
+  ansible.builtin.shell: >-
+    curl -H "Content-Type: application/json" -XPUT {{ es_host }}:9200/_cluster/settings
+    -d '{"transient" : {"cluster.routing.allocation.enable" : "all" }}'
   register: result
   until: result.stdout.find('"acknowledged"') != -1
   retries: 20

@@ -20,4 +20,6 @@
         # enable Datadog APM on webworkers.
         DD_TRACE_ENABLED: false
         DD_INSTRUMENTATION_TELEMETRY_ENABLED: false
-      gunicorn_workers: "{{ app_processes_config.gunicorn_workers_static_factor + (ansible_processor_vcpus * app_processes_config.gunicorn_workers_factor)|int }}"
+      gunicorn_workers: >-
+        {{ app_processes_config.gunicorn_workers_static_factor
+        + (ansible_processor_vcpus * app_processes_config.gunicorn_workers_factor)|int }}

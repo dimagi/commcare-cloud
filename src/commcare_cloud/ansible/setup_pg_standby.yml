@@ -2,7 +2,8 @@
 # Sets up a PostrgeSQL standby node
 # Usage:
 #   commcare-cloud <env> ansible-playbook setup_pg_standby.yml -e standby=[standby node]
-#   commcare-cloud <env> ansible-playbook setup_pg_standby.yml -e standby=[standby node] -e hot_standby_master=[IP or master] -e replication_slot=[replication slot name]
+#   commcare-cloud <env> ansible-playbook setup_pg_standby.yml -e standby=[standby node] \
+#     -e hot_standby_master=[IP or master] -e replication_slot=[replication slot name]
 #
 - hosts:
     - "{{ standby }}"
@@ -95,6 +96,8 @@
         dest: "{{ postgresql_recovery_conf }}"
       when: postgresql_version is version('12', '<')
 
+    # Each line of the block is one setting; a line break would split it.
+    # yamllint disable rule:line-length
     - name: update config for standby v{{new_version}}
       ansible.builtin.blockinfile:
         path: "{{ postgresql_data_dir }}/postgresql.auto.conf"
@@ -103,6 +106,7 @@
           primary_slot_name = '{{ replication_slot }}'
           recovery_target_timeline = 'latest'
       when: postgresql_version is version('12', '>=')
+    # yamllint enable rule:line-length
 
     - name: Reset ownership
       ansible.builtin.file:

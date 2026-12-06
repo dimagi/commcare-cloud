@@ -63,7 +63,10 @@
       # passphrase to /etc/fstab (undesired), and it doesn't fit the keyring-
       # dependent same-path overlay mount
       become: true
-      ansible.builtin.command: "mount -t ecryptfs -o key=passphrase:passphrase_passwd={{ ECRYPTFS_PASSWORD }},user,noauto,ecryptfs_cipher=aes,ecryptfs_key_bytes=32,ecryptfs_unlink_sigs,ecryptfs_enable_filename_crypto=y,ecryptfs_fnek_sig={{ password_hash.stdout }},verbosity=0 {{ encrypted_tmp }}/ {{ encrypted_tmp }}/"
+      ansible.builtin.command: "mount -t ecryptfs -o key=passphrase:passphrase_passwd={{ ECRYPTFS_PASSWORD }},\
+        user,noauto,ecryptfs_cipher=aes,ecryptfs_key_bytes=32,ecryptfs_unlink_sigs,\
+        ecryptfs_enable_filename_crypto=y,ecryptfs_fnek_sig={{ password_hash.stdout }},verbosity=0
+        {{ encrypted_tmp }}/ {{ encrypted_tmp }}/"
       when: (password_hash.stdout is defined) and ( encrypted_tmp not in mtab_contents.stdout )
       tags:
         - mount-ecryptfs

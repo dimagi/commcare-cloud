@@ -200,7 +200,8 @@
   ansible.builtin.uri:
     url: 'http://{{ groups.elasticsearch.0 }}:9200/_snapshot/{{ es_repository_name }}'
     method: PUT
-    body: ' {"type": "s3", "settings": {"bucket": "{{ es_snapshot_bucket }}", "compress": "true", "server_side_encryption": "true", "endpoint": "{{ aws_endpoint }}" }}'
+    body: ' {"type": "s3", "settings": {"bucket": "{{ es_snapshot_bucket }}", "compress": "true",
+      "server_side_encryption": "true", "endpoint": "{{ aws_endpoint }}" }}'
   when: backup_es_s3 and inventory_hostname == groups.elasticsearch.0
   tags:
     - cron
@@ -210,7 +211,10 @@
   ansible.builtin.uri:
     url: 'http://{{ groups.elasticsearch.0 }}:9200/_snapshot/{{ es_repository_name }}'
     method: PUT
-    body: ' {"type": "swift", "settings": {"swift_url": "{{ swift_url }}", "swift_container": "{{ swift_container }}", "swift_username": "{{ secrets.es_swift_username }}", "swift_password": "{{ secrets.es_swift_password }}" }}'
+    body: ' {"type": "swift", "settings": {"swift_url": "{{ swift_url }}",
+      "swift_container": "{{ swift_container }}",
+      "swift_username": "{{ secrets.es_swift_username }}",
+      "swift_password": "{{ secrets.es_swift_password }}" }}'
   when: backup_es_swift and inventory_hostname == groups.elasticsearch.0
   tags:
     - cron

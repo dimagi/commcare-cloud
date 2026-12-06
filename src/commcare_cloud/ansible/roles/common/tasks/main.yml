@@ -64,7 +64,9 @@
   ansible.builtin.lineinfile:
     dest: /etc/hosts
     regexp: '^{{ internal_ipv4.address }}\s'
-    line: "{{ internal_ipv4.address }} {{ alt_hostname|default(hostname) }}.{{ internal_domain_name }} {{ alt_hostname|default(hostname) }}{%if alt_hostname|default('') %} {{ hostname }}{% endif %}"
+    line: >-
+      {{ internal_ipv4.address }} {{ alt_hostname|default(hostname) }}.{{ internal_domain_name }}
+      {{ alt_hostname|default(hostname) }}{%if alt_hostname|default('') %} {{ hostname }}{% endif %}
   when: hostname is defined and hostname and internal_domain_name and not etc_hosts_lines|join(',') is search(internal_ipv4.address)
   tags:
     - hostname

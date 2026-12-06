@@ -5,7 +5,9 @@
 
 - name: Set current couchdb version
   ansible.builtin.set_fact:
-    couchdb_version_current: "{{ ansible_facts.packages['couchdb'][0].version | regex_search('^([0-9]\\.?)+') if ansible_facts.packages['couchdb'] is defined else 'none' }}"
+    couchdb_version_current: >-
+      {{ ansible_facts.packages['couchdb'][0].version | regex_search('^([0-9]\.?)+')
+      if ansible_facts.packages['couchdb'] is defined else 'none' }}
 
 - name: Print current couchdb version
   ansible.builtin.debug:
@@ -27,7 +29,9 @@
 
 - name: Add couchdb apt repository
   ansible.builtin.apt_repository:
-    repo: "deb [signed-by=/etc/apt/keyrings/390EF70BB1EA12B2773962950EE62FB37A00258D.gpg] https://apache.jfrog.io/artifactory/couchdb-deb/ {{ ansible_distribution_release }} main"
+    repo: >-
+      deb [signed-by=/etc/apt/keyrings/390EF70BB1EA12B2773962950EE62FB37A00258D.gpg]
+      https://apache.jfrog.io/artifactory/couchdb-deb/ {{ ansible_distribution_release }} main
     state: present
 
 - name: pre-seed couchdb conf

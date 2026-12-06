@@ -59,6 +59,8 @@
 
       when: ansible_check_mode
 
+    # Each line of the prompt is a command to copy and run.
+    # yamllint disable rule:line-length
     - ansible.builtin.pause:
         prompt: |
 
@@ -70,6 +72,7 @@
 
           Press [enter] to continue.
       when: not ansible_check_mode
+    # yamllint enable rule:line-length
 
     - name: Sync data to standby
       become: true
@@ -94,6 +97,8 @@
         src: roles/postgresql_base/templates/recovery.conf.j2
         dest: "/opt/data/postgresql/{{ old_version }}/main/recovery.conf"
 
+    # Each line of the block is one setting; a line break would split it.
+    # yamllint disable rule:line-length
     - name: update config for standby v{{new_version}}
       become: true
       become_user: postgres
@@ -103,6 +108,7 @@
           primary_conninfo = 'user={{ postgres_users.replication.username }} password={{ postgres_users.replication.password }} host={{ hot_standby_master }} port={{ new_pg_port }} sslmode=prefer'
           primary_slot_name = '{{ replication_slot }}'
           recovery_target_timeline = 'latest'
+    # yamllint enable rule:line-length
 
     - name: create standby signal file for v{{new_version}}
       become: true
