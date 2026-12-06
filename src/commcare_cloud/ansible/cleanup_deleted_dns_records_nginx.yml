@@ -1,5 +1,5 @@
 - name: Remove deleted DNS records from nginx config
-  hosts: 
+  hosts:
     - proxy_a3
     - proxy_b3
   become: true

@@ -47,4 +47,3 @@
       become: true
       become_user: postgres
       when: delete_slot_result is success
-

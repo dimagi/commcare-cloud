@@ -68,4 +68,3 @@
 
 - name: Mark nginx as installed
   ansible.builtin.set_fact: nginx_installed=True
-

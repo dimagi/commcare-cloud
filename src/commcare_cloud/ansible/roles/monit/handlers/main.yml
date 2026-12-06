@@ -15,4 +15,3 @@
 - name: stop monit
   become: true
   ansible.builtin.service: name=monit state=stopped
-

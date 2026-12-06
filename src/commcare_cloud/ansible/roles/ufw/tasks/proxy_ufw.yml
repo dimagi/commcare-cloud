@@ -21,7 +21,7 @@
     port: "{{ ssh_port|default(22) }}"
     proto: any
   when: is_monolith|bool
-  
+
 - name: allow mosh traffic
   community.general.ufw:
     rule: allow
@@ -36,7 +36,7 @@
     direction: in
     interface: '{{ ufw_private_interface }}'
   when: not is_monolith|bool
-  
+
 - name: default to denying all incoming traffic
   community.general.ufw: policy=deny direction=incoming
 

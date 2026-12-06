@@ -2,7 +2,7 @@
 
 - name: Configure and start cloudwatch agent
   block:
-    
+
   - name: Check if cloudwatch-agent-ctl exists
     ansible.builtin.command: /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a status
     become: true

@@ -1,10 +1,9 @@
-
 - name: Install snuba python dependencies
-  ansible.builtin.apt: 
-    name: 
+  ansible.builtin.apt:
+    name:
       - python3.7
       - python3.7-dev
-    state: present 
+    state: present
 
 - name: Create virtualenv  directory for snuba
   ansible.builtin.file:
@@ -29,7 +28,7 @@
   args:
     chdir: "{{ snuba_virtualenv_path }}"
 
-- name: Run Make commands for snuba 
+- name: Run Make commands for snuba
   ansible.builtin.shell: "source {{ snuba_virtualenv_path }}/bin/activate && make install-python-dependencies"
   args:
     executable: /bin/bash
@@ -47,7 +46,7 @@
     src: snuba_service.conf.j2
     dest: "/etc/supervisor/conf.d/snuba_service.conf"
     mode: '0644'
-  notify: 
+  notify:
     - restart supervisor
     - restart snuba
 

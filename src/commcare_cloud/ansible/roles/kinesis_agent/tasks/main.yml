@@ -58,6 +58,5 @@
     ansible.builtin.service:
       name: aws-kinesis-agent
       state: started
-  when:  kinesis_flows | length
+  when: kinesis_flows | length
   tags: kinesis-agent
-

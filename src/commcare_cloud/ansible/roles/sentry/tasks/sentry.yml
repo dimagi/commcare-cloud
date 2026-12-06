@@ -1,14 +1,13 @@
-
 - name: Install sentry dependencies
-  ansible.builtin.apt: 
-    name: 
+  ansible.builtin.apt:
+    name:
       - libxmlsec1-dev
       - pkg-config
       - supervisor
-    state: present 
-  
+    state: present
+
 - name: create sentry user
-  ansible.builtin.user: 
+  ansible.builtin.user:
     name=sentry
     state=present
     createhome=yes
@@ -42,13 +41,13 @@
     src: sentry.conf.py.j2
     dest: "{{ sentry_app_config }}/sentry.conf.py"
     mode: '0644'
-  
+
 - name: Copy sentry config files
   ansible.builtin.template:
     src: config.yml.j2
     dest: "{{ sentry_app_config }}/config.yml"
     mode: '0644'
- 
+
 - name: Create supervisor file
   ansible.builtin.template:
     src: sentry_web_server.conf.j2

@@ -1,7 +1,7 @@
 - name: Install Perl dependencies
-  ansible.builtin.apt: 
+  ansible.builtin.apt:
     name: "{{ perl_packages }}"
-    state: present 
+    state: present
 
 - name: install apache2
   ansible.builtin.apt: name=apache2 update_cache=yes state=present
@@ -15,9 +15,9 @@
   ansible.builtin.template: src=apache2.conf.j2 dest=/etc/apache2/apache2.conf mode=0644
   notify: restart apache2
 
-- name: Check if lpar2rrd server is installed 
+- name: Check if lpar2rrd server is installed
   ansible.builtin.stat:
-    path: "{{ lpar2rrd_server_dir }}" 
+    path: "{{ lpar2rrd_server_dir }}"
   register: lpar2rrd_check_master
 
 - name: Download lpar2rrd tar archive
@@ -30,14 +30,14 @@
 - name: Extract lpar2rrd master archive
   ansible.builtin.unarchive: src="{{ encrypted_root }}/lpar2rrd-agent_{{ lpar2rrd_server_version }}.tar"
              dest="{{ encrypted_root }}"
-             remote_src=yes 
+             remote_src=yes
   when: not lpar2rrd_check_master.stat.exists
   ignore_errors: '{{ ansible_check_mode }}'
 
 - name: Install lpar2rrd master server
   ansible.builtin.shell: "/bin/bash install.sh <<< '{{ lpar2rrd_server_dir }}'"
   args:
-    executable: /bin/bash      
+    executable: /bin/bash
     chdir: "{{ lpar2rrd_server_dir }}"
   when: not lpar2rrd_check_master.stat.exists
   ignore_errors: '{{ ansible_check_mode }}'
@@ -61,4 +61,3 @@
     user: lpar2rrd
     job: "/bin/bash {{ lpar2rrd_server_dir }}/load.sh > {{ lpar2rrd_server_dir }}/load.out 2>&1"
     cron_file: lpar2rrd_master
-

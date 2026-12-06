@@ -15,7 +15,7 @@
     state: present
   notify: restart clickhouse-server
 
-- name : Create clickhouse data directory
+- name: Create clickhouse data directory
   ansible.builtin.file:
     path: "{{ clickhouse_data_dir }}"
     state: directory

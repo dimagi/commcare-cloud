@@ -9,7 +9,7 @@
 - name: Create bash command logging configuration
   ansible.builtin.copy:
     src: files/audit.conf
-    dest:  /etc/rsyslog.d/commands.conf
+    dest: /etc/rsyslog.d/commands.conf
     owner: root
     group: root
     mode: '0644'

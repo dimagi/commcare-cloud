@@ -122,7 +122,7 @@
     - cron
     - backups
 
-- name: Create Hourly Cron job 
+- name: Create Hourly Cron job
   ansible.builtin.cron:
     name: "Backup couchdb hourly"
     job: "/usr/local/sbin/create_couchdb_backup.sh hourly {{ couchdb_backup_hours * 60 }}"
@@ -131,7 +131,7 @@
     weekday: "1,2,3,4,5,6"
     user: couchdb
     cron_file: backup_couch
-    state: '{{ "present" if backup_couch and couch_backup_hourly else "absent" }}' 
+    state: '{{ "present" if backup_couch and couch_backup_hourly else "absent" }}'
   tags:
     - cron
     - backups
@@ -219,4 +219,3 @@
   delay: 20
   tags:
     - monit
-

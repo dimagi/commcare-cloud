@@ -1,4 +1,3 @@
-
 - name: Copy db_verification script to /usr/local/sbin
   ansible.builtin.template:
     src: db-tools.py.j2
@@ -55,7 +54,7 @@
     group: ansible
     mode: "u=rwx,g=rwx,o=r"
 
-- name: Creates a cron for audit data collections 
+- name: Creates a cron for audit data collections
   ansible.builtin.cron:
     name: Run audit data every 24 hours
     minute: "00"
@@ -63,7 +62,7 @@
     day: "*"
     month: "*"
     weekday: "*"
-    user: root 
+    user: root
     job: "/usr/local/sbin/audit_log.sh"
     cron_file: audit
 
@@ -72,7 +71,7 @@
     name: ansible-logrotate
   vars:
     logrotate_scripts:
-      - name: login_audit 
+      - name: login_audit
         path: /var/log/login_audit.log
         options:
           - monthly

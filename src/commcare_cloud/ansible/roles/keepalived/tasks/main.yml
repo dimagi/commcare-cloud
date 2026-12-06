@@ -1,13 +1,13 @@
 ---
 # This role installs and sets up keepalived
-- name: Install keepalived 
+- name: Install keepalived
   ansible.builtin.apt: name=keepalived state=present
   tags: keepalived
   notify: restart keepalived
 
-- name: Create notify script 
-  ansible.builtin.template: 
-    src: notify_script.j2 
+- name: Create notify script
+  ansible.builtin.template:
+    src: notify_script.j2
     dest: "{{ notify_script_path }}"
     mode: "0755"
     owner: root

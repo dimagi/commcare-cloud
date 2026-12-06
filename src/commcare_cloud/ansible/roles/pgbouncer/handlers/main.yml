@@ -37,4 +37,3 @@
     name: "pgbouncer-multiprocess@{{ item }}"
     state: reloaded
   with_sequence: count={{ pgbouncer_processes | default(1) }}
-

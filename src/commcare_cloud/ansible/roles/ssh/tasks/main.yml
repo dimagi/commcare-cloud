@@ -32,4 +32,3 @@
   notify: Restart ssh
   tags:
    - generate_rsa
-  

@@ -47,7 +47,7 @@
   roles:
     - role: datadog
       when: DATADOG_ENABLED|bool
-      tags: 
+      tags:
         - datadog
   tags: common
 
@@ -97,7 +97,7 @@
     tags:
       - dns
       - after-reboot
-  
+
   - name: Checks resolv.conf stat
     ansible.builtin.stat:
       path: /etc/resolv.conf
@@ -106,7 +106,7 @@
       - dns
       - after-reboot
 
-  - name: Updating resolv.conf symbolic link 
+  - name: Updating resolv.conf symbolic link
     when: ansible_distribution == "Ubuntu" and resolvconf.stat.exists and etc_resolv_conf.stat.islnk is defined and etc_resolv_conf.stat.islnk
     become: true
     ansible.builtin.file:
@@ -116,7 +116,7 @@
     tags:
       - dns
       - after-reboot
-  
+
   - name: set running configuration
     become: true
     ansible.builtin.lineinfile:
@@ -140,11 +140,11 @@
       - dns
       - after-reboot
   tags: common
-  
+
 - name: Deploy lpar2rrd agent and server
   hosts: all
   become: true
   roles:
     - role: lpar2rrd
       when: lpar2rrd_agent_enabled | default(False)
-  tags: lpar2rrd        
+  tags: lpar2rrd

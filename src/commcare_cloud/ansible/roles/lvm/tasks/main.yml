@@ -23,7 +23,7 @@
   # n  - new partition
   # p  - primary partition
   # 1  - partition number 1
-  #    - default - start at beginning of disk 
+  #    - default - start at beginning of disk
   #    - default - use entire disk
   # t  - change type
   #      (select partition 1 is autoselected without giving you an choice)

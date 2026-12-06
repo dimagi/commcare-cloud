@@ -45,8 +45,8 @@
     - ansible.builtin.import_tasks: partials/couchdb2_proxy_nginx.yml
       when: not couchdb_use_haproxy
     - ansible.builtin.import_tasks: partials/couchdb2_proxy_haproxy.yml
-      when: couchdb_use_haproxy|bool  
-  tags: proxy 
+      when: couchdb_use_haproxy|bool
+  tags: proxy
 
 - name: deploy keepalived
   hosts: couchdb2_proxy

@@ -263,7 +263,7 @@
   tags:
     - cron
     - backups
-  
+
 - name: Elasticsearch monit config
   become: true
   ansible.builtin.template:

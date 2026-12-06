@@ -3,4 +3,4 @@
   tags: lpar2rrd_agent
 - ansible.builtin.include_tasks: install_master.yml
   when: inventory_hostname in groups.lpar2rrd_master|default([])
-  tags: lpar2rrd_master 
+  tags: lpar2rrd_master

@@ -12,4 +12,3 @@
 - name: Move logrotate to hourly
   ansible.builtin.command: mv /etc/cron.daily/logrotate /etc/cron.hourly/logrotate
   when: not hourly_file.stat.exists and daily_file.stat.exists
-
