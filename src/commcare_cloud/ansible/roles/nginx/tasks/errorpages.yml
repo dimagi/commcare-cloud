@@ -4,7 +4,7 @@
     path: "{{ errors_home }}"
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
-    mode: 0755
+    mode: "0755"
     state: directory
 
 - name: pull errors repository

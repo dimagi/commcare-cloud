@@ -36,7 +36,7 @@
        path:  "{{ postgresql_data_dir }}"
        owner: postgres
        group: postgres
-       mode:  0700
+       mode:  "0700"
        state: directory
 
     - name: get master size

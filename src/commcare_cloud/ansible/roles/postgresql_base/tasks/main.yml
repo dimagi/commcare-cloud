@@ -48,7 +48,7 @@
     path: "{{ postgresql_systemd_config_dir }}"
     owner: root
     group: root
-    mode: 0755
+    mode: "0755"
     state: directory
 
 - name: Configure service limits
@@ -58,7 +58,7 @@
     dest: "{{ postgresql_systemd_config_dir }}/limits.conf"
     owner: root
     group: root
-    mode: 0644
+    mode: "0644"
   notify:
     - Restart postgres
     - reload systemd
@@ -70,7 +70,7 @@
     dest: "{{ postgresql_systemd_config_dir }}/restart.conf"
     owner: root
     group: root
-    mode: 0644
+    mode: "0644"
   notify:
     - reload systemd
 
@@ -80,7 +80,7 @@
     owner: postgres
     group: postgres
     state: directory
-    mode: 0700
+    mode: "0700"
 
 - name: Check if PostgreSQL database is initialized.
   ansible.builtin.stat:
@@ -225,7 +225,7 @@
     dest: "/usr/local/sbin/rotate_postgres_logs_{{ postgresql_version }}.sh"
     group: postgres
     owner: postgres
-    mode: 0700
+    mode: "0700"
     backup: true
   tags:
     - cron
@@ -248,7 +248,7 @@
     dest: "/etc/monit/conf.d/postgresql_{{ postgresql_version }}"
     group: root
     owner: root
-    mode: 0640
+    mode: "0640"
   notify: reload monit
   tags: monit
 

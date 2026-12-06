@@ -77,6 +77,6 @@
         create: true
         owner: root
         group: root
-        mode: 0770
+        mode: "0770"
       tags: mount-ecryptfs
   when: root_encryption_mode == 'ecryptfs'

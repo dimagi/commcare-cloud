@@ -44,7 +44,7 @@
     dest: "{{ cchq_home }}/.ssh/{{ item.value }}"
     owner: cchq
     group: cchq
-    mode: 0600
+    mode: "0600"
   loop: "{{ deploy_keys|dict2items }}"
   when: deploy_keys is defined
 
@@ -68,7 +68,7 @@
     path: "{{ item }}"
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
-    mode: 0755
+    mode: "0755"
     state: directory
   with_items:
     - "{{ code_releases }}"
@@ -79,7 +79,7 @@
     path: "{{ item }}"
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
-    mode: 0777
+    mode: "0777"
     state: directory
   with_items:
     - "{{ service_home }}"
@@ -126,7 +126,7 @@
     dest: "{{ code_home }}/localsettings.py"
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
-    mode: 0600
+    mode: "0600"
   tags:
     - localsettings
     - hq-localsettings

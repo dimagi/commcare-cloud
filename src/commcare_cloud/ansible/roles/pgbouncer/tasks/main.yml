@@ -151,7 +151,7 @@
     dest: "/etc/monit/conf.d/pgbouncer"
     group: root
     owner: root
-    mode: 0640
+    mode: "0640"
   notify: reload monit
   tags: monit
 

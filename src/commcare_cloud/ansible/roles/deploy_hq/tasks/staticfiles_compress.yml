@@ -12,7 +12,7 @@
       ansible.builtin.copy:
         dest: '{{ code_source }}/.staticfiles-version'
         content: '{{ code_version }}'
-        mode: 0644
+        mode: "0644"
 
     - name: Create shared directory
       become: true
@@ -22,7 +22,7 @@
         state: directory
         owner: '{{ cchq_user }}'
         group: '{{ cchq_user }}'
-        mode: 0755
+        mode: "0755"
 
     - name: Copy staticfiles/CACHE to shared dir
       ansible.posix.synchronize:

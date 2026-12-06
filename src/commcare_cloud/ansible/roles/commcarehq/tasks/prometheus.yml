@@ -15,5 +15,5 @@
     dest: "{{ supervisor_service_files.prometheus.file_path }}"
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
-    mode: 0644
+    mode: "0644"
   when: supervisor_service_files.prometheus.should_exist

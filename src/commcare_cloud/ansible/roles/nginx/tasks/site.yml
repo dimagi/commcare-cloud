@@ -9,7 +9,7 @@
     path: "{{ item.1.path }}"
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
-    mode: 0755
+    mode: "0755"
     state: directory
   with_subelements:
     - "{{ nginx_sites|default([]) }}"

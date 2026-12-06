@@ -39,7 +39,7 @@
   ansible.builtin.copy:
     content: '{{ nginx_combined_cert_value }}'
     dest: "{{ ssl_certs_dir }}/{{ nginx_ssl_cert }}"
-    mode: 0400
+    mode: "0400"
     owner: root
     group: root
   when: not fake_ssl_cert and nginx_combined_cert_value
@@ -51,7 +51,7 @@
   ansible.builtin.copy:
     content: "{{ nginx_key_value }}"
     dest: "{{ ssl_keys_dir }}/{{ nginx_ssl_key }}"
-    mode: 0400
+    mode: "0400"
     owner: root
     group: root
   no_log: true

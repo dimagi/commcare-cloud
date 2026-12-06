@@ -5,14 +5,14 @@
       ansible.builtin.file:
         path: '{{ code_source }}/staticfiles/CACHE'
         state: directory
-        mode: 0755
+        mode: "0755"
 
     - name: Copy manifest.json from shared dir into staticfiles/CACHE
       ansible.builtin.copy:
         src: '{{ shared_dir_for_staticfiles }}/{{ code_version }}/staticfiles/CACHE/manifest.json'
         dest: '{{ code_source }}/staticfiles/CACHE/'
         remote_src: true
-        mode: 0644
+        mode: "0644"
       diff: false
 
 - name: Fetch manifest from redis

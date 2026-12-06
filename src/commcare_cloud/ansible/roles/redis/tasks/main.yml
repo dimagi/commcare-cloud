@@ -14,7 +14,7 @@
     dest: "/etc/monit/conf.d/redis"
     group: root
     owner: root
-    mode: 0640
+    mode: "0640"
   notify: reload monit
   tags: monit
 
@@ -29,7 +29,7 @@
   ansible.builtin.template:
     src: redis_is_master.j2
     dest: "{{ check_master_script_path }}"
-    mode: 0755
+    mode: "0755"
     owner: root
     group: root
 

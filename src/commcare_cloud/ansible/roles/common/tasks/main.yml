@@ -114,7 +114,7 @@
     dest: /etc/aliases
     owner: root
     group: root
-    mode: 0644
+    mode: "0644"
     backup: true
   notify: rebuild alias database
   tags:
@@ -127,7 +127,7 @@
     dest: /etc/at.deny
     owner: root
     group: daemon
-    mode: 0640
+    mode: "0640"
     backup: true
 
 - name: "remove at.allow"

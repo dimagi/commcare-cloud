@@ -22,7 +22,7 @@
     dest: "{{ couchdb_dir }}/etc/local.d/extras.ini"
     owner: '{{ couchdb_user }}'
     group: '{{ couchdb_group }}'
-    mode: 0640
+    mode: "0640"
   notify:
     - restart couchdb2
     - config changes
@@ -88,7 +88,7 @@
   ansible.builtin.file:
     path: "{{ couch_backup_dir }}"
     state: directory
-    mode: 0750
+    mode: "0750"
     group: couchdb
     owner: couchdb
   when: backup_couch|bool
@@ -102,7 +102,7 @@
     dest: "/usr/local/sbin/create_couchdb_backup.sh"
     group: couchdb
     owner: couchdb
-    mode: 0750
+    mode: "0750"
     backup: true
   when: backup_couch|bool
   tags:
@@ -115,7 +115,7 @@
     dest: "/usr/local/sbin/restore_couchdb_backup.sh"
     group: couchdb
     owner: couchdb
-    mode: 0750
+    mode: "0750"
     backup: true
   when: backup_couch|bool
   tags:
@@ -195,7 +195,7 @@
     dest: "/etc/monit/conf.d/couchdb2"
     group: root
     owner: root
-    mode: 0640
+    mode: "0640"
   notify: restart monit
   tags:
     - monit

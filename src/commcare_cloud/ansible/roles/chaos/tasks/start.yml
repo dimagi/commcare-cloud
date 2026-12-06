@@ -11,7 +11,7 @@
     dest: "{{ chaos_dir }}/start/{{ chaos_strategy }}"
     group: root
     owner: root
-    mode: 0755
+    mode: "0755"
     backup: true
 
 - name: Start chaos

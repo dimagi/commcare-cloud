@@ -6,7 +6,7 @@
     dest: "{{ postgresql_user_home }}/.pgpass"
     group: postgres
     owner: postgres
-    mode: 0600
+    mode: "0600"
     backup: true
 
 - name: Copy postgres backup script
@@ -16,7 +16,7 @@
     dest: "/usr/local/sbin/create_postgres_dump.sh"
     group: postgres
     owner: postgres
-    mode: 0700
+    mode: "0700"
     backup: true
 
 - name: install boto3
@@ -91,7 +91,7 @@
     dest: "/usr/local/sbin/retrieve_backup.py"
     group: root
     owner: root
-    mode: 0700
+    mode: "0700"
     backup: true
   when: postgres_s3|bool
 
@@ -102,6 +102,6 @@
     dest: "/usr/local/sbin/restore_from_backup.sh"
     group: root
     owner: root
-    mode: 0700
+    mode: "0700"
     backup: true
   when: postgres_s3|bool

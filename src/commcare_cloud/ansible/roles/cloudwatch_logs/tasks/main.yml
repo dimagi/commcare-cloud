@@ -21,7 +21,7 @@
       dest: "/opt/aws/amazon-cloudwatch-agent/etc/cloudwatch_logs.json"
       group: root
       owner: root
-      mode: 0644
+      mode: "0644"
     become: true
     notify: Reload cloudwatch agent
 

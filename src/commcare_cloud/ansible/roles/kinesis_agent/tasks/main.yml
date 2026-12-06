@@ -50,7 +50,7 @@
       dest: "/etc/aws-kinesis/agent.json"
       group: root
       owner: root
-      mode: 0644
+      mode: "0644"
     become: true
     notify: Restart kinesis agent
 

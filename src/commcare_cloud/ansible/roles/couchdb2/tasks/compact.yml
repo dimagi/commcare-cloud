@@ -6,7 +6,7 @@
     dest: "/usr/local/sbin/compact_couchdb.sh"
     group: couchdb
     owner: couchdb
-    mode: 0700
+    mode: "0700"
     backup: true
   tags:
     - cron

@@ -9,7 +9,7 @@
   ansible.builtin.template: 
     src: notify_script.j2 
     dest: "{{ notify_script_path }}"
-    mode: 0755
+    mode: "0755"
     owner: root
     group: root
   tags: keepalived

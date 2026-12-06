@@ -11,7 +11,7 @@
       ansible.builtin.file:
         path: '{{ code_source }}/staticfiles/CACHE'
         state: directory
-        mode: 0755
+        mode: "0755"
 
     - name: Copy shared staticfiles/CACHE to local
       ansible.posix.synchronize:

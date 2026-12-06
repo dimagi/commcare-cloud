@@ -78,7 +78,7 @@
   become: true
   ansible.builtin.file:
     path: /var/log/ansible.log
-    mode: 0664
+    mode: "0664"
     owner: ansible
     group: "{{ dev_group }}"
     state: touch
@@ -146,6 +146,6 @@
     validate: 'visudo -cf %s'
     owner: root
     group: root
-    mode: 0440
+    mode: "0440"
   tags:
     - sudoers

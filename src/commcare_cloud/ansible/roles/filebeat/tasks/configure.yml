@@ -5,5 +5,5 @@
     dest: "/etc/filebeat/filebeat.yml"
     owner: root
     group: root
-    mode: 0644
+    mode: "0644"
   notify: restart filebeat

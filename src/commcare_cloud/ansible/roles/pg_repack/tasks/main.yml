@@ -83,7 +83,7 @@
     dest: "{{ pg_repack_script_path }}"
     owner: "postgres"
     group: "postgres"
-    mode: 0755
+    mode: "0755"
 
 - name: Creating a file with content
   ansible.builtin.copy:
@@ -100,7 +100,7 @@
     dest: "/usr/local/sbin/pg_repack_cron_{{ item.database }}.sh"
     owner: "postgres"
     group: "postgres"
-    mode: 0755
+    mode: "0755"
   loop: "{{ pg_repack.get(inventory_hostname, []) }}"
 
 - name: Create pg_repack cron

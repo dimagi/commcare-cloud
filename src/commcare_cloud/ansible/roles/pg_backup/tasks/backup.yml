@@ -4,7 +4,7 @@
     path: '{{ postgresql_backup_dir }}'
     owner: postgres
     group: postgres
-    mode: 0755
+    mode: "0755"
     state: directory
   when: "'pg_backup' in group_names"
 

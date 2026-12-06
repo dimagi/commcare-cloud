@@ -11,7 +11,7 @@
   become: true
   ansible.builtin.get_url:
     dest: /usr/local/src/java_openjdk.asc
-    mode: 0644
+    mode: "0644"
     url: "{{ sansible_java_apt_keyserver }}/pks/lookup?op=get&search=0x{{ sansible_java_apt_key_id }}"
   retries: 2
   delay: 10

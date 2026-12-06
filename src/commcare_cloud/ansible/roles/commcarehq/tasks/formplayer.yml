@@ -4,7 +4,7 @@
     path: "{{ service_home }}"
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
-    mode: 0777
+    mode: "0777"
     state: directory
   tags:
     - formplayer_deploy
@@ -16,7 +16,7 @@
     dest: "{{ supervisor_service_files.formplayer_spring.file_path }}"
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
-    mode: 0644
+    mode: "0644"
   when: supervisor_service_files.formplayer_spring.should_exist
   with_items:
     - env_vars:

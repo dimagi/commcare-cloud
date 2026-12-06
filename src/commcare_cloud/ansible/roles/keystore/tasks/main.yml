@@ -5,7 +5,7 @@
     dest: "{{ www_dir }}/DimagiKeyStore"
     group: cchq
     owner: cchq
-    mode: 0644
+    mode: "0644"
     backup: true
     decrypt: true
   when: keystore_file is defined

@@ -155,7 +155,7 @@
     state: directory
     owner: elasticsearch
     group: elasticsearch
-    mode: 0755
+    mode: "0755"
   when: not item.stat.exists
   with_items: "{{ dir_stat.results }}"
 
@@ -222,7 +222,7 @@
     state: directory
     owner: elasticsearch
     group: elasticsearch
-    mode: 0755
+    mode: "0755"
   when: es_local_repo and not backup_es_s3
 
 - name: Remove old backup script
@@ -240,7 +240,7 @@
     dest: "/usr/local/sbin/"
     group: root
     owner: root
-    mode: 0700
+    mode: "0700"
     backup: true
   with_items:
     - create_es_snapshot.py.j2
@@ -271,7 +271,7 @@
     dest: "/etc/monit/conf.d/elasticsearch"
     group: root
     owner: root
-    mode: 0640
+    mode: "0640"
   notify: reload monit
   tags: monit
 
@@ -281,7 +281,7 @@
     dest: "/usr/local/sbin/delete_older_es_logs.sh"
     group: root
     owner: root
-    mode: 0700
+    mode: "0700"
     backup: true
   when: elasticsearch_delete_old_logs|bool
   tags:
