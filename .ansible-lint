@@ -19,6 +19,8 @@ skip_list:
   # run_once is unreliable under the free strategy, which run-once[play]
   # flags on any play that uses it.
   - run-once[task]
+  # Whitespace style only. It never catches a real bug (jinja[invalid] does that).
+  - jinja[spacing]
 
 # Galaxy roles and collections are installed by `manage-commcare-cloud install`.
 offline: true
