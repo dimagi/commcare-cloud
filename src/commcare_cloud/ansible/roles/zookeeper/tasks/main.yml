@@ -59,9 +59,6 @@
   when: zookeeper_version >= "3.7.1"
   notify: Restart ZooKeeper
 
-#- name: Set permissions to Zookeeper folder
-#  file: path=/opt/zookeeper-{{ zookeeper_version }} owner=root group=root recurse=yes follow=no
-
 - name: Create Zookeeper required directory
   ansible.builtin.file:
     path: "{{ item }}"

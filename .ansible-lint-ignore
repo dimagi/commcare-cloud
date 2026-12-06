@@ -167,7 +167,6 @@ src/commcare_cloud/ansible/roles/commcarehq/tasks/main.yml name[casing] skip
 src/commcare_cloud/ansible/roles/commcarehq/tasks/main.yml name[missing] skip
 src/commcare_cloud/ansible/roles/commcarehq/tasks/main.yml no-free-form skip
 src/commcare_cloud/ansible/roles/commcarehq/tasks/main.yml var-naming[no-role-prefix] skip
-src/commcare_cloud/ansible/roles/commcarehq/tasks/main.yml yaml[comments] skip
 src/commcare_cloud/ansible/roles/commcarehq/tasks/main.yml yaml[indentation] skip
 src/commcare_cloud/ansible/roles/commcarehq/tasks/management_commands.yml jinja[spacing] skip
 src/commcare_cloud/ansible/roles/commcarehq/tasks/management_commands.yml name[casing] skip
@@ -441,7 +440,6 @@ src/commcare_cloud/ansible/roles/ufw/tasks/proxy_ufw.yml no-free-form skip
 src/commcare_cloud/ansible/roles/zookeeper/tasks/main.yml name[casing] skip
 src/commcare_cloud/ansible/roles/zookeeper/tasks/main.yml no-free-form skip
 src/commcare_cloud/ansible/roles/zookeeper/tasks/main.yml risky-file-permissions skip
-src/commcare_cloud/ansible/roles/zookeeper/tasks/main.yml yaml[comments] skip
 src/commcare_cloud/ansible/rollback_formplayer.yml name[missing] skip
 src/commcare_cloud/ansible/rollback_formplayer.yml name[play] skip
 src/commcare_cloud/ansible/rollback_formplayer.yml yaml[indentation] skip

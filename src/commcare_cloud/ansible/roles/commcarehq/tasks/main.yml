@@ -1,13 +1,3 @@
-# If "pull CommCare HQ source" fails with any of these messages
-# - fatal: destination path '/home/cchq/www/dev/code_root' already exists and is not an empty directory.
-# - /home/cchq/www/dev/code_root/.git: Permission denied
-# Uncomment these lines
-#- name: delete staticfiles
-#  become: yes
-#  file:
-#    path: "{{ code_home }}"
-#    state: absent
-
 - ansible.builtin.import_tasks: www_log_dir.yml
   tags: logging
 
