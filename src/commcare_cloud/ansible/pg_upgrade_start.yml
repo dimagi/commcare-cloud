@@ -67,7 +67,7 @@
       register: monit_result
       failed_when: monit_result.failed and 'process not presently configured with monit' not in monit_result.msg
 
-    - name: Ensure v{{ new_version }} stopped
+    - name: Stop new version (v{{ new_version }})
       ansible.builtin.service:
         name: "postgresql@{{ new_version}}-main"
         state: stopped

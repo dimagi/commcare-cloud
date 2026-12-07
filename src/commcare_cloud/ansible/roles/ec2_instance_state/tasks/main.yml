@@ -16,7 +16,7 @@
          | map(attribute='inventory_hostname')
          | list }}
 
-- name: "Run EC2 {{ ec2_instance_state_command }} on the play's instances"
+- name: "Run on the play's EC2 instances: {{ ec2_instance_state_command }}"
   run_once: true
   delegate_to: localhost
   become: false

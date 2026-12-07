@@ -1,5 +1,5 @@
 ---
-- name: Create {{ encrypted_tmp }} to use for as tmp directory.
+- name: Create encrypted tmp directory {{ encrypted_tmp }}
   become: true
   ansible.builtin.file:
     path: "{{ encrypted_tmp }}"

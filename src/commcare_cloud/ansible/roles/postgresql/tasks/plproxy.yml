@@ -1,4 +1,4 @@
-- name: "Create plproxy extension for {{ item.name }} on {{ item.host }}"
+- name: Create plproxy extension in {{ item.name }}
   become: true
   become_user: postgres
   vars:

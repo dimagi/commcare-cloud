@@ -1,4 +1,4 @@
-- name: "{{ desired_action|capitalize }} Kafka"
+- name: Kafka service {{ desired_state }}
   become: true
   hosts: kafka
   tasks:
@@ -10,7 +10,7 @@
     - start_kafka
     - stop_kafka
 
-- name: "{{ desired_action|capitalize }} Zookeeper"
+- name: Zookeeper service {{ desired_state }}
   become: true
   hosts: zookeeper
   tasks:

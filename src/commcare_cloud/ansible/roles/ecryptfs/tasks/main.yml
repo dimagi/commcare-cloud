@@ -80,7 +80,7 @@
         - mount-ecryptfs
         - after-reboot
 
-    - name: "Create {{ encrypted_root }}/blobdb directory for setups that do not use NFS"
+    - name: Create blobdb directory for setups that do not use NFS, in {{ encrypted_root }}
       become: true
       when: not shared_drive_enabled|bool
       ansible.builtin.file:

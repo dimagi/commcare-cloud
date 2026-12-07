@@ -1,7 +1,7 @@
 ---
 - when: root_encryption_mode == 'ecryptfs'
   block:
-    - name: Check for already mounted encrypted {{ dir_path }} drive
+    - name: Check for encrypted drive mounted at {{ dir_path }}
       ansible.builtin.command: grep '{{ dir_path }} ecryptfs' /etc/mtab
       register: mtab_contents
       failed_when: false
@@ -34,7 +34,7 @@
         - mount-ecryptfs
         - after-reboot
 
-    - name: Mount {{ dir_path }} drive  # noqa: command-instead-of-module
+    - name: Mount encrypted drive at {{ dir_path }}  # noqa: command-instead-of-module
       # command-instead-of-module: the `mount` module would persist the ecryptfs
       # passphrase to /etc/fstab (undesired), and it doesn't fit the keyring-
       # dependent same-path overlay mount

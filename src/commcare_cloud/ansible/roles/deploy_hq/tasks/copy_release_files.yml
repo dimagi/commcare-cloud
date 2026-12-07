@@ -1,15 +1,15 @@
-- name: Check if {{ item }} directory exists in previous release
+- name: Check previous release for directory {{ item }}
   ansible.builtin.stat:
     path: '{{ code_home }}/{{ item }}'
   register: src_directory
 
-- name: Create {{ item }} directory
+- name: Create directory {{ item }}
   ansible.builtin.file:
     path: "{{ code_source }}/{{ item }}"
     state: directory
     mode: "0755"
 
-- name: Copy {{ item }} from previous release
+- name: Copy from previous release {{ item }}
   ansible.builtin.copy:
     src: "{{ code_home }}/{{ item }}/"
     dest: "{{ code_source }}/{{ item }}/"
