@@ -35,7 +35,8 @@
 
     - ansible.builtin.service_facts:
 
-    - ansible.builtin.assert:
+    - name: Check that PostgreSQL services are stopped
+      ansible.builtin.assert:
         that: force|default('no') == 'yes' or item not in ansible_facts.services or ansible_facts.services.get(item).state == 'stopped'
         msg: |
           {{ item }} is running. This is an unexpected state.
@@ -55,7 +56,8 @@
 
     - ansible.builtin.service_facts:
 
-    - ansible.builtin.assert:
+    - name: Check that the new version is running
+      ansible.builtin.assert:
         that: ansible_facts.services.get(new_version_service).state == 'running'
         msg: |
           {{ new_version_service }} is not running. Check log files for the issue.
@@ -81,7 +83,8 @@
 
     - ansible.builtin.service_facts:
 
-    - ansible.builtin.assert:
+    - name: Check that the new version is running on standbys
+      ansible.builtin.assert:
         that: ansible_facts.services.get(new_version_service).state == 'running'
         msg: |
           {{ new_version_service }} is not running. Check log files for the issue.

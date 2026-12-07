@@ -10,7 +10,8 @@
   become_user: cchq
   gather_facts: false
   tasks:
-  - ansible.builtin.command:
+  - name: Run manage.py check --deploy
+    ansible.builtin.command:
       cmd: ./manage.py check --deploy
       chdir: '{{ code_home }}'
     register: deploy_check
@@ -26,7 +27,8 @@
     when: deploy_check.rc or deploy_check.stderr_lines
     failed_when: deploy_check.rc
 
-  - ansible.builtin.command:
+  - name: Run manage.py check --deploy -t database
+    ansible.builtin.command:
       cmd: ./manage.py check --deploy -t database
       chdir: '{{ code_home }}'
     register: database_check

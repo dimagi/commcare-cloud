@@ -227,7 +227,7 @@
       when: item.target_host == inventory_hostname
       register: result
       tags: status
-    - name: All subscriber status
+    - name: All subscriber rows
       ansible.builtin.debug:
         msg: "{{ result.results | reject(\"skipped\") | map(attribute=\"query_result\")  | first | map(attribute=\"count\") | first }}"
       when: result.results | reject("skipped") | map(attribute="query_result") | list

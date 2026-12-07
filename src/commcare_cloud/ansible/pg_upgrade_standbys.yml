@@ -37,7 +37,8 @@
 
     - ansible.builtin.service_facts:
 
-    - ansible.builtin.assert:
+    - name: Check that PostgreSQL services are stopped
+      ansible.builtin.assert:
         that: force|default('no') == 'yes' or item not in ansible_facts.services or ansible_facts.services.get(item).state == 'stopped'
         msg: "{{ item }} is running. It may be too late to use this playbook. To try anyway run with '-e force=yes'"
       loop:

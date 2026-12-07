@@ -29,7 +29,8 @@
 
     - ansible.builtin.service_facts:
 
-    - ansible.builtin.assert:
+    - name: Check that the new version is stopped
+      ansible.builtin.assert:
         that: new_version_service not in ansible_facts.services or ansible_facts.services.get(new_version_service).state == 'stopped'
         msg: "{{ new_version_service }} is running. Rollback is not possible."
 
@@ -40,7 +41,8 @@
       register: pg_control
       check_mode: false
 
-    - ansible.builtin.assert:
+    - name: Check that pg_control.old exists
+      ansible.builtin.assert:
         that: "pg_control.stat.exists"
         msg: "pg_control.old does not exist for version specified. Is v{{ old_version }} cluster already rolled back?"
 

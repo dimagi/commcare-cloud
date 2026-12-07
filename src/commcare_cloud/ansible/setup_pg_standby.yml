@@ -11,7 +11,8 @@
   vars_files:
     - roles/postgresql_base/defaults/main.yml
   tasks:
-    - ansible.builtin.assert:
+    - name: Check that hot_standby_master is set
+      ansible.builtin.assert:
         that:
           - "hot_standby_master is defined"
         msg: "Standby node ('{{ standby }}') provided does not have 'hot_standby_master var set. Are you sure it's the right node?"
@@ -20,7 +21,8 @@
         path: "{{ postgresql_recovery_conf }}"
       register: recovery_file
 
-    - ansible.builtin.assert:
+    - name: Check that the node isn't already a standby
+      ansible.builtin.assert:
         that:
           - "force|default('no') == 'yes' or recovery_file.stat.exists == False"
         msg: "Standby node ('{{ standby }}') already has a 'recovery.conf' file. Run with '-e force=yes' to proceed anyway"
@@ -78,7 +80,7 @@
       with_items: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
       when: not ansible_check_mode
 
-    - name: Check sync status
+    - name: Wait for sync to finish
       ansible.builtin.async_status:
         jid: "{{ async_results.ansible_job_id }}"
       register: async_poll_results

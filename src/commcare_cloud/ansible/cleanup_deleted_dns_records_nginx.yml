@@ -4,7 +4,8 @@
     - proxy_b3
   become: true
   tasks:
-    - ansible.builtin.include_role:
+    - name: Remove nginx sites
+      ansible.builtin.include_role:
         name: nginx
         tasks_from: set_site_present
       vars:

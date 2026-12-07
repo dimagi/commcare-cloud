@@ -41,15 +41,18 @@
       check_mode: false
       when: kafka_version is version('3.0', '>=')
 
-    - ansible.builtin.set_fact:
+    - name: List topics to delete (Kafka 0.9 or older)
+      ansible.builtin.set_fact:
         topics_for_delete: "{{ topics_result_0_9.stdout_lines | difference(kafka_internal_topics) }}"
       when: kafka_version is version('0.9', '<=')
 
-    - ansible.builtin.set_fact:
+    - name: List topics to delete (Kafka 1.x and 2.x)
+      ansible.builtin.set_fact:
         topics_for_delete: "{{ topics_result_1_to_3.stdout_lines }}"
       when: (kafka_version is version('0.9', '>')) and (kafka_version is version('3.0', '<'))
 
-    - ansible.builtin.set_fact:
+    - name: List topics to delete (Kafka 3.0 or newer)
+      ansible.builtin.set_fact:
         topics_for_delete: "{{ topics_result_3_0.stdout_lines }}"
       when: kafka_version is version('3.0', '>=')
 

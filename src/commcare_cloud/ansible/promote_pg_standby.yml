@@ -12,7 +12,8 @@
         path: "{{ postgresql_recovery_conf }}"
       register: recovery_file
 
-    - ansible.builtin.assert:
+    - name: Check that the node is a standby
+      ansible.builtin.assert:
         that:
           - "recovery_file.stat.exists"
         msg: "Standby node ('{{ standby }}') does not have a recovery.conf file. Are you sure it's a standby node?"
