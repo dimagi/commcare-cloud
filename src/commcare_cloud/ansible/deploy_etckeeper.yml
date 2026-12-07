@@ -9,7 +9,7 @@
     - name: Install EtcKeeper
       ansible.builtin.apt:
         name: etckeeper
-        state: latest
+        state: present
         update_cache: true
 
     - name: Config git for /etc

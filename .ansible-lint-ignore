@@ -7,7 +7,6 @@
 # Violations that predate the upgrade to ansible-lint 26. Each line is
 # `<path> <rule> skip`, so a file listed here may have any number of
 # violations of that rule. Fix them, then regenerate this file.
-src/commcare_cloud/ansible/deploy_etckeeper.yml package-latest skip
 src/commcare_cloud/ansible/group_vars/all.yml var-naming[pattern] skip
 src/commcare_cloud/ansible/roles/bootstrap-users/defaults/main.yml var-naming[pattern] skip
 src/commcare_cloud/ansible/roles/nginx/defaults/main.yml var-naming[pattern] skip
