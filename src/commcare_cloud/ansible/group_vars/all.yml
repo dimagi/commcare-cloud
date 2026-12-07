@@ -109,15 +109,14 @@ show_maintenance_updates_on_deploy: true
 
 # These UPPER_CASE names are a public per-environment config interface:
 # deployments set them and templates (localsettings.py.j2, ...) read them, so
-# renaming to lowercase would break existing deployments. var-naming for this
-# file is kept in .ansible-lint-ignore (it can't be suppressed inline in a vars file).
-ALTERNATE_HOSTS: []
-REDIS_BROKER_DB: '0'
-REDIS_BROKER_PORT: '6379'
-BROKER_URL: "redis://{{ REDIS_BROKER_HOST }}:{{ REDIS_BROKER_PORT }}/{{ REDIS_BROKER_DB }}"
-DROPBOX_APP_NAME: 'CommCareHQFiles'
-ELASTICSEARCH_PORT: 9200
-TWO_FACTOR_GATEWAY_ENABLED: false
+# renaming to lowercase would break existing deployments.
+ALTERNATE_HOSTS: []  # noqa: var-naming[pattern]
+REDIS_BROKER_DB: '0'  # noqa: var-naming[pattern]
+REDIS_BROKER_PORT: '6379'  # noqa: var-naming[pattern]
+BROKER_URL: "redis://{{ REDIS_BROKER_HOST }}:{{ REDIS_BROKER_PORT }}/{{ REDIS_BROKER_DB }}"  # noqa: var-naming[pattern]
+DROPBOX_APP_NAME: 'CommCareHQFiles'  # noqa: var-naming[pattern]
+ELASTICSEARCH_PORT: 9200  # noqa: var-naming[pattern]
+TWO_FACTOR_GATEWAY_ENABLED: false  # noqa: var-naming[pattern]
 internal_domain_name: null
 # To enable Local ES snapshot override with repository location
 es_local_repo: false
