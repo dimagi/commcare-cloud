@@ -21,11 +21,18 @@
         {% endfor -%}
         Enter your selection
     register: rollback_release
-    failed_when: rollback_release.user_input not in available_releases
+    when: formplayer_rollback_release is not defined
 
   - name: "Distribute selected release to play hosts"
     ansible.builtin.set_fact:
-      selected_release: '{{ hostvars[ansible_play_hosts[0]].rollback_release.user_input }}'
+      selected_release: >-
+        {{ formplayer_rollback_release if formplayer_rollback_release is defined
+           else hostvars[ansible_play_hosts[0]].rollback_release.user_input }}
+
+  - name: Check that the selected release exists
+    ansible.builtin.assert:
+      that: selected_release in available_releases
+      fail_msg: "{{ selected_release }} is not one of {{ available_releases }}"
 
   - name: Rollback
     ansible.builtin.file:
