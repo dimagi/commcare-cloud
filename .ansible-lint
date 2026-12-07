@@ -21,6 +21,8 @@ skip_list:
   - run-once[task]
   # Whitespace style only. It never catches a real bug (jinja[invalid] does that).
   - jinja[spacing]
+  # Cosmetic, and renaming a handler means updating every notify: of it.
+  - name[casing]
 
 # Galaxy roles and collections are installed by `manage-commcare-cloud install`.
 offline: true
