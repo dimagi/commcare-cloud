@@ -97,6 +97,7 @@
       ansible.builtin.template:
         src: roles/postgresql_base/templates/recovery.conf.j2
         dest: "/opt/data/postgresql/{{ old_version }}/main/recovery.conf"
+        mode: "0600"
 
     # Each line of the block is one setting; a line break would split it.
     # yamllint disable rule:line-length
@@ -117,6 +118,7 @@
       ansible.builtin.file:
         path: "/opt/data/postgresql/{{ new_version }}/main/standby.signal"
         state: touch
+        mode: "0644"
 
     - ansible.builtin.pause:
         seconds: 0

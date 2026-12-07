@@ -6,6 +6,7 @@
     force: true
     owner: dd-agent
     group: dd-agent
+    mode: "0644"
   notify: restart datadog
   when: item.enabled
   loop: "{{ datadog_custom_integrations }}"

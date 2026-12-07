@@ -97,6 +97,9 @@
       ansible.builtin.template:
         src: roles/postgresql_base/templates/recovery.conf.j2
         dest: "{{ postgresql_recovery_conf }}"
+        owner: postgres
+        group: postgres
+        mode: "0600"
       when: postgresql_version is version('12', '<')
 
     # Each line of the block is one setting; a line break would split it.

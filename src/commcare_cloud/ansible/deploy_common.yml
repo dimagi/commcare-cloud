@@ -135,6 +135,7 @@
       dest: /etc/resolvconf/resolv.conf.d/base
       line: 'nameserver {{ item }}'
       create: true
+      mode: "0644"
     with_items: "{{ nameservers }}"
     when: nameservers is defined
     tags:

@@ -36,6 +36,7 @@
     ansible.builtin.file:
       path: "{{ encrypted_root }}/ansible-test"
       state: touch
+      mode: "0644"
     register: opt_data_readable
     tags:
     - opt_data
@@ -67,6 +68,7 @@
     ansible.builtin.file:
       path: /home/cchq/ansible-test
       state: touch
+      mode: "0644"
     register: home_cchq_readable
     tags:
     - home_cchq

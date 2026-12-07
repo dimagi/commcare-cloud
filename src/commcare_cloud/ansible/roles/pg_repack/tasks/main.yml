@@ -24,6 +24,7 @@
     ansible.builtin.get_url:
       url: "{{ pg_repack_source }}"
       dest: /tmp/pg_repack.zip
+      mode: "0644"
 
   - name: Unzip pg_repack
     ansible.builtin.unarchive:

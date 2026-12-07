@@ -42,6 +42,7 @@
       ansible.builtin.file:
         path: /etc/letsencrypt/
         state: directory
+        mode: "0755"
       when: not stat_result.stat.exists
 
     - name: Check that /etc/letsencrypt/cli.ini exists
@@ -53,6 +54,7 @@
       ansible.builtin.file:
         path: /etc/letsencrypt/cli.ini
         state: touch
+        mode: "0644"
       when: not stat_result.stat.exists
 
     - name: Update cerbot to use alternate root chain
@@ -75,6 +77,7 @@
         dest: '/var/www/letsencrypt/.well-known/acme-challenge/test.txt'
         owner: www-data
         group: www-data
+        mode: "0644"
       ignore_errors: '{{ ansible_check_mode }}'
 
     - name: Check that a test page returns a status 200

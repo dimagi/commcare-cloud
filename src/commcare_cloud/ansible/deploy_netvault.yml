@@ -7,6 +7,7 @@
       ansible.builtin.get_url:
         url: "{{ secrets.NETVAULT_URL }}"
         dest: /tmp/netvault.tar.gz
+        mode: "0644"
 
     - name: "Unarchive Netvault"
       ansible.builtin.unarchive:

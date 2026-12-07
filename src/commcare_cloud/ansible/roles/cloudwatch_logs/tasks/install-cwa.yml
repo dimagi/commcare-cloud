@@ -16,11 +16,13 @@
   ansible.builtin.get_url:
     url: "{{ aws_cwa_deb_sig_url }}"
     dest: "{{ aws_cwa_temp_path }}/cwa.deb.sig"
+    mode: "0644"
 
 - name: get cwa agent deb
   ansible.builtin.get_url:
     url: "{{ aws_cwa_deb_url }}"
     dest: "{{ aws_cwa_temp_path }}/cwa.deb"
+    mode: "0644"
 
 - name: verify aws cwa package signature
   ansible.builtin.command: gpg --verify cwa.deb.sig cwa.deb

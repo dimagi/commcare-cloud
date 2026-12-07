@@ -11,6 +11,7 @@
   ansible.builtin.get_url:
     url: https://github.com/markokr/pghashlib/archive/master.zip
     dest: /tmp/pghashlib.zip
+    mode: "0644"
   when: not hashlib_stat.stat.exists
   tags: pghashlib
 

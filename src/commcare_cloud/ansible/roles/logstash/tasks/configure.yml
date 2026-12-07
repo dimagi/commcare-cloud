@@ -5,6 +5,7 @@
   ansible.builtin.template:
     src: "{{ item }}.j2"
     dest: "/etc/logstash/conf.d/{{ item }}"
+    mode: "0644"
   with_items:
     - 01-inputs.conf
     - 10-filters.conf

@@ -16,6 +16,7 @@
     url: "{{ haproxy_hatop_download_url }}"
     dest: "{{ haproxy_hatop_download_path }}"
     validate_certs: "{{ haproxy_hatop_download_validate_certs }}"
+    mode: "0644"
   register: fetch_url
   until: fetch_url is success
   retries: 3
