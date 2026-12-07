@@ -72,6 +72,10 @@ def main():
 
     # ansible-lint leaves violations already skipped in the ignore file out of
     # the one it generates, so generate it against an empty ignore file.
+    # It only writes the file when it finds violations, so remove the old one
+    # first, or entries that no longer match would be kept.
+    if os.path.exists(IGNORE_FILE):
+        os.remove(IGNORE_FILE)
     with tempfile.NamedTemporaryFile() as empty:
         sys.argv = ["ansible-lint", "--ignore-file", empty.name, *args]
         try:
@@ -86,6 +90,8 @@ def skip_ignored():
     Without it, ansible-lint lists each ignored violation as a warning (and,
     in GitHub Actions, as an annotation), thousands of them.
     """
+    if not os.path.exists(IGNORE_FILE):
+        return  # no violations
     with open(IGNORE_FILE) as fh:
         entries = [line.split() for line in fh if line.split('#')[0].strip()]
     with open(IGNORE_FILE, "w") as fh:
