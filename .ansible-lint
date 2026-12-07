@@ -28,6 +28,9 @@ skip_list:
   # would otherwise be unclear (ansible-lint will not remind you).
   - name[missing]
   - name[play]
+  # Role variables predate the rule, and many are environment config keys.
+  # Prefixing only new ones would leave each role with mixed names.
+  - var-naming[no-role-prefix]
 
 # Galaxy roles and collections are installed by `manage-commcare-cloud install`.
 offline: true
