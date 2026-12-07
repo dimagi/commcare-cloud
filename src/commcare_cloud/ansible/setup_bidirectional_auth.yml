@@ -16,9 +16,9 @@
   hosts:
     - "{{ hostA }}"
   vars:
-    hostTo: "{{ hostB }}"
-    userTo: "{{ usernameB }}"
-    userFrom: "{{ usernameA }}"
+    host_to: "{{ hostB }}"
+    user_to: "{{ usernameB }}"
+    user_from: "{{ usernameA }}"
     state: "{{ 'present' if action == 'add' else 'absent' }}"
   tasks:
     - ansible.builtin.import_tasks: roles/setup_auth_keys.yml
@@ -28,9 +28,9 @@
   hosts:
     - "{{ hostB }}"
   vars:
-    hostTo: "{{ hostA }}"
-    userTo: "{{ usernameA }}"
-    userFrom: "{{ usernameB }}"
+    host_to: "{{ hostA }}"
+    user_to: "{{ usernameA }}"
+    user_from: "{{ usernameB }}"
     state: "{{ 'present' if action == 'add' else 'absent' }}"
   tasks:
     - ansible.builtin.import_tasks: roles/setup_auth_keys.yml

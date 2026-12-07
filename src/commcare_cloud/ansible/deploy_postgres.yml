@@ -62,9 +62,9 @@
   hosts:
     - postgresql
   vars:
-    userFrom: postgres
-    hostTo: "{{ hot_standby_server }}"
-    userTo: postgres
+    user_from: postgres
+    host_to: "{{ hot_standby_server }}"
+    user_to: postgres
     state: 'present'
   tasks:
     - ansible.builtin.import_tasks: roles/setup_auth_keys.yml
