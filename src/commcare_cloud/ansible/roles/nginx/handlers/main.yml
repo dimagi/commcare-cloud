@@ -4,4 +4,7 @@
 
 - name: quick start nginx
   become: true
-  ansible.builtin.service: name=nginx state=started enabled=yes
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true

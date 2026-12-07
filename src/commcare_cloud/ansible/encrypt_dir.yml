@@ -13,7 +13,9 @@
 
     - name: Install ecryptfs-utils
       become: true
-      ansible.builtin.apt: name=ecryptfs-utils state=present
+      ansible.builtin.apt:
+        name: ecryptfs-utils
+        state: present
       # Do not install ecryptfs utils if already mounted. This should trigger alarm
       # bells if something causes a false positive result on checking for encrypted
       # volume is already mounted.

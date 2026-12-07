@@ -2,7 +2,9 @@
 
 - name: Format block storage volume
   become: true
-  community.general.filesystem: fstype="{{ datavol_fstype }}" dev="{{ datavol_device1 }}"
+  community.general.filesystem:
+    fstype: "{{ datavol_fstype }}"
+    dev: "{{ datavol_device1 }}"
   when: datavol_device is defined
 
 - name: Mount block storage volume
@@ -31,7 +33,9 @@
 
     - name: Install ecryptfs-utils
       become: true
-      ansible.builtin.apt: name=ecryptfs-utils state=present
+      ansible.builtin.apt:
+        name: ecryptfs-utils
+        state: present
       # Do not install ecryptfs utils if already mounted. This should trigger alarm
       # bells if something causes a false positive result on checking for encrypted
       # volume is already mounted.
@@ -39,7 +43,12 @@
 
     - name: Create encrypted drive root directory
       become: true
-      ansible.builtin.file: path="{{ encrypted_root }}" owner=root group=root mode=0755 state=directory
+      ansible.builtin.file:
+        path: "{{ encrypted_root }}"
+        owner: root
+        group: root
+        mode: "0755"
+        state: directory
       tags:
         - mount-ecryptfs
         - after-reboot
@@ -74,7 +83,12 @@
     - name: "Create {{ encrypted_root }}/blobdb directory for setups that do not use NFS"
       become: true
       when: not shared_drive_enabled|bool
-      ansible.builtin.file: path="{{ encrypted_root }}/blobdb" owner=nobody group="{{ shared_dir_gid }}" mode=0775 state=directory
+      ansible.builtin.file:
+        path: "{{ encrypted_root }}/blobdb"
+        owner: nobody
+        group: "{{ shared_dir_gid }}"
+        mode: "0775"
+        state: directory
       tags:
         - ecryptfs-blobdb
 
@@ -93,7 +107,10 @@
     - name: Create blob DB symlink (cchq looks for it in the shared drive)
       become: true
       when: not shared_drive_enabled|bool
-      ansible.builtin.file: src="{{ encrypted_root }}/blobdb" dest="{{ shared_data_dir }}/blobdb" state=link
+      ansible.builtin.file:
+        src: "{{ encrypted_root }}/blobdb"
+        dest: "{{ shared_data_dir }}/blobdb"
+        state: link
       tags:
         - ecryptfs-blobdb
 

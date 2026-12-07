@@ -1,3 +1,5 @@
 ---
 - name: restart apache2
-  ansible.builtin.service: name=apache2 state=restarted
+  ansible.builtin.service:
+    name: apache2
+    state: restarted

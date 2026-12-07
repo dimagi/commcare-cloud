@@ -56,7 +56,8 @@
 
         - ansible.builtin.set_fact:
             dry_run_output: {"command": "{{ rsync_command|replace('\n', ' ') }}", "truncated_output": "{{ rsync_dry_run.stdout_lines[-50:] }}"}
-        - ansible.builtin.debug: var=dry_run_output
+        - ansible.builtin.debug:
+            var: dry_run_output
 
     # Each line of the prompt is a command to copy and run.
     # yamllint disable rule:line-length

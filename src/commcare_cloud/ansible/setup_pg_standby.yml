@@ -87,7 +87,8 @@
       delay: 300
       when: not ansible_check_mode
 
-    - ansible.builtin.debug: var=async_poll_results
+    - ansible.builtin.debug:
+        var: async_poll_results
       when: not ansible_check_mode
 
     - name: create "recovery.conf" (<v12)

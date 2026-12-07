@@ -89,7 +89,9 @@
   notify: restart datadog
 
 - name: Make sure datadog agent is started
-  ansible.builtin.service: name=datadog-agent state=started
+  ansible.builtin.service:
+    name: datadog-agent
+    state: started
   tags:
     - after-reboot
 

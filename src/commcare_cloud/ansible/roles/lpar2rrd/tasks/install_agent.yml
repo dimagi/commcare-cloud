@@ -6,13 +6,14 @@
 
 - name: Download deb package
   ansible.builtin.get_url:
-    url="https://www.lpar2rrd.com/agent/lpar2rrd-agent_{{ lpar2rrd_agent_version }}_all.deb"
-    dest="/home/{{ ansible_env.USER }}/lpar2rrd-agent_{{ lpar2rrd_agent_version }}_all.deb"
+    url: "https://www.lpar2rrd.com/agent/lpar2rrd-agent_{{ lpar2rrd_agent_version }}_all.deb"
+    dest: "/home/{{ ansible_env.USER }}/lpar2rrd-agent_{{ lpar2rrd_agent_version }}_all.deb"
   when: lpar2rrd_check_deb.rc == 1
   ignore_errors: '{{ ansible_check_mode }}'
 
 - name: Install lpar2rrd OS agent
-  ansible.builtin.apt: deb="/home/{{ ansible_env.USER }}/lpar2rrd-agent_{{ lpar2rrd_agent_version }}_all.deb"
+  ansible.builtin.apt:
+    deb: "/home/{{ ansible_env.USER }}/lpar2rrd-agent_{{ lpar2rrd_agent_version }}_all.deb"
   when: lpar2rrd_check_deb.rc == 1
   ignore_errors: '{{ ansible_check_mode }}'
 

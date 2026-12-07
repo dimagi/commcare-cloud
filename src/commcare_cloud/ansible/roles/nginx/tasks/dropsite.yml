@@ -5,7 +5,9 @@
 
 - name: Drop site configuration
   become: true
-  ansible.builtin.file: path=/etc/nginx/{{ item.0 }}/{{ item.1.server.file_name }} state=absent
+  ansible.builtin.file:
+    path: "/etc/nginx/{{ item.0 }}/{{ item.1.server.file_name }}"
+    state: absent
   with_nested:
     - [sites-available, sites-enabled]
     # works with either vars from site_config or just file_name

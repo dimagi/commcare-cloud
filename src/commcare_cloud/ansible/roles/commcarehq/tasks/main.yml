@@ -76,7 +76,8 @@
   tags: services
 
 - name: check for existing release (via localsettings.py)
-  ansible.builtin.stat: path="{{ code_home }}/localsettings.py"
+  ansible.builtin.stat:
+    path: "{{ code_home }}/localsettings.py"
   register: current_localsettings
 
 - name: allow git file transport

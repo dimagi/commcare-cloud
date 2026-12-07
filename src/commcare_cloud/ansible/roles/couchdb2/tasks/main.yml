@@ -3,9 +3,13 @@
   when: couchdb_version != couchdb_version_current and couchdb_version_current != "none"
   block:
     - name: Stop monit
-      ansible.builtin.service: name=monit state=stopped
+      ansible.builtin.service:
+        name: monit
+        state: stopped
     - name: Stop couchdb2
-      ansible.builtin.service: name={{ couchdb_service_name }} state=stopped
+      ansible.builtin.service:
+        name: "{{ couchdb_service_name }}"
+        state: stopped
     - name: Kill pending couchdb2 processes
       ansible.builtin.shell: |
         pkill beam.smp

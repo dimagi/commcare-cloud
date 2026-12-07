@@ -4,7 +4,8 @@
 # basis. Most machines should not have swap.
 
 - name: Check if swap file exists
-  ansible.builtin.stat: path=/swapfile
+  ansible.builtin.stat:
+    path: /swapfile
   register: swapfile
   changed_when: false
   failed_when: false
@@ -19,7 +20,10 @@
 
 - name: Set swap file mode
   become: true
-  ansible.builtin.file: path=/swapfile state=file mode=600
+  ansible.builtin.file:
+    path: /swapfile
+    state: file
+    mode: "600"
   when: swap_size is defined and not swapfile.stat.exists
   tags: swap
 
@@ -72,6 +76,8 @@
 
 - name: Remove swap file
   become: true
-  ansible.builtin.file: path=/swapfile state=absent
+  ansible.builtin.file:
+    path: /swapfile
+    state: absent
   when: swap_size is not defined and swapfile.stat.exists
   tags: swap

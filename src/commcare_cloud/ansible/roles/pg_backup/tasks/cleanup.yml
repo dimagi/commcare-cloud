@@ -10,7 +10,8 @@
   when: "'pg_backup' not in group_names"
 
 - name: Backup directory exists
-  ansible.builtin.debug: msg="WARNING PostgreSQL backup directory {{ postgresql_backup_dir }} is present in this machine."
+  ansible.builtin.debug:
+    msg: "WARNING PostgreSQL backup directory {{ postgresql_backup_dir }} is present in this machine."
   when: "'pg_backup' not in group_names and backup_dir.stat.exists"
 
 # not triggering cleanup task when 'postgres_backup_hourly' is set to false since it will clear all postgres cron tasks

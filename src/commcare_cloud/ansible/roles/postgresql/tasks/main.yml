@@ -8,7 +8,9 @@
   tags: pghashlib
 
 - name: Download pghashlib
-  ansible.builtin.get_url: url=https://github.com/markokr/pghashlib/archive/master.zip dest=/tmp/pghashlib.zip
+  ansible.builtin.get_url:
+    url: https://github.com/markokr/pghashlib/archive/master.zip
+    dest: /tmp/pghashlib.zip
   when: not hashlib_stat.stat.exists
   tags: pghashlib
 

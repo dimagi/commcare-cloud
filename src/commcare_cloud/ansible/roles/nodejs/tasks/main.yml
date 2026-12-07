@@ -25,7 +25,9 @@
     executable: /bin/bash
 
 - name: Install nodejs packages
-  ansible.builtin.apt: name="nodejs" state=present
+  ansible.builtin.apt:
+    name: nodejs
+    state: present
   become: true
 
 - name: Set NPM registry
@@ -33,7 +35,11 @@
   become: true
 
 - name: Install npm items
-  community.general.npm: name="{{ item.name }}" version="{{ item.version }}" state=present global=yes
+  community.general.npm:
+    name: "{{ item.name }}"
+    version: "{{ item.version }}"
+    state: present
+    global: true
   become: true
   with_items:
     - {name: 'n', version: '10.2.0'}
@@ -52,7 +58,11 @@
     - npm
 
 - name: Install correct npm version
-  community.general.npm: name="{{ item.name }}" version="{{ item.version }}" state=present global=yes
+  community.general.npm:
+    name: "{{ item.name }}"
+    version: "{{ item.version }}"
+    state: present
+    global: true
   become: true
   with_items:
     - {name: 'npm', version: '11.6.*'}

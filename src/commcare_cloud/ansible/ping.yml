@@ -7,7 +7,8 @@
       port: 22
       timeout: 5
     with_items: "{{ groups['all'] }}"
-  - ansible.builtin.debug: msg=ok
+  - ansible.builtin.debug:
+      msg: ok
 
 - hosts:
   - proxy
@@ -100,7 +101,9 @@
   - elasticsearch
   tasks:
   - name: Get ES status
-    ansible.builtin.uri: url="http://{{ inventory_hostname }}:9200/_cluster/health" return_content=yes
+    ansible.builtin.uri:
+      url: "http://{{ inventory_hostname }}:9200/_cluster/health"
+      return_content: true
     register: es_status
     when: inventory_hostname == groups.elasticsearch.0
   - name: Check ES status

@@ -1,5 +1,7 @@
 - name: install monit
-  ansible.builtin.apt: name=monit state=present
+  ansible.builtin.apt:
+    name: monit
+    state: present
   become: true
 
 - name: monit config
@@ -15,7 +17,10 @@
 
 - name: start monit
   become: true
-  ansible.builtin.service: name="monit" state=started enabled=no
+  ansible.builtin.service:
+    name: monit
+    state: started
+    enabled: false
   tags:
     - monit
     - after-reboot

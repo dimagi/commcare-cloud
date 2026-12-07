@@ -6,10 +6,17 @@
   when: elasticsearch_version is version('7.0.0', '>=')
 
 - name: Downloads Directory
-  ansible.builtin.file: path="/home/{{ cchq_user }}/downloads/" state=directory mode=0755
+  ansible.builtin.file:
+    path: "/home/{{ cchq_user }}/downloads/"
+    state: directory
+    mode: "0755"
 
 - name: Create elasticsearch user
-  ansible.builtin.user: name=elasticsearch createhome=no password=no state=present
+  ansible.builtin.user:
+    name: elasticsearch
+    createhome: false
+    password: "no"
+    state: present
 
 - name: "Tune vm.max_map_count"
   ansible.builtin.lineinfile:
@@ -161,7 +168,10 @@
 
 - name: Start Elasticsearch
   become: true
-  ansible.builtin.service: name=elasticsearch state=started  enabled=yes
+  ansible.builtin.service:
+    name: elasticsearch
+    state: started
+    enabled: true
   register: result
   failed_when: (result.state is defined) and (result.state != "started")
   tags: after-reboot
@@ -169,7 +179,9 @@
 - name: Restart Elasticsearch  # noqa: no-handler
   # no-handler: restart is ordered within this play, not a deferred handler
   become: true
-  ansible.builtin.service: name=elasticsearch state=restarted
+  ansible.builtin.service:
+    name: elasticsearch
+    state: restarted
   when:
     - elasticsearch_restart_on_config_change | bool
     - copy_elasticsearch_conf_result.changed or copy_elasticsearch_logging_result.changed

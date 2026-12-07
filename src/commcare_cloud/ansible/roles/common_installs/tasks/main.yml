@@ -1,14 +1,19 @@
 ---
 
 - name: Add PostgreSQL apt key
-  ansible.builtin.apt_key: url=https://www.postgresql.org/media/keys/ACCC4CF8.asc state=present
+  ansible.builtin.apt_key:
+    url: https://www.postgresql.org/media/keys/ACCC4CF8.asc
+    state: present
 
 - name: Add PostgreSQL apt repository
-  ansible.builtin.apt_repository: repo='deb http://apt.postgresql.org/pub/repos/apt/ {{ ansible_lsb.codename }}-pgdg main' state=present
+  ansible.builtin.apt_repository:
+    repo: "deb http://apt.postgresql.org/pub/repos/apt/ {{ ansible_lsb.codename }}-pgdg main"
+    state: present
   register: add_postgres_repo
 
 - name: Update package list
-  ansible.builtin.apt: update_cache=yes
+  ansible.builtin.apt:
+    update_cache: true
   when: |
     add_postgres_repo is defined and add_postgres_repo is changed or
     add_pango_repo is defined and add_pango_repo is changed

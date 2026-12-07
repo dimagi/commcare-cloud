@@ -1,6 +1,8 @@
 ---
 - name: restart couchdb2
-  ansible.builtin.service: name={{ couchdb_service_name }} state=restarted
+  ansible.builtin.service:
+    name: "{{ couchdb_service_name }}"
+    state: restarted
   when:
     - "'couchdb_extras' not in ansible_run_tags"
     - groups.couchdb2 | length == 1
@@ -18,7 +20,9 @@
   listen: restart couchdb2
 
 - name: stop couchdb2
-  ansible.builtin.service: name={{ couchdb_service_name }} state=stopped
+  ansible.builtin.service:
+    name: "{{ couchdb_service_name }}"
+    state: stopped
 
 - name: config changes
   ansible.builtin.pause:

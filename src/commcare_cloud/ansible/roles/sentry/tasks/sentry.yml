@@ -8,9 +8,9 @@
 
 - name: create sentry user
   ansible.builtin.user:
-    name=sentry
-    state=present
-    createhome=yes
+    name: sentry
+    state: present
+    createhome: true
 
 - name: clear users password valid time
   ansible.builtin.command: chage -M -1 sentry

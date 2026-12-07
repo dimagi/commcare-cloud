@@ -163,7 +163,8 @@
             loop_var: retry_count
 
       rescue:
-        - ansible.builtin.debug: msg="Restarting services"
+        - ansible.builtin.debug:
+            msg: Restarting services
 
         - name: Start primaries
           delegate_to: "{{ hot_standby_master }}"

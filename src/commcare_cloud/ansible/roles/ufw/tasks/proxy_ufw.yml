@@ -38,7 +38,10 @@
   when: not is_monolith|bool
 
 - name: default to denying all incoming traffic
-  community.general.ufw: policy=deny direction=incoming
+  community.general.ufw:
+    policy: deny
+    direction: incoming
 
 - name: turn on firewall
-  community.general.ufw: state=enabled
+  community.general.ufw:
+    state: enabled

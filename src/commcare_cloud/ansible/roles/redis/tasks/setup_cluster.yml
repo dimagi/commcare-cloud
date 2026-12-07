@@ -8,4 +8,7 @@
   tags: redis_config
 
 - name: Start redis service
-  ansible.builtin.service: name="{{ redis_service_name }}" state=restarted enabled=yes
+  ansible.builtin.service:
+    name: "{{ redis_service_name }}"
+    state: restarted
+    enabled: true

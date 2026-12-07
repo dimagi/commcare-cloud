@@ -17,10 +17,12 @@
     failed_when: false
     changed_when: deploy_check.rc
   - name: "display output: manage.py check --deploy"
-    ansible.builtin.debug: var=deploy_check.stdout_lines
+    ansible.builtin.debug:
+      var: deploy_check.stdout_lines
     when: deploy_check.stdout_lines
   - name: "display errors: manage.py check --deploy"
-    ansible.builtin.debug: var=deploy_check.stderr_lines
+    ansible.builtin.debug:
+      var: deploy_check.stderr_lines
     when: deploy_check.rc or deploy_check.stderr_lines
     failed_when: deploy_check.rc
 
@@ -31,9 +33,11 @@
     failed_when: false
     changed_when: database_check.rc
   - name: "display output: manage.py check --deploy -t database"
-    ansible.builtin.debug: var=database_check.stdout_lines
+    ansible.builtin.debug:
+      var: database_check.stdout_lines
     when: database_check.stdout_lines
   - name: "display errors: manage.py check --deploy -t database"
-    ansible.builtin.debug: var=database_check.stderr_lines
+    ansible.builtin.debug:
+      var: database_check.stderr_lines
     when: database_check.rc or database_check.stderr_lines
     failed_when: database_check.rc

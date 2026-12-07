@@ -4,10 +4,16 @@
   changed_when: false
 
 - name: allow incoming traffic on private interface
-  community.general.ufw: rule=allow direction=in interface="{{ ufw_private_interface }}"
+  community.general.ufw:
+    rule: allow
+    direction: in
+    interface: "{{ ufw_private_interface }}"
 
 - name: default to denying all incoming traffic
-  community.general.ufw: policy=deny direction=incoming
+  community.general.ufw:
+    policy: deny
+    direction: incoming
 
 - name: turn on firewall
-  community.general.ufw: state=enabled
+  community.general.ufw:
+    state: enabled

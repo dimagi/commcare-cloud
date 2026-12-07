@@ -12,7 +12,9 @@
     update_cache: true
 
 - name: Install Filebeat.
-  ansible.builtin.package: name=filebeat state=present
+  ansible.builtin.package:
+    name: filebeat
+    state: present
 
 - name: Ensure Filebeat is started and enabled at boot.
   ansible.builtin.service:

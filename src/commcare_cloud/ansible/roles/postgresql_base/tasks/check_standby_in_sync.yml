@@ -23,7 +23,8 @@
   when: retry_count == 0 or not checkpoints_match
 
 - name: Show primary and standby checkpoint locations
-  ansible.builtin.debug: msg="Primary = {{ primary_checkpoint.stdout }}, Standby = {{ standby_checkpoint.stdout }}"
+  ansible.builtin.debug:
+    msg: "Primary = {{ primary_checkpoint.stdout }}, Standby = {{ standby_checkpoint.stdout }}"
   when: retry_count == 0 or not checkpoints_match
 
 - name: Record whether checkpoints match

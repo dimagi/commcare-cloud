@@ -13,11 +13,14 @@
 
 - name: stop node
   become: true
-  ansible.builtin.service: name=elasticsearch state=stopped
+  ansible.builtin.service:
+    name: elasticsearch
+    state: stopped
   tags: action_stop
 
 - name: wait for a few seconds for ES to stop
-  ansible.builtin.pause: seconds=10
+  ansible.builtin.pause:
+    seconds: 10
   tags: action_stop
 
 - name: get es instances to kill  # noqa: risky-shell-pipe
@@ -34,11 +37,14 @@
 
 - name: start node
   become: true
-  ansible.builtin.service: name=elasticsearch state=started
+  ansible.builtin.service:
+    name: elasticsearch
+    state: started
   tags: action_start
 
 - name: Note that a hung node may need to be started manually
-  ansible.builtin.debug: msg="Sometimes we try to start the node too soon. If hung start node manually"
+  ansible.builtin.debug:
+    msg: Sometimes we try to start the node too soon. If hung start node manually
   tags: action_start
 
 - name: wait for node to restart  # noqa: command-instead-of-module risky-shell-pipe

@@ -36,7 +36,8 @@
   hosts: all_commcarehq
   become: true
   tasks:
-  - community.general.ufw: state=disabled
+  - community.general.ufw:
+      state: disabled
     when: ufw_private_interface is not defined and not is_monolith|bool
     tags: ufw
   tags: common

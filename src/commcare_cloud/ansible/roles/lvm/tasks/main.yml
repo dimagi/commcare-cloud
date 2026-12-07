@@ -1,7 +1,9 @@
 ---
 - name: Install lvm tools
   become: true
-  ansible.builtin.apt: name=lvm2 state=present
+  ansible.builtin.apt:
+    name: lvm2
+    state: present
 
 - name: Check for valid partition table on block storage device  # noqa: risky-shell-pipe
   # risky-shell-pipe: partition creation must not fail on a grep no-match
@@ -47,7 +49,9 @@
 
 - name: Format block storage volume
   become: true
-  community.general.filesystem: fstype=ext4 dev={{ datavol_device1 }}
+  community.general.filesystem:
+    fstype: ext4
+    dev: "{{ datavol_device1 }}"
   when: datavol_device is defined
 
 - name: Mount block storage volume

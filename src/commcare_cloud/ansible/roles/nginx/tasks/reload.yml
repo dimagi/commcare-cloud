@@ -14,12 +14,18 @@
 
 - name: restart nginx if pid file empty
   become: true
-  ansible.builtin.service: name=nginx state=restarted enabled=yes
+  ansible.builtin.service:
+    name: nginx
+    state: restarted
+    enabled: true
   when: "pid_file.stat.size == 0"
 
 - name: reload the nginx service
   become: true
-  ansible.builtin.service: name=nginx state=reloaded enabled=yes
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded
+    enabled: true
 
 - name: Assert nginx is running
   become: true

@@ -2,22 +2,31 @@
 # roles/postgresql/tasks/main.yml
 
 - name: Add PosgreSQL apt repo
-  ansible.builtin.apt_repository: repo='{{ postgresql_apt_repo }}' state=present
+  ansible.builtin.apt_repository:
+    repo: "{{ postgresql_apt_repo }}"
+    state: present
   register: add_postgresql_repo
 
 - name: Add PosgreSQL apt key
-  ansible.builtin.apt_key: url={{ postgresql_apt_key_url }} state=present
+  ansible.builtin.apt_key:
+    url: "{{ postgresql_apt_key_url }}"
+    state: present
 
 - name: Update package list  # noqa: no-handler
   # no-handler: apt cache must update before the install task below; handler would run too late
-  ansible.builtin.apt: update_cache=yes
+  ansible.builtin.apt:
+    update_cache: true
   when: add_postgresql_repo is changed
 
 - name: generate en_US.UTF-8 locale
-  community.general.locale_gen: name='en_US.UTF-8' state=present
+  community.general.locale_gen:
+    name: en_US.UTF-8
+    state: present
 
 - name: Install PostgreSQL
-  ansible.builtin.apt: name="{{ postgresql_binary }}" state=present
+  ansible.builtin.apt:
+    name: "{{ postgresql_binary }}"
+    state: present
 
 - name: Install dependencies
   ansible.builtin.apt:
@@ -128,12 +137,21 @@
     state: "{{ 'present' if postgresql_enable_archive and not is_pg_standby and not disable_archive_cleanup_cron else 'absent' }}"
 
 - name: PostgreSQL app configuration
-  ansible.builtin.template: src=postgresql.conf.j2 dest="{{ postgresql_config_home }}/postgresql.conf" owner="postgres" mode=0644
+  ansible.builtin.template:
+    src: postgresql.conf.j2
+    dest: "{{ postgresql_config_home }}/postgresql.conf"
+    owner: postgres
+    mode: "0644"
   tags: configure
   notify: Restart postgres
 
 - name: PostgreSQL access configuration
-  ansible.builtin.template: src=pg_hba.conf.j2 dest="{{ postgresql_config_home }}/pg_hba.conf" owner=postgres group=postgres mode=0640
+  ansible.builtin.template:
+    src: pg_hba.conf.j2
+    dest: "{{ postgresql_config_home }}/pg_hba.conf"
+    owner: postgres
+    group: postgres
+    mode: "0640"
   tags:
     - configure
     - pg_hba

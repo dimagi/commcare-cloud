@@ -13,4 +13,6 @@
     - debug_stop
 
 - name: Remove chaos scripts
-  ansible.builtin.file: path="{{ chaos_dir }}" state=absent
+  ansible.builtin.file:
+    path: "{{ chaos_dir }}"
+    state: absent

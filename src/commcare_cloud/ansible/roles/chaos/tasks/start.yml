@@ -1,5 +1,10 @@
 - name: Setup chaos directories
-  ansible.builtin.file: path="{{ item }}" owner=root group=root mode=0755 state=directory
+  ansible.builtin.file:
+    path: "{{ item }}"
+    owner: root
+    group: root
+    mode: "0755"
+    state: directory
   with_items:
     - "{{ chaos_dir }}"
     - "{{ chaos_dir }}/start"

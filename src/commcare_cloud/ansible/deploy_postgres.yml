@@ -37,7 +37,8 @@
     - name: Install python-psycopg2 to be able to set up remote postgresql
       become: true
       block:
-        - ansible.builtin.pip: name=psycopg2-binary
+        - ansible.builtin.pip:
+            name: psycopg2-binary
     - name: Remote PostgreSQL
       ansible.builtin.include_role:
         name: postgresql_base

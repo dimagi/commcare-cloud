@@ -1,10 +1,18 @@
 ---
 
 - name: create kafka group
-  ansible.builtin.group: name="{{ kafka_group }}" system=yes state=present
+  ansible.builtin.group:
+    name: "{{ kafka_group }}"
+    system: true
+    state: present
 
 - name: add user "kafka"
-  ansible.builtin.user: name="{{ kafka_group }}" group="{{ kafka_group }}" shell=/sbin/nologin system=yes state=present
+  ansible.builtin.user:
+    name: "{{ kafka_group }}"
+    group: "{{ kafka_group }}"
+    shell: /sbin/nologin
+    system: true
+    state: present
 
 - name: Download Kafka
   ansible.builtin.get_url:
@@ -22,17 +30,27 @@
   notify: Restart Kafka
 
 - name: Extract Kafka
-  ansible.builtin.unarchive: >-
-    src="/opt/kafka_{{ kafka_scala_version }}-{{ kafka_version }}.tgz" dest=/opt/ copy=no
-    creates="/opt/kafka_{{ kafka_scala_version }}-{{ kafka_version }}"
+  ansible.builtin.unarchive:
+    src: "/opt/kafka_{{ kafka_scala_version }}-{{ kafka_version }}.tgz"
+    dest: /opt/
+    copy: false
+    creates: "/opt/kafka_{{ kafka_scala_version }}-{{ kafka_version }}"
   notify: Restart Kafka
 
 - name: Symlink install directory
-  ansible.builtin.file: src="/opt/kafka_{{ kafka_scala_version }}-{{ kafka_version }}" path=/opt/kafka state=link
+  ansible.builtin.file:
+    src: "/opt/kafka_{{ kafka_scala_version }}-{{ kafka_version }}"
+    path: /opt/kafka
+    state: link
   notify: Restart Kafka
 
 - name: Set permissions to Kafka folder
-  ansible.builtin.file: path=/opt/kafka/ owner=root group=root recurse=yes follow=no
+  ansible.builtin.file:
+    path: /opt/kafka/
+    owner: root
+    group: root
+    recurse: true
+    follow: false
 
 - name: Create Kafka data directories
   become: true
@@ -46,16 +64,32 @@
     - "{{ kafka_data_dir }}"
 
 - name: Create Kafka log directory
-  ansible.builtin.file: path="{{ kafka_log_dir }}" state=directory owner="{{ kafka_user }}" group="{{ kafka_group }}" recurse=yes
+  ansible.builtin.file:
+    path: "{{ kafka_log_dir }}"
+    state: directory
+    owner: "{{ kafka_user }}"
+    group: "{{ kafka_group }}"
+    recurse: true
 
 - name: Link the log directory
-  ansible.builtin.file: src="{{ kafka_log_dir }}" path=/opt/kafka/logs state=link
+  ansible.builtin.file:
+    src: "{{ kafka_log_dir }}"
+    path: /opt/kafka/logs
+    state: link
 
 - name: Create Kafka conf directory
-  ansible.builtin.file: path="{{ kafka_conf_dir }}" state=directory owner=root group=root mode=755
+  ansible.builtin.file:
+    path: "{{ kafka_conf_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "755"
 
 - name: Configure Kafka server
-  ansible.builtin.template: src=server.properties.j2 dest="{{ kafka_conf_dir }}/server.properties" mode=0644
+  ansible.builtin.template:
+    src: server.properties.j2
+    dest: "{{ kafka_conf_dir }}/server.properties"
+    mode: "0644"
   notify: Restart Kafka
 
 - name: Copy Kafka partition reassign Script
@@ -88,7 +122,10 @@
   notify: Restart Kafka
 
 - name: Install Kafka systemd script
-  ansible.builtin.template: src=kafka-server.service.j2 dest=/etc/systemd/system/kafka-server.service mode=0755
+  ansible.builtin.template:
+    src: kafka-server.service.j2
+    dest: /etc/systemd/system/kafka-server.service
+    mode: "0755"
   notify: Restart Kafka
 
 - name: Remove kafka.service (cleanup)
@@ -97,9 +134,18 @@
     state: absent
 
 - name: start Kafka service
-  ansible.builtin.systemd: name=kafka-server enabled=yes state=started daemon_reload=yes
+  ansible.builtin.systemd:
+    name: kafka-server
+    enabled: true
+    state: started
+    daemon_reload: true
   register: kafka_service_started
   tags: after-reboot
 
 - name: Add Kafka binaries to PATH
-  ansible.builtin.copy: src=kafka.sh dest=/etc/profile.d/ owner=root group=root mode=0644
+  ansible.builtin.copy:
+    src: kafka.sh
+    dest: /etc/profile.d/
+    owner: root
+    group: root
+    mode: "0644"
