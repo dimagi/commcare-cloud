@@ -1,16 +1,16 @@
 - name: Check sync status
-  async_status:
+  ansible.builtin.async_status:
     jid: "{{ async_results.ansible_job_id }}"
   register: async_poll_results
   when: not async_poll_results.get('finished', True)
 
 - name: get standby size
-  command: du -s {{ postgresql_data_dir }}
+  ansible.builtin.command: du -s {{ postgresql_data_dir }}
   register: standby_size_output
   when: not async_poll_results.get('finished', True)
 
 - name: Show standby restore progress
-  debug:
+  ansible.builtin.debug:
     msg:
       - "Progress = {{ (100 * standby_size_output.stdout.split()[0]|int / master_size_output.stdout.split()[0]|int)|int }}%"
       - "Master size: {{ master_size_output.stdout.split()[0]|int }}"
@@ -18,6 +18,6 @@
   when: not async_poll_results.get('finished', True)
 
 - name: Wait before re-checking restore progress
-  pause:
+  ansible.builtin.pause:
     seconds: 300
   when: not async_poll_results.get('finished', True)

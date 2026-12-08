@@ -1,21 +1,26 @@
 - name: install monit
-  apt: name=monit state=present
-  become: yes
+  ansible.builtin.apt:
+    name: monit
+    state: present
+  become: true
 
 - name: monit config
-  become: yes
-  template:
+  become: true
+  ansible.builtin.template:
     src: "monitrc.j2"
     dest: "/etc/monit/monitrc"
     group: root
     owner: root
-    mode: 0600
+    mode: "0600"
   tags: monit
   notify: reload monit
 
 - name: start monit
-  become: yes
-  service: name="monit" state=started enabled=no
+  become: true
+  ansible.builtin.service:
+    name: monit
+    state: started
+    enabled: false
   tags:
     - monit
     - after-reboot

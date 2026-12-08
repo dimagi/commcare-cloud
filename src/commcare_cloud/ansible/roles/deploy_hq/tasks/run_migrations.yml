@@ -1,5 +1,5 @@
 - name: Migrate databases
-  command:
+  ansible.builtin.command:
     cmd: ./manage.py {{ item }}
     chdir: '{{ code_source }}'
   register: stop_loop_hack

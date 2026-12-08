@@ -1,98 +1,98 @@
 - hosts:
   - all
   tasks:
-  - service:
+  - name: Stop Monit
+    ansible.builtin.service:
       name: monit
       state: stopped
-    become: yes
-    name: Stop Monit
-  - service:
+    become: true
+  - name: Stop Cron
+    ansible.builtin.service:
       name: cron
       state: stopped
-    become: yes
-    name: Stop Cron
+    become: true
 
 - hosts:
   - shared_dir_host
   tasks:
-  - service:
+  - name: Stop NFS
+    ansible.builtin.service:
       name: nfs-kernel-server
       state: stopped
-    become: yes
-    name: Stop NFS
+    become: true
 
 - hosts:
   - proxy
   - couchdb2_proxy
   tasks:
-  - service:
+  - name: Stop Nginx
+    ansible.builtin.service:
       name: nginx
       state: stopped
-    become: yes
-    name: Stop Nginx
+    become: true
 
 - hosts:
   - webworkers
   - pillowtop
   - formplayer
   tasks:
-  - community.general.supervisorctl:
+  - name: Stop supervisor services
+    community.general.supervisorctl:
       name: all
       state: stopped
-    become: yes
-    name: Stop supervisor services
+    become: true
 
 - hosts:
   - postgresql
   - pg_standby
   tasks:
-  - service:
+  - name: Stop PostgreSQL
+    ansible.builtin.service:
       name: postgresql
       state: stopped
-    become: yes
-    name: Stop PostgreSQL
+    become: true
 
 - hosts:
   - couchdb2
   tasks:
-  - service:
+  - name: Stop couchdb2
+    ansible.builtin.service:
       name: couchdb2
       state: stopped
-    become: yes
-    name: Stop couchdb2
+    become: true
 
 - hosts:
   - redis
   tasks:
-  - service:
+  - name: Stop redis
+    ansible.builtin.service:
       name: redis-server
       state: stopped
-    name: Stop redis
-    become: yes
+    become: true
 
 - hosts:
   - zookeeper
   tasks:
-  - service:
+  - name: Stop zookeeper
+    ansible.builtin.service:
       name: zookeeper-server
       state: stopped
-    name: Stop zookeeper
-    become: yes
+    become: true
 
 - hosts:
   - kafka
   tasks:
-  - service:
+  - name: Stop kafka
+    ansible.builtin.service:
       name: kafka-server
       state: stopped
-    become: yes
-    name: Stop kafka
+    become: true
 
 - hosts:
   - elasticsearch
   tasks:
-  - service:
+  - name: Stop elasticsearch
+    ansible.builtin.service:
       name: elasticsearch
       state: stopped
-    become: yes
-    name: Stop elasticsearch
+    become: true

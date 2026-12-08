@@ -29,13 +29,13 @@
   tags: webworkers
   tasks:
     - name: Restart webworker
-      command: "supervisorctl restart {{ project }}-{{ deploy_env }}-django"  # noqa: command-instead-of-module
+      ansible.builtin.command: "supervisorctl restart {{ project }}-{{ deploy_env }}-django"  # noqa: command-instead-of-module
       # command-instead-of-module: the supervisorctl module also runs
       # `supervisorctl update` on restart, which would apply pending config
       # changes mid-restart
 
     - name: Check connectivity
-      uri:
+      ansible.builtin.uri:
         url: "http://localhost:9010/"
         method: GET
       register: _result
@@ -51,13 +51,13 @@
   tags: formplayer
   tasks:
     - name: Restart formplayer
-      command: "supervisorctl restart {{ project }}-{{ deploy_env }}-formsplayer-spring"  # noqa: command-instead-of-module
+      ansible.builtin.command: "supervisorctl restart {{ project }}-{{ deploy_env }}-formsplayer-spring"  # noqa: command-instead-of-module
       # command-instead-of-module: the supervisorctl module also runs
       # `supervisorctl update` on restart, which would apply pending config
       # changes mid-restart
 
     - name: Check connectivity
-      uri:
+      ansible.builtin.uri:
         url: "http://localhost:8181/serverup"
         method: GET
       register: _result

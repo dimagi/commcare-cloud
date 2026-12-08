@@ -42,18 +42,18 @@
   hosts: couchdb2_proxy
   become: true
   tasks:
-    - import_tasks: partials/couchdb2_proxy_nginx.yml
+    - ansible.builtin.import_tasks: partials/couchdb2_proxy_nginx.yml
       when: not couchdb_use_haproxy
-    - import_tasks: partials/couchdb2_proxy_haproxy.yml
-      when: couchdb_use_haproxy|bool  
-  tags: proxy 
+    - ansible.builtin.import_tasks: partials/couchdb2_proxy_haproxy.yml
+      when: couchdb_use_haproxy|bool
+  tags: proxy
 
 - name: deploy keepalived
   hosts: couchdb2_proxy
   become: true
   vars:
-     keepalived_check_process: "pgrep haproxy"
-     keepalived_router_id: 52
+    keepalived_check_process: "pgrep haproxy"
+    keepalived_router_id: 52
   roles:
     - role: keepalived
       when: groups.couchdb2_proxy |length == 2

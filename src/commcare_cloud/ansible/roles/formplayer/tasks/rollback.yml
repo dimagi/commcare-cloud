@@ -2,18 +2,18 @@
   tags: rollback
   block:
   - name: List releases
-    find:
+    ansible.builtin.find:
       paths: "{{ formplayer_releases_base_dir }}"
       file_type: directory
       pattern: "*_*"
     register: releases
 
   - name: Aggregate available releases
-    set_fact:
+    ansible.builtin.set_fact:
       available_releases: "{{ hostvars | release_names(ansible_play_hosts) }}"
 
   - name: Select release for rollback
-    pause:
+    ansible.builtin.pause:
       prompt: |-
         Available releases:
         {% for name in available_releases %}
@@ -21,25 +21,32 @@
         {% endfor -%}
         Enter your selection
     register: rollback_release
-    failed_when: rollback_release.user_input not in available_releases
+    when: formplayer_rollback_release is not defined
 
   - name: "Distribute selected release to play hosts"
-    set_fact:
-      selected_release: '{{ hostvars[ansible_play_hosts[0]].rollback_release.user_input }}'
+    ansible.builtin.set_fact:
+      selected_release: >-
+        {{ formplayer_rollback_release if formplayer_rollback_release is defined
+           else hostvars[ansible_play_hosts[0]].rollback_release.user_input }}
+
+  - name: Check that the selected release exists
+    ansible.builtin.assert:
+      that: selected_release in available_releases
+      fail_msg: "{{ selected_release }} is not one of {{ available_releases }}"
 
   - name: Rollback
-    file:
+    ansible.builtin.file:
       src: "{{ formplayer_releases_base_dir }}/{{ selected_release }}"
       dest: "{{ formplayer_current_dir }}"
       state: link
-      force: yes
-      follow: no
+      force: true
+      follow: false
 
   - name: Re-read supervisor config
     # the supervisorctl module manages program state; it has no reread action
-    command: supervisorctl reread  # noqa: command-instead-of-module
+    ansible.builtin.command: supervisorctl reread  # noqa: command-instead-of-module
 
   - name: Restart formplayer service
-    supervisorctl:
+    community.general.supervisorctl:
       name: "{{ project }}-{{ deploy_env }}-formsplayer-spring"
       state: restarted

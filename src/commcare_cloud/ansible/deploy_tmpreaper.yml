@@ -9,7 +9,7 @@
       tags: 'tmpreaper'
   tasks:
     - name: "Remove cron"
-      cron:
+      ansible.builtin.cron:
         name: tmpreaper
         hour: "{{tmpreaper_cron_hour}}"
         minute: "{{tmpreaper_cron_minute}}"

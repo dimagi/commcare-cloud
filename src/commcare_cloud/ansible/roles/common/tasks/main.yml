@@ -1,6 +1,6 @@
 - name: Hard file limits
-  become: yes
-  pam_limits:
+  become: true
+  community.general.pam_limits:
     domain: "{{ item }}"
     limit_type: hard
     limit_item: nofile
@@ -12,8 +12,8 @@
     - 'root'
 
 - name: Soft file limits
-  become: yes
-  pam_limits:
+  become: true
+  community.general.pam_limits:
     domain: "{{ item }}"
     limit_type: soft
     limit_item: nofile
@@ -25,7 +25,7 @@
     - 'root'
 
 - name: Ensure pam_limits.so
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: /etc/pam.d/common-session
     state: present
     regexp: "^session required pam_limits.so"
@@ -34,7 +34,7 @@
     - nofile_limits
 
 - name: Ensure pam_limits.so non-interactive
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: /etc/pam.d/common-session-noninteractive
     state: present
     regexp: "^session required pam_limits.so"
@@ -43,16 +43,16 @@
     - nofile_limits
 
 - name: set timezone to Etc/UTC
-  become: yes
-  timezone:
+  become: true
+  community.general.timezone:
     name: Etc/UTC
   tags:
     - timezone
     - after-reboot
 
 - name: "Sets hostname"
-  become: yes
-  hostname:
+  become: true
+  ansible.builtin.hostname:
     name: "{{ hostname }}"
   when: hostname is defined
   tags:
@@ -60,19 +60,21 @@
     - after-reboot
 
 - name: "Sets /etc/hosts"
-  become: yes
-  lineinfile:
+  become: true
+  ansible.builtin.lineinfile:
     dest: /etc/hosts
     regexp: '^{{ internal_ipv4.address }}\s'
-    line: "{{ internal_ipv4.address }} {{ alt_hostname|default(hostname) }}.{{ internal_domain_name }} {{ alt_hostname|default(hostname) }}{%if alt_hostname|default('') %} {{ hostname }}{% endif %}"
+    line: >-
+      {{ internal_ipv4.address }} {{ alt_hostname|default(hostname) }}.{{ internal_domain_name }}
+      {{ alt_hostname|default(hostname) }}{%if alt_hostname|default('') %} {{ hostname }}{% endif %}
   when: hostname is defined and hostname and internal_domain_name and not etc_hosts_lines|join(',') is search(internal_ipv4.address)
   tags:
     - hostname
     - after-reboot
 
 - name: "Sets /etc/hosts (no internal_domain_name)"
-  become: yes
-  lineinfile:
+  become: true
+  ansible.builtin.lineinfile:
     dest: /etc/hosts
     regexp: '^{{ ansible_default_ipv4.address }}\s'
     line: '{{ ansible_default_ipv4.address }} {{ hostname }}'
@@ -83,14 +85,22 @@
 
 
 - name: "Custom host file lines"
-  lineinfile: dest=/etc/hosts regexp='^{{ item }}.*' line="{{ item }}" state=present
+  ansible.builtin.lineinfile:
+    dest: /etc/hosts
+    regexp: "^{{ item }}.*"
+    line: "{{ item }}"
+    state: present
   with_items: "{{ etc_hosts_lines }}"
   when: etc_hosts_lines is defined
   tags:
     - etc_hosts
 
 - name: "Add host file"  # noqa: no-tabs
-  lineinfile: dest=/etc/hosts regexp='.*{{ item }}$' line="{{ item }}" state=present
+  ansible.builtin.lineinfile:
+    dest: /etc/hosts
+    regexp: ".*{{ item }}$"
+    line: "{{ item }}"
+    state: present
   with_items:
     # no-tabs: single-quotes here would write iteral '\t' and break lineinfile idempotency
     - "{{ lookup('dig', inventory_hostname, wantlist=True)[0] }}\t\t{{ inventory_hostname }}"
@@ -100,7 +110,11 @@
   when: not inventory_hostname|ansible.utils.ipaddr
 
 - name: "Remove lines from hosts file"
-  lineinfile: dest=/etc/hosts regexp='.*{{ item }}$' line="{{ item }}" state=absent
+  ansible.builtin.lineinfile:
+    dest: /etc/hosts
+    regexp: ".*{{ item }}$"
+    line: "{{ item }}"
+    state: absent
   with_items: "{{ etc_hosts_lines_removed }}"
   when: etc_hosts_lines_removed is defined
   tags:
@@ -108,51 +122,51 @@
     - after-reboot
 
 - name: "RFC 2142 email aliases and forwarding"
-  become: yes
-  template:
+  become: true
+  ansible.builtin.template:
     src: etc_aliases.j2
     dest: /etc/aliases
     owner: root
     group: root
-    mode: 0644
-    backup: yes
+    mode: "0644"
+    backup: true
   notify: rebuild alias database
   tags:
     - postfix
 
 - name: "Set at.deny"
-  become: yes
-  template:
+  become: true
+  ansible.builtin.template:
     src: at.deny
     dest: /etc/at.deny
     owner: root
     group: daemon
-    mode: 0640
-    backup: yes
+    mode: "0640"
+    backup: true
 
 - name: "remove at.allow"
-  become: yes
-  file:
+  become: true
+  ansible.builtin.file:
     path: /etc/at.allow
     state: absent
 
-- import_tasks: antivirus.yml
+- ansible.builtin.import_tasks: antivirus.yml
   tags:
     - antivirus
     - after-reboot
 
-- import_tasks: cron.yml
+- ansible.builtin.import_tasks: cron.yml
   tags: cron
 
-- import_tasks: mount.yml
+- ansible.builtin.import_tasks: mount.yml
   tags:
     - mount
     - after-reboot
 
-- import_tasks: logging.yml
+- ansible.builtin.import_tasks: logging.yml
   tags:
     - logging
 
-- import_tasks: audit.yml
+- ansible.builtin.import_tasks: audit.yml
   tags:
     - audit

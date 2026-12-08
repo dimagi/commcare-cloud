@@ -26,7 +26,7 @@
   become: true
   tasks:
     - name: remove legacy logrotate configs
-      file:
+      ansible.builtin.file:
         path: "/etc/logrotate.d/{{ deploy_env }}_kafka"
         state: absent
   tags: cleanup

@@ -6,15 +6,15 @@ perl_packages:
   - rrdtool
   - librrdp-perl
   - libxml-sax-perl
-  - libxml-simple-perl 
+  - libxml-simple-perl
   - libtimedate-perl
-  - libenv-sanctify-perl 
-  - libcgi-pm-perl 
-  - libdata-dumper-simple-perl 
-  - libpdf-api2-perl 
+  - libenv-sanctify-perl
+  - libcgi-pm-perl
+  - libdata-dumper-simple-perl
+  - libpdf-api2-perl
   - libxml2-utils
-  - liblwp-protocol-https-perl 
-  - libcrypt-ssleay-perl 
-  - libio-socket-ssl-perl 
-  - libmozilla-ldap-perl 
-  - libxml-parser-perl 
+  - liblwp-protocol-https-perl
+  - libcrypt-ssleay-perl
+  - libio-socket-ssl-perl
+  - libmozilla-ldap-perl
+  - libxml-parser-perl

@@ -1,18 +1,19 @@
 ## Cleanup task is mainly to update the script with latest changes and set new cron tasks without removing all backup storages.
 - name: Load pg_backup defaults
-  include_vars: 'roles/pg_backup/defaults/main.yml'
+  ansible.builtin.include_vars: 'roles/pg_backup/defaults/main.yml'
 
 - name: create backup directory (cleanup)
-  become: yes
-  stat: 
+  become: true
+  ansible.builtin.stat:
     path: '{{ postgresql_backup_dir }}'
   register: backup_dir
   when: "'pg_backup' not in group_names"
 
 - name: Backup directory exists
-  debug: msg="WARNING PostgreSQL backup directory {{ postgresql_backup_dir }} is present in this machine."
+  ansible.builtin.debug:
+    msg: "WARNING PostgreSQL backup directory {{ postgresql_backup_dir }} is present in this machine."
   when: "'pg_backup' not in group_names and backup_dir.stat.exists"
 
 # not triggering cleanup task when 'postgres_backup_hourly' is set to false since it will clear all postgres cron tasks
-- include_tasks: backup_plain_clean.yml
+- ansible.builtin.include_tasks: backup_plain_clean.yml
   when: "('pg_backup' not in group_names) or (backup_postgres not in ['plain', 'dump'])"

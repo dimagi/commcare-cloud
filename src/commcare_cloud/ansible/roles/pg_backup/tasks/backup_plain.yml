@@ -1,34 +1,34 @@
 ---
 - name: Copy replication credentials
-  become: yes
-  template:
+  become: true
+  ansible.builtin.template:
     src: "plain/pgpass.j2"
     dest: "{{ postgresql_user_home }}/.pgpass"
     group: postgres
     owner: postgres
-    mode: 0600
-    backup: yes
+    mode: "0600"
+    backup: true
 
 - name: Copy postgres backup script
-  become: yes
-  template:
+  become: true
+  ansible.builtin.template:
     src: "plain/create_postgres_dump.sh.j2"
     dest: "/usr/local/sbin/create_postgres_dump.sh"
     group: postgres
     owner: postgres
-    mode: 0700
-    backup: yes
+    mode: "0700"
+    backup: true
 
 - name: install boto3
-  become: yes
-  pip:
+  become: true
+  ansible.builtin.pip:
     name: boto3
     version: 1.4.0
   when: postgres_s3|bool
 
 - name: Set up aws credentials
-  become: yes
-  import_role:
+  become: true
+  ansible.builtin.import_role:
     name: backups
     tasks_from: set_up_aws_credentials.yml
   vars:
@@ -40,8 +40,8 @@
     - backups
 
 - name: Create Hourly Cron job
-  become: yes
-  cron:
+  become: true
+  ansible.builtin.cron:
     name: "Backup postgres hourly"
     job: "/usr/local/sbin/create_postgres_dump.sh hourly {{ postgresql_backup_hours * 60 }}"
     minute: 15
@@ -52,8 +52,8 @@
     state: "{{ 'present' if postgres_backup_hourly and 'pg_backup' in group_names else 'absent' }}"
 
 - name: Create Daily Cron job
-  become: yes
-  cron:
+  become: true
+  ansible.builtin.cron:
     name: "Backup postgres daily"
     job: "/usr/local/sbin/create_postgres_dump.sh daily {{ postgresql_backup_days }}"
     minute: 0
@@ -63,8 +63,8 @@
     cron_file: backup_postgres
 
 - name: Create Weekly Cron job
-  become: yes
-  cron:
+  become: true
+  ansible.builtin.cron:
     name: "Backup postgres weekly"
     job: "/usr/local/sbin/create_postgres_dump.sh weekly {{ postgresql_backup_weeks * 7 }}"
     minute: 0
@@ -74,8 +74,8 @@
     cron_file: backup_postgres
 
 - name: Set up check_s3_backups
-  become: yes
-  import_role:
+  become: true
+  ansible.builtin.import_role:
     name: backups
     tasks_from: set_up_check_s3_backups.yml
   vars:
@@ -85,23 +85,23 @@
     service_backup_dir: "{{ postgresql_backup_dir }}"
 
 - name: copy retrieve script
-  become: yes
-  template:
+  become: true
+  ansible.builtin.template:
     src: "plain/retrieve_backup.py.j2"
     dest: "/usr/local/sbin/retrieve_backup.py"
     group: root
     owner: root
-    mode: 0700
-    backup: yes
+    mode: "0700"
+    backup: true
   when: postgres_s3|bool
 
 - name: copy restore script
-  become: yes
-  template:
+  become: true
+  ansible.builtin.template:
     src: "plain/restore_from_backup.sh.j2"
     dest: "/usr/local/sbin/restore_from_backup.sh"
     group: root
     owner: root
-    mode: 0700
-    backup: yes
+    mode: "0700"
+    backup: true
   when: postgres_s3|bool

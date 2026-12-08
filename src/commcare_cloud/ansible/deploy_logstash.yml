@@ -1,11 +1,11 @@
 - name: Logstash
   hosts: logproxy
-  become: yes
+  become: true
   gather_facts: true
   tasks:
-    - import_role:
+    - ansible.builtin.import_role:
         name: logstash
-    - sysctl:
+    - ansible.posix.sysctl:
         name: net.core.rmem_max
         value: '26214400'
         state: present
@@ -13,9 +13,9 @@
 
 - name: FileBeat
   hosts: proxy
-  become: yes
+  become: true
   gather_facts: true
   tasks:
-    - import_role:
+    - ansible.builtin.import_role:
         name: filebeat
   tags: filebeat

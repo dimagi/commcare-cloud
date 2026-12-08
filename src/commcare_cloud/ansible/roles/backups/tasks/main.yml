@@ -5,8 +5,8 @@
 # todo:  I don't know the implications of this, possibly currently only used on monoliths.
 
 - name: Set up aws credentials
-  become: yes
-  import_role:
+  become: true
+  ansible.builtin.import_role:
     name: backups
     tasks_from: set_up_aws_credentials.yml
   vars:
@@ -19,11 +19,11 @@
 
 
 - name: Create blobdb backup dir
-  become: yes
-  file:
+  become: true
+  ansible.builtin.file:
     path: "{{ blobdb_backup_dir }}"
     state: directory
-    mode: 0700
+    mode: "0700"
     group: "{{ blobdb_user }}"
     owner: "{{ blobdb_user }}"
   when: "backup_blobdb and 'shared_dir_host' in group_names"
@@ -32,22 +32,22 @@
     - backups
 
 - name: Copy blobdb backup script
-  become: yes
-  template:
+  become: true
+  ansible.builtin.template:
     src: "create_blobdb_backup.sh.j2"
     dest: "/usr/local/sbin/create_blobdb_backup.sh"
     group: "{{ blobdb_user }}"
     owner: "{{ blobdb_user }}"
-    mode: 0700
-    backup: yes
+    mode: "0700"
+    backup: true
   when: "backup_blobdb and 'shared_dir_host' in group_names"
   tags:
     - cron
     - backups
 
 - name: Create Daily Cron job
-  become: yes
-  cron:
+  become: true
+  ansible.builtin.cron:
     name: "Backup blobdb daily"
     job: "/usr/local/sbin/create_blobdb_backup.sh daily {{ blobdb_backup_days }}"
     minute: 0
@@ -61,8 +61,8 @@
     - backups
 
 - name: Create Hourly Cron job
-  become: yes
-  cron:
+  become: true
+  ansible.builtin.cron:
     name: "Backup blobdb hourly"
     job: "/usr/local/sbin/create_blobdb_backup.sh hourly {{ blobdb_backup_hours * 60 }}"
     minute: 15
@@ -76,8 +76,8 @@
     - backups
 
 - name: Create Weekly Cron job
-  become: yes
-  cron:
+  become: true
+  ansible.builtin.cron:
     name: "Backup blobdb weekly"
     job: "/usr/local/sbin/create_blobdb_backup.sh weekly {{ blobdb_backup_weeks * 7 }}"
     minute: 0
@@ -91,14 +91,14 @@
     - backups
 
 - name: Copy s3 upload script
-  become: yes
-  template:
+  become: true
+  ansible.builtin.template:
     src: "backup_snapshots.py.j2"
     dest: "/usr/local/sbin/backup_snapshots.py"
     group: root
     owner: root
-    mode: 0755
-    backup: yes
+    mode: "0755"
+    backup: true
   when: postgres_s3 or couch_s3 or blobdb_s3
   tags:
     - cron
@@ -106,8 +106,8 @@
 
 
 - name: Set up check_s3_backups
-  become: yes
-  import_role:
+  become: true
+  ansible.builtin.import_role:
     name: backups
     tasks_from: set_up_check_s3_backups.yml
   vars:

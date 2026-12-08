@@ -1,5 +1,5 @@
 - name: DevOps Scripts
-  hosts: all 
+  hosts: all
   become: true
   roles:
     - {role: devops_scripts}

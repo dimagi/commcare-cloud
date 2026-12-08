@@ -1,8 +1,8 @@
 # Tasks to be run on machines running django
 
 - name: Remove old cron jobs
-  become: yes
-  cron:
+  become: true
+  ansible.builtin.cron:
     name: "Purge old restore payload files"
     user: "{{ cchq_user }}"
     state: absent

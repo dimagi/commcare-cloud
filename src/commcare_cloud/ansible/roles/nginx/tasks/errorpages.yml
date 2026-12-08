@@ -1,10 +1,10 @@
 - name: create required directories
-  become: yes
-  file:
+  become: true
+  ansible.builtin.file:
     path: "{{ errors_home }}"
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
-    mode: 0755
+    mode: "0755"
     state: directory
 
 - name: pull errors repository
@@ -12,12 +12,12 @@
   become_user: "{{ cchq_user }}"
   vars:
     ansible_ssh_pipelining: true
-  git:
+  ansible.builtin.git:
     repo: "{{ commcarehq_errors_repository }}"
     dest: "{{ errors_home }}"
     version: "{{ commcare_errors_branch }}"
-    recursive: yes
-    accept_hostkey: yes
+    recursive: true
+    accept_hostkey: true
     depth: 1
   tags:
     - git
@@ -27,12 +27,12 @@
   become_user: "{{ cchq_user }}"
   vars:
     ansible_ssh_pipelining: true
-  git:
+  ansible.builtin.git:
     repo: "{{ commcarehq_errors_repository }}"
     dest: "{{ reach_errors_home }}"
     version: "{{ reach_commcare_errors_branch }}"
-    recursive: yes
-    accept_hostkey: yes
+    recursive: true
+    accept_hostkey: true
     depth: 1
   when: reach_errors_home is defined
   tags:

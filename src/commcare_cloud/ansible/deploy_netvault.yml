@@ -4,24 +4,25 @@
   tasks:
 
     - name: "Download Netvault"
-      get_url:
+      ansible.builtin.get_url:
         url: "{{ secrets.NETVAULT_URL }}"
         dest: /tmp/netvault.tar.gz
+        mode: "0644"
 
     - name: "Unarchive Netvault"
-      unarchive:
+      ansible.builtin.unarchive:
         src: /tmp/netvault.tar.gz
         dest: /tmp/
-        remote_src: yes
+        remote_src: true
 
     - name: "Create symlink for lib64"
-      file:
+      ansible.builtin.file:
         src: /usr/lib
         dest: /usr/lib64
         state: link
 
     - name: "Runs install script"
-      expect:
+      ansible.builtin.expect:
         chdir: /tmp/netvault/
         command: /tmp/netvault/install
         responses:

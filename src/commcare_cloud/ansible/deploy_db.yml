@@ -10,7 +10,7 @@
     - {role: ecryptfs, tags: 'ecryptfs'}
     - {role: backups, tags: 'backups,backups-only'}
 
-- name : PostgreSQL
+- name: PostgreSQL
   import_playbook: deploy_postgres.yml
 
 - import_playbook: deploy_couchdb2.yml

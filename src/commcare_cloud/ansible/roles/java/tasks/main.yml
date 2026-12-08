@@ -1,20 +1,20 @@
 ---
 - name: Install Java
-  become: yes
-  apt:
+  become: true
+  ansible.builtin.apt:
     name: "{{ java_packages }}"
 
 - name: Correct java version selected
-  alternatives:
+  community.general.alternatives:
     name: java
     path: "{{ java_bin_path }}/java"
 
 - name: Check the Java version
-  command: java -version
+  ansible.builtin.command: java -version
   changed_when: false
   register: java_version
 
 - name: Display the Java version.
-  debug:
+  ansible.builtin.debug:
     var: java_version
     verbosity: 2

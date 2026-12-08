@@ -1,8 +1,8 @@
 ---
 
 - name: Create group with same GID
-  become: yes
-  group:
+  become: true
+  ansible.builtin.group:
     name: "{{ shared_dir_groupname }}"
     state: present
     gid: "{{ shared_dir_gid }}"
@@ -11,10 +11,10 @@
     - shared_files
 
 - name: Add cchq to nfs group
-  user:
+  ansible.builtin.user:
     name: "{{ cchq_user }}"
     groups: "{{ shared_dir_groupname }}"
-    append: yes
+    append: true
   tags:
     - nfs
     - shared_files

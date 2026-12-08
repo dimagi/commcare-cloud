@@ -1,8 +1,8 @@
 - name: Mark completed release build
-  file:
+  ansible.builtin.file:
     path: '{{ code_source }}/.build-complete'
     state: touch
-    mode: 0644
+    mode: "0644"
   no_log: true
 
 - name: Clean releases

@@ -1,13 +1,13 @@
 - name: Copy Redis restart script
-  become: yes
-  file:
+  become: true
+  ansible.builtin.file:
     dest: "/usr/local/sbin/redis-restart.sh"
     state: absent
   tags: redis
 
 - name: Create Cron job
-  become: yes
-  cron:
+  become: true
+  ansible.builtin.cron:
     name: "Reboot Redis"
     job: "/usr/local/sbin/redis-restart.sh > /dev/null"
     user: root

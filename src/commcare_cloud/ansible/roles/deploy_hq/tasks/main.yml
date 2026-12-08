@@ -1,6 +1,6 @@
 - name: 'Check if done: {{ if_not_done }}'
   become: true
-  stat:
+  ansible.builtin.stat:
     path: '{{ code_source }}/.{{ if_not_done }}-done'
   register: done_marker
 
@@ -10,13 +10,13 @@
   become_user: '{{ cchq_user }}'
   block:
     - name: Run {{ if_not_done }}
-      include_role:
+      ansible.builtin.include_role:
         name: deploy_hq
         tasks_from: '{{ if_not_done }}'
 
     - name: 'Completed {{ if_not_done }}'
-      file:
+      ansible.builtin.file:
         path: '{{ code_source }}/.{{ if_not_done }}-done'
         state: touch
-        mode: 0644
+        mode: "0644"
       no_log: true

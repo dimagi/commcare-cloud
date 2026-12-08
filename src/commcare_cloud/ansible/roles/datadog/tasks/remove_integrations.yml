@@ -1,5 +1,5 @@
 - name: Remove disabled custom checks
-  file:
+  ansible.builtin.file:
     path: "/etc/datadog-agent/checks.d/{{ item.name }}.py"
     state: absent
   notify: restart datadog
@@ -7,7 +7,7 @@
   loop: "{{ datadog_custom_integrations }}"
 
 - name: Remove datadog integration configs
-  file:
+  ansible.builtin.file:
     path: "/etc/datadog-agent/conf.d/{{ item.name }}.d/conf.yaml"
     state: absent
   notify: restart datadog

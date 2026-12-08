@@ -1,48 +1,49 @@
 - hosts: all
-  gather_facts: no
-  become: no
+  gather_facts: false
+  become: false
   tasks:
 
   - name: Ping if hosts are up
-    ping:
+    ansible.builtin.ping:
     tags:
-     - ping
+    - ping
 
 - hosts:
-   - postgresql
-   - elsaticsearch
-   - couchdb2
-   - kafka
-   - redis
-  gather_facts: no
+  - postgresql
+  - elsaticsearch
+  - couchdb2
+  - kafka
+  - redis
+  gather_facts: false
   tasks:
 
   - name: Check if /opt/data is mounted
-    command: grep '{{ encrypted_root }} ext4 rw' /etc/mtab
-    check_mode: no
+    ansible.builtin.command: grep '{{ encrypted_root }} ext4 rw' /etc/mtab
+    check_mode: false
     tags:
     - opt_data
 
   - name: Check for already mounted encrypted root drive
-    command: grep '{{ encrypted_root }} ecryptfs' /etc/mtab
+    ansible.builtin.command: grep '{{ encrypted_root }} ecryptfs' /etc/mtab
     failed_when: false
     changed_when: false
-    check_mode: no
+    check_mode: false
     tags:
     - ecryptfs
 
   - name: Check /opt/data is not read-only
-    become: yes
-    file:
+    become: true
+    ansible.builtin.file:
       path: "{{ encrypted_root }}/ansible-test"
       state: touch
+      mode: "0644"
     register: opt_data_readable
     tags:
     - opt_data
 
   - name: Remove the test file
-    become: yes
-    file:
+    become: true
+    ansible.builtin.file:
       path: /opt/data/ansible-test
       state: absent
     when: opt_data_readable is success
@@ -50,30 +51,31 @@
     - opt_data
 
 - hosts:
-   - celery
-   - pillowtop
-   - webworkers
-   - formplayer
-  gather_facts: no
+  - celery
+  - pillowtop
+  - webworkers
+  - formplayer
+  gather_facts: false
   tasks:
 
   - name: Check if /home/cchq is mounted
-    command: grep '/home/cchq ext4 rw' /etc/mtab
+    ansible.builtin.command: grep '/home/cchq ext4 rw' /etc/mtab
     tags:
     - home_cchq
 
   - name: Check /home/cchq is not read-only
-    become: yes
-    file:
+    become: true
+    ansible.builtin.file:
       path: /home/cchq/ansible-test
       state: touch
+      mode: "0644"
     register: home_cchq_readable
     tags:
     - home_cchq
 
   - name: Remove the test file
-    become: yes
-    file:
+    become: true
+    ansible.builtin.file:
       path: /home/cchq/ansible-test
       state: absent
     when: home_cchq_readable is success

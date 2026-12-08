@@ -1,39 +1,39 @@
-- name: Generating RSA key for {{ userFrom }} on {{ inventory_hostname }}
+- name: Generating RSA key for {{ user_from }}
   become: true
-  user:
-    name: "{{ userFrom }}"
-    generate_ssh_key: yes
+  ansible.builtin.user:
+    name: "{{ user_from }}"
+    generate_ssh_key: true
   when: state == 'present'
 
-- shell: |
+- ansible.builtin.shell: |
     set -o pipefail
-    getent passwd {{ userFrom }} | cut -d: -f6
+    getent passwd {{ user_from }} | cut -d: -f6
   args:
     executable: /bin/bash
   become: true
-  check_mode: no
+  check_mode: false
   register: user_home
 
 - name: Downloading pub key from {{ inventory_hostname }}
   become: true
-  fetch:
+  ansible.builtin.fetch:
     src: "{{ user_home.stdout }}/.ssh/id_rsa.pub"
     dest: /tmp/id_rsa_{{inventory_hostname}}.tmp
-    flat: yes
-    fail_on_missing: yes
+    flat: true
+    fail_on_missing: true
 
-- name: "{{ 'Add' if state == 'present' else 'Remove' }} public key on {{ hostTo }} for {{ userTo }}"
+- name: Add or remove public key for {{ user_to }}
   become: true
-  authorized_key:
-    user: "{{userTo}}"
+  ansible.posix.authorized_key:
+    user: "{{user_to}}"
     state: "{{ state }}"
     key: "{{ lookup('file', '/tmp/id_rsa_' + inventory_hostname + '.tmp') }}"
   delegate_to: "{{ item }}"
   ignore_errors: "{{ ansible_check_mode }}"
-  with_items: "{{ hostTo }}"
+  with_items: "{{ host_to }}"
 
 - name: Deleting temp files
   delegate_to: localhost
-  file:
+  ansible.builtin.file:
     path: /tmp/id_rsa_{{ inventory_hostname }}.tmp
     state: absent

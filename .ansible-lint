@@ -19,6 +19,18 @@ skip_list:
   # run_once is unreliable under the free strategy, which run-once[play]
   # flags on any play that uses it.
   - run-once[task]
+  # Whitespace style only. It never catches a real bug (jinja[invalid] does that).
+  - jinja[spacing]
+  # Cosmetic, and renaming a handler means updating every notify: of it.
+  - name[casing]
+  # Ansible never prints the names of imported tasks, roles or playbooks,
+  # and an unnamed play prints its hosts. Name tasks where the output
+  # would otherwise be unclear (ansible-lint will not remind you).
+  - name[missing]
+  - name[play]
+  # Role variables predate the rule, and many are environment config keys.
+  # Prefixing only new ones would leave each role with mixed names.
+  - var-naming[no-role-prefix]
 
 # Galaxy roles and collections are installed by `manage-commcare-cloud install`.
 offline: true

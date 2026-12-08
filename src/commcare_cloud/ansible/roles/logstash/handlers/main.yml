@@ -1,7 +1,7 @@
 ---
 
 - name: restart logstash
-  become: yes
-  service:
+  become: true
+  ansible.builtin.service:
     name: logstash
     state: restarted

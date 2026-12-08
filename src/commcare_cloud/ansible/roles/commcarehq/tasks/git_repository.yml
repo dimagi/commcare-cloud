@@ -1,18 +1,22 @@
 - name: Set git repo destination and deploy key
-  set_fact:
+  ansible.builtin.set_fact:
     repo_dest: "{{ [code_source, item.dest|default('')]|reject('eq', '')|join('/') }}"
     deploy_key: "{% if item.deploy_key|default('') %}{{ cchq_home }}/.ssh/{{ item.deploy_key }}{% else %}{% endif %}"
 
 - name: register git repo ({{ item.url }})
-  stat: path="{{ repo_dest }}/.git"
+  ansible.builtin.stat:
+    path: "{{ repo_dest }}/.git"
   register: gitdir
 
-- block:
+- when: (CCHQ_IS_FRESH_INSTALL is defined and CCHQ_IS_FRESH_INSTALL) or not gitdir.stat.exists
+  become: true
+  become_user: "{{ cchq_user }}"
+  block:
   - name: Create releses directory
-    file:
+    ansible.builtin.file:
       path: "{{ code_releases }}"
       state: directory
-      mode: 0755
+      mode: "0755"
     tags: git
 
   - name: Pull source repo ({{ item.url }})
@@ -23,17 +27,13 @@
       reference: "{{ code_releases }}/.git_mirrors"
       key_file: "{{ deploy_key|default(omit, true) }}"
     tags:
-      - git
-      - slow
+    - git
+    - slow
 
   - name: uv sync ({{ item.url }})
-    command:
+    ansible.builtin.command:
       cmd: uv sync --group=prod --no-dev --locked --compile-bytecode
       chdir: "{{ code_source }}"
     when: not testing|default(False)
     tags:
-      - python
-
-  when: (CCHQ_IS_FRESH_INSTALL is defined and CCHQ_IS_FRESH_INSTALL) or not gitdir.stat.exists
-  become: true
-  become_user: "{{ cchq_user }}"
+    - python

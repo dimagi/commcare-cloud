@@ -2,14 +2,14 @@
 
 - name: Update the apt cache
   when: shared_drive_enabled|bool
-  apt:
-    update_cache: yes
+  ansible.builtin.apt:
+    update_cache: true
     cache_valid_time: 7200
 
 - name: Install NFS packages
-  become: yes
+  become: true
   when: shared_drive_enabled|bool
-  apt:
+  ansible.builtin.apt:
     name:
       - nfs-kernel-server
       - portmap
@@ -18,15 +18,15 @@
 
 - name: ensure nfs service is running
   when: shared_drive_enabled|bool
-  service:
+  ansible.builtin.service:
     name: nfs-kernel-server
     state: started
   tags:
     - nfs
 
 - name: Create shared data dir
-  become: yes
-  file:
+  become: true
+  ansible.builtin.file:
     path: "{{ shared_data_dir }}"
     owner: "nobody"
     group: "{{ shared_dir_gid }}"
@@ -37,22 +37,29 @@
     - shared_files
 
 - name: Format system data disk
-  become: yes
-  filesystem: fstype=ext4 dev="{{ datadisk_device }}1"
+  become: true
+  community.general.filesystem:
+    fstype: ext4
+    dev: "{{ datadisk_device }}1"
   when: datadisk_device is defined
   tags:
     - shared_files
 
 - name: Mount system data disk
-  become: yes
-  mount: name="{{ shared_data_dir }}" src="{{ datadisk_device }}1" fstype=ext4 state=mounted opts=defaults,noatime,nofail
+  become: true
+  ansible.posix.mount:
+    name: "{{ shared_data_dir }}"
+    src: "{{ datadisk_device }}1"
+    fstype: ext4
+    state: mounted
+    opts: defaults,noatime,nofail
   when: datadisk_device is defined
   tags:
     - shared_files
 
 - name: Create shared directories
-  become: yes
-  file:
+  become: true
+  ansible.builtin.file:
     path: "{{ item }}"
     owner: "nobody"
     group: "{{ shared_dir_gid }}"
@@ -66,8 +73,8 @@
     - shared_files
 
 - name: Create purging cron jobs
-  become: yes
-  cron:
+  become: true
+  ansible.builtin.cron:
     name: "{{ item.name }}"
     special_time: hourly
     job: "find {{ item.dir }} -maxdepth 1 -type f -mmin +{{ item.max_age }} -delete"
@@ -81,9 +88,9 @@
     - shared_files
 
 - name: Add shared dir to exports
-  become: yes
+  become: true
   when: shared_drive_enabled|bool
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: /etc/exports
     line: "{{ shared_data_dir }} {{ item }}(rw,sync,all_squash,no_subtree_check,anongid={{ shared_dir_gid }})"
     regexp: "^{{ shared_data_dir }} {{ item }}\\("
@@ -99,8 +106,8 @@
     - nfs
 
 - name: Export directories
-  become: yes
+  become: true
   when: shared_drive_enabled|bool
-  command: "exportfs -a"
+  ansible.builtin.command: "exportfs -a"
   tags:
     - nfs

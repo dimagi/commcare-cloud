@@ -1,36 +1,26 @@
-# If "pull CommCare HQ source" fails with any of these messages
-# - fatal: destination path '/home/cchq/www/dev/code_root' already exists and is not an empty directory.
-# - /home/cchq/www/dev/code_root/.git: Permission denied
-# Uncomment these lines
-#- name: delete staticfiles
-#  become: yes
-#  file:
-#    path: "{{ code_home }}"
-#    state: absent
-
-- import_tasks: www_log_dir.yml
+- ansible.builtin.import_tasks: www_log_dir.yml
   tags: logging
 
 - name: install apt requirements for machines running hq code
-  apt:
+  ansible.builtin.apt:
     name:
-      - libxml2-dev
-      - libxmlsec1-dev
-      - libxmlsec1-openssl
-      - pkg-config
+    - libxml2-dev
+    - libxmlsec1-dev
+    - libxmlsec1-openssl
+    - pkg-config
   tags:
-    - hq-apt-requirements
+  - hq-apt-requirements
 
 - name: set correct permission on /home/cchq
-  become: yes
-  file:
+  become: true
+  ansible.builtin.file:
     path: "{{ cchq_home }}"
     owner: cchq
     group: cchq
 
 - name: Ensure cchq ~/.ssh exists with correct permissions
-  become: yes
-  file:
+  become: true
+  ansible.builtin.file:
     path: "{{ cchq_home }}/.ssh"
     state: directory
     owner: cchq
@@ -38,22 +28,22 @@
     mode: '0700'
 
 - name: add deploy keys
-  become: yes
-  copy:
+  become: true
+  ansible.builtin.copy:
     src: "{{ env_files_dir }}/{{ item.key }}"
     dest: "{{ cchq_home }}/.ssh/{{ item.value }}"
     owner: cchq
     group: cchq
-    mode: 0600
+    mode: "0600"
   loop: "{{ deploy_keys|dict2items }}"
   when: deploy_keys is defined
 
 - name: Force GIT SSH to use port 443
-  become: yes
+  become: true
   become_user: "{{ cchq_user }}"
-  blockinfile:
+  ansible.builtin.blockinfile:
     dest: "{{ cchq_home }}/.ssh/config"
-    create: yes
+    create: true
     owner: cchq
     group: cchq
     mode: '0600'
@@ -63,30 +53,31 @@
         Port 443
 
 - name: create required directories
-  become: yes
-  file:
+  become: true
+  ansible.builtin.file:
     path: "{{ item }}"
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
-    mode: 0755
+    mode: "0755"
     state: directory
   with_items:
-    - "{{ code_releases }}"
+  - "{{ code_releases }}"
 
 - name: create required directories
-  become: yes
-  file:
+  become: true
+  ansible.builtin.file:
     path: "{{ item }}"
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
-    mode: 0777
+    mode: "0777"
     state: directory
   with_items:
-    - "{{ service_home }}"
+  - "{{ service_home }}"
   tags: services
 
 - name: check for existing release (via localsettings.py)
-  stat: path="{{ code_home }}/localsettings.py"
+  ansible.builtin.stat:
+    path: "{{ code_home }}/localsettings.py"
   register: current_localsettings
 
 - name: allow git file transport
@@ -94,7 +85,7 @@
     name: protocol.file.allow
     value: always
     scope: global
-  become: yes
+  become: true
   become_user: "{{ cchq_user }}"
   environment:
     XDG_CONFIG_HOME: ""  # prevents warning that causes task failure
@@ -104,15 +95,15 @@
   block:
   - name: Clone CommCare source repository
     # This also creates the virtualenv when initializing a new machine
-    include_tasks: git_repository.yml
+    ansible.builtin.include_tasks: git_repository.yml
     loop:
-      - url: "{{ commcarehq_repository }}"
-        version: "{{ commcarehq_version }}"
-        requirements_path: "requirements/prod-requirements.txt"
+    - url: "{{ commcarehq_repository }}"
+      version: "{{ commcarehq_version }}"
+      requirements_path: "requirements/prod-requirements.txt"
 
   - name: Link source to code_home
     become: true
-    file:
+    ansible.builtin.file:
       state: link
       src: "{{ code_source }}"
       dest: "{{ code_home }}"
@@ -121,31 +112,31 @@
 
 - name: copy localsettings
   become: true
-  template:
+  ansible.builtin.template:
     src: localsettings.py.j2
     dest: "{{ code_home }}/localsettings.py"
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
-    mode: 0600
+    mode: "0600"
   tags:
-    - localsettings
-    - hq-localsettings
+  - localsettings
+  - hq-localsettings
 
 - name: Setup python_env
   become: true
   become_user: "{{ cchq_user }}"
   tags:
-    - python
+  - python
   block:
   - name: create "python_env" symlink
     # All references to the virtualenv should be made using this symlink.
     #
     # This could be removed/changed to .venv since switching to uv because
     # the virtualenv dir name no longer includes the Python version.
-    file:
+    ansible.builtin.file:
       src: ".venv"
       dest: "{{ virtualenv_home }}"
       state: link
-      force: True
+      force: true
     tags:
-      - services
+    - services

@@ -5,7 +5,7 @@
   vars_files:
     - roles/shared_dir/vars/main.yml
   tasks:
-    - import_tasks: roles/shared_dir/tasks/cleanup_client.yml
+    - ansible.builtin.import_tasks: roles/shared_dir/tasks/cleanup_client.yml
 
 - name: Cleanup shared dir host
   hosts: shared_dir_host
@@ -13,25 +13,25 @@
   vars_files:
     - roles/shared_dir/vars/main.yml
   tasks:
-    - import_tasks: roles/shared_dir/tasks/cleanup_host.yml
+    - ansible.builtin.import_tasks: roles/shared_dir/tasks/cleanup_host.yml
 
 - name: Cleanup Formplayer cron jobs
   hosts:
     - all:!formplayer
   become: true
   tasks:
-    - {import_tasks: 'roles/formplayer/tasks/cleanup.yml', tags: ['formplayer', 'cleanup']}
+    - {ansible.builtin.import_tasks: 'roles/formplayer/tasks/cleanup.yml', tags: ['formplayer', 'cleanup']}
 
 - name: Cleanup PostgreSQL backup tasks
   hosts:
     - all
   become: true
   tasks:
-    - {import_tasks: 'roles/pg_backup/tasks/cleanup.yml', tags: ['postgresql', 'pg_backup', 'cleanup']}
+    - {ansible.builtin.import_tasks: 'roles/pg_backup/tasks/cleanup.yml', tags: ['postgresql', 'pg_backup', 'cleanup']}
 
 - name: Cleanup blobdb backup tasks
   hosts:
     - all
   become: true
   tasks:
-    - {import_tasks: 'roles/backups/tasks/cleanup.yml', tags: ['backups', 'cleanup']}
+    - {ansible.builtin.import_tasks: 'roles/backups/tasks/cleanup.yml', tags: ['backups', 'cleanup']}

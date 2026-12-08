@@ -1,6 +1,6 @@
 - name: Remove shared dir from exports
-  become: yes
-  lineinfile:
+  become: true
+  ansible.builtin.lineinfile:
     dest: /etc/exports
     regexp: "^{{ old_shared_data_dir }} {{ item }}"
     state: absent
@@ -14,14 +14,14 @@
     - nfs-cleanup
 
 - name: Export directories
-  become: yes
-  command: "exportfs -r"
+  become: true
+  ansible.builtin.command: "exportfs -r"
   tags:
     - nfs-cleanup
 
 - name: Remove old shared dir
-  become: yes
-  file:
+  become: true
+  ansible.builtin.file:
     path: "{{ old_shared_data_dir }}"
     state: absent
   tags:

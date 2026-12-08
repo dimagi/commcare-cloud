@@ -1,3 +1,5 @@
 ---
 - name: restart keepalived
-  service: name=keepalived state=restarted
+  ansible.builtin.service:
+    name: keepalived
+    state: restarted

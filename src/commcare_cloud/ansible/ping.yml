@@ -1,116 +1,119 @@
 - hosts:
   - all
   tasks:
-  - action: ping
-  - wait_for:
+  - ansible.builtin.ping:
+  - ansible.builtin.wait_for:
       host: "{{ item }}"
       port: 22
       timeout: 5
     with_items: "{{ groups['all'] }}"
-  - debug: msg=ok
+  - ansible.builtin.debug:
+      msg: ok
 
 - hosts:
   - proxy
   tasks:
-  - command: systemctl status nginx
-    name: Check nginx status
+  - name: Check nginx status
+    ansible.builtin.command: systemctl status nginx
 
 - hosts:
   - webworkers
   tasks:
-  - command: supervisorctl status  # noqa: command-instead-of-module
+  - name: Check supervisor processes status
+    ansible.builtin.command: supervisorctl status  # noqa: command-instead-of-module
     # command-instead-of-module: the supervisorctl module can't report status
-    become: True
-    name: Check supervisor processes status
+    become: true
 
 - hosts:
   - pgbouncer
   - postgresql
   - pg_standby
   tasks:
-  - command: systemctl status pgbouncer-multiprocess@{{ item }}
-    name: Check pgbouncer status
+  - name: Check pgbouncer status
+    ansible.builtin.command: systemctl status pgbouncer-multiprocess@{{ item }}
     loop: "{{ range(1, (pgbouncer_processes | default(1) | int) + 1) | list }}"
 
 - hosts:
   - postgresql
   - pg_standby
   tasks:
-  - command: systemctl status postgresql
-    name: Check postgresql status
+  - name: Check postgresql status
+    ansible.builtin.command: systemctl status postgresql
 
 - hosts:
   - couchdb2
   tasks:
-  - command: systemctl status couchdb
-    name: Check couchdb status
+  - name: Check couchdb status
+    ansible.builtin.command: systemctl status couchdb
 
 - hosts:
   - redis
   tasks:
-  - command: systemctl status redis-server
-    name: Check redis status
-    become: True
+  - name: Check redis status
+    ansible.builtin.command: systemctl status redis-server
+    become: true
 
 - hosts:
   - zookeeper
   tasks:
-  - command: systemctl status zookeeper-server
-    name: Check zookeeper status
-    become: True
+  - name: Check zookeeper status
+    ansible.builtin.command: systemctl status zookeeper-server
+    become: true
 
 - hosts:
   - kafka
   tasks:
-  - command: systemctl status kafka-server
-    name: Check kafka status
+  - name: Check kafka status
+    ansible.builtin.command: systemctl status kafka-server
 
 - hosts:
   - all
   - mailrelay
   tasks:
-  - command: systemctl status postfix
-    name: Check postfix status
-    become: True
+  - name: Check postfix status
+    ansible.builtin.command: systemctl status postfix
+    become: true
 
 - hosts:
   - pillowtop
   - celery
   tasks:
-  - command: supervisorctl status  # noqa: command-instead-of-module
+  - name: Check supervisor processes status
+    ansible.builtin.command: supervisorctl status  # noqa: command-instead-of-module
     # command-instead-of-module: the supervisorctl module can't report status
-    become: True
-    name: Check supervisor processes status
+    become: true
 
 - hosts:
   - formplayer
   tasks:
-  - command: supervisorctl status  # noqa: command-instead-of-module
+  - name: Check supervisor processes status
+    ansible.builtin.command: supervisorctl status  # noqa: command-instead-of-module
     # command-instead-of-module: the supervisorctl module can't report status
-    become: True
-    name: Check supervisor processes status
+    become: true
 
 - hosts:
   - elasticsearch
   tasks:
-  - command: systemctl status elasticsearch
-    name: Check elasticsearch status
+  - name: Check elasticsearch status
+    ansible.builtin.command: systemctl status elasticsearch
 
 - hosts:
   - elasticsearch
   tasks:
-  - uri: url="http://{{ inventory_hostname }}:9200/_cluster/health" return_content=yes
-    name: Get ES status
+  - name: Get ES status
+    ansible.builtin.uri:
+      url: "http://{{ inventory_hostname }}:9200/_cluster/health"
+      return_content: true
     register: es_status
     when: inventory_hostname == groups.elasticsearch.0
-  - assert:
+  - name: Check ES status
+    ansible.builtin.assert:
       that: "es_status.json.status == 'green'"
       msg: "ES health is {{ es_status.json.status }}"
-    name: Check ES status
     when: inventory_hostname == groups.elasticsearch.0
 
 - hosts:
   - shared_dir_host
   tasks:
-  - command: systemctl status nfs-kernel-server
-    name: Check NFS status
+  - name: Check NFS status
+    ansible.builtin.command: systemctl status nfs-kernel-server

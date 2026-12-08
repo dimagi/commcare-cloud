@@ -10,13 +10,13 @@ elasticsearch_data_dir: "{{ encrypted_root }}/elasticsearch-{{ elasticsearch_ver
 elasticsearch_restart_on_config_change: "{{ groups.elasticsearch | length == 1 }}"
 elasticsearch_tcp_port: 9300
 elasticsearch_http_port: 9200
-#es_snapshot_bucket: "dimagi-{{ deploy_env }}-es-snapshots"
+# es_snapshot_bucket: "dimagi-{{ deploy_env }}-es-snapshots"
 es_repository_name: "{{ deploy_env }}_es_snapshot"
-backup_es_swift: no
+backup_es_swift: false
 elasticsearch_service_name: elasticsearch
 elasticsearch_node_name: "{{ hostname }}"
-elasticsearch_delete_old_logs: False
+elasticsearch_delete_old_logs: false
 elasticsearch_log_retention_days: 3
-es_plugins_phonetic_enabled: True
+es_plugins_phonetic_enabled: true
 # Set to False to disable the JVM's hardware-accelerated Base64 routines (see https://dimagi.atlassian.net/browse/SAAS-20621)
-elasticsearch_base64_intrinsics_enabled: True
+elasticsearch_base64_intrinsics_enabled: true

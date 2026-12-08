@@ -2,36 +2,36 @@
 
 - name: Update the apt cache
   when: shared_drive_enabled|bool
-  apt:
-    update_cache: yes
+  ansible.builtin.apt:
+    update_cache: true
     cache_valid_time: 7200
 
 - name: Install NFS client package
-  become: yes
+  become: true
   when: shared_drive_enabled|bool
-  apt:
+  ansible.builtin.apt:
     name:
       - nfs-common
   tags:
     - nfs
 
 - name: Create shared mount dir
-  become: yes
+  become: true
   when: shared_drive_enabled|bool
-  file:
+  ansible.builtin.file:
     path: "{{ shared_mount_dir }}"
     owner: "{{ shared_dir_user }}"
     group: "{{ shared_dir_group }}"
     mode: "{{ shared_dir_mode|default('0775') }}"
     state: directory
-  run_once: yes
+  run_once: true
   tags:
     - nfs
 
 - name: Mount directory in /etc/fstab
-  become: yes
+  become: true
   when: shared_drive_enabled|bool
-  mount:
+  ansible.posix.mount:
     name: "{{ shared_mount_dir }}"
     src: "{{ shared_mount_address }}"
     opts: "{{ shared_mount_opts|default(omit) }}"

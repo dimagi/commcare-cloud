@@ -1,12 +1,12 @@
 - name: Bash environment proxy
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: "/etc/environment"
     line: "{{ item.var }}={{ item.protocol }}://{{ http_proxy_address }}:{{ http_proxy_port }}/"
     regexp: "{{ item.var }}="
-    create: yes
+    create: true
     state: present
     mode: '0644'
-  become: yes
+  become: true
   with_items:
     - {'var': 'http_proxy', 'protocol': 'http'}
     - {'var': 'https_proxy', 'protocol': 'http'}
@@ -16,28 +16,28 @@
     - {'var': 'FTP_PROXY', 'protocol': 'http'}
 
 - name: Apt environment proxy
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: "/etc/apt/apt.conf"
     line: 'Acquire::{{ item.protocol }}::Proxy "http://{{ http_proxy_address }}:{{ http_proxy_port }}";'
     regexp: "Acquire::{{ item.protocol }}::Proxy"
-    create: yes
+    create: true
     state: present
     mode: '0644'
-  become: yes
+  become: true
   with_items:
     - {'protocol': 'http'}
     - {'protocol': 'https'}
     - {'protocol': 'ftp'}
 
 - name: No proxy for local IPs
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: "/etc/environment"
     line: "{{ item.0 }}=\"{{ item.1|regex_replace('\\s','') }}\""
     regexp: "{{ item.0 }}="
-    create: yes
+    create: true
     state: present
     mode: '0644'
-  become: yes
+  become: true
   with_nested:
     - ['no_proxy', 'NO_PROXY']
     - >-
@@ -48,7 +48,7 @@
       {{ internal_domain_name }}
 
 - name: Bower proxy
-  template:
+  ansible.builtin.template:
     src: bowerrc.j2
     dest: "{{ item.home }}/.bowerrc"
     owner: "{{ item.user }}"
@@ -60,8 +60,8 @@
     - {'user': 'root', 'home': '/root' }
 
 - name: NPM proxy
-  command: 'npm config set {{ item.var }} {{ item.protocol }}://{{ http_proxy_address }}:{{ http_proxy_port }}/'
-  become: yes
+  ansible.builtin.command: 'npm config set {{ item.var }} {{ item.protocol }}://{{ http_proxy_address }}:{{ http_proxy_port }}/'
+  become: true
   become_user: "{{ item.user }}"
   vars:
     ansible_ssh_pipelining: true
@@ -82,7 +82,7 @@
     name: "{{ item.var }}"
     value: "{{ item.protocol }}://{{ http_proxy_address }}:{{ http_proxy_port }}/"
     scope: global
-  become: yes
+  become: true
   become_user: "{{ item.user }}"
   vars:
     ansible_ssh_pipelining: true
@@ -100,7 +100,7 @@
     name: 'url.{{ item.var }}.insteadOf'
     value: "{{ item.insteadof }}"
     scope: global
-  become: yes
+  become: true
   become_user: "{{ item.user }}"
   vars:
     ansible_ssh_pipelining: true

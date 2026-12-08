@@ -2,28 +2,31 @@
 # roles/postgresql/tasks/main.yml
 
 - name: check if pghashlib installed
-  stat:
+  ansible.builtin.stat:
     path: "{{ postgres_install_dir }}/lib/hashlib.so"
   register: hashlib_stat
   tags: pghashlib
 
 - name: Download pghashlib
-  get_url: url=https://github.com/markokr/pghashlib/archive/master.zip dest=/tmp/pghashlib.zip
+  ansible.builtin.get_url:
+    url: https://github.com/markokr/pghashlib/archive/master.zip
+    dest: /tmp/pghashlib.zip
+    mode: "0644"
   when: not hashlib_stat.stat.exists
   tags: pghashlib
 
 - name: Unzip pghashlib
-  unarchive:
+  ansible.builtin.unarchive:
     src: /tmp/pghashlib.zip
     dest: /tmp
-    remote_src: yes
+    remote_src: true
     creates: /tmp/pghashlib-master
   when: not hashlib_stat.stat.exists
   tags: pghashlib
 
 - name: Install pghashlib
-  become: yes
-  command: make install
+  become: true
+  ansible.builtin.command: make install
   environment:
     PG_CONFIG: "{{ postgres_install_dir }}/bin/pg_config"
   args:
@@ -36,18 +39,18 @@
   tags: pghashlib
 
 - name: Setup plproxy
-  include_tasks: plproxy.yml
+  ansible.builtin.include_tasks: plproxy.yml
   when: item.get('host')
   loop:
     - "{{ postgresql_dbs.form_processing.proxy|default({}) }}"
     - "{{ postgresql_dbs.form_processing.proxy_standby|default({}) }}"
 
 - name: Create pghashlib extension
-  become: yes
+  become: true
   become_user: postgres
   vars:
     ansible_ssh_pipelining: true
-  postgresql_ext:
+  community.postgresql.postgresql_ext:
     name: hashlib
     db: "{{ item.name }}"
     port: "{{ postgresql_port }}"
@@ -56,8 +59,8 @@
   tags: pghashlib
 
 - name: Set vm.dirty_background_bytes
-  become: yes
-  sysctl:
+  become: true
+  ansible.posix.sysctl:
     name: vm.dirty_background_bytes
     value: '{{ dirty_background_bytes }}'
     state: present

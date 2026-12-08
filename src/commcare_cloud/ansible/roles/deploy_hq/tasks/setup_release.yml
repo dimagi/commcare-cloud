@@ -1,11 +1,11 @@
 - name: Copy release files
-  include_tasks: copy_release_files.yml
+  ansible.builtin.include_tasks: copy_release_files.yml
   when: '"private_release" not in ansible_run_tags'
   loop:
     - node_modules
 
 - name: Ensure checkpoints safe
-  command:
+  ansible.builtin.command:
     cmd: >-
       ./manage.py validate_kafka_pillow_checkpoints
       {{ "--print-only" if ignore_kafka_checkpoint_warning | default(False) else "" }}
@@ -16,7 +16,7 @@
   run_once: true
 
 - name: Unsafe checkpoints error
-  fail:
+  ansible.builtin.fail:
     msg: >-
       Deploy failed, likely because kafka checkpoints were not available.
       You can rerun with --ignore-kafka-checkpoint-warning to prevent this

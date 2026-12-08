@@ -1,11 +1,11 @@
 - name: Send Keystore
-  become: yes
-  copy:
+  become: true
+  ansible.builtin.copy:
     src: "{{ keystore_file }}"
     dest: "{{ www_dir }}/DimagiKeyStore"
     group: cchq
     owner: cchq
-    mode: 0644
-    backup: yes
-    decrypt: yes
+    mode: "0644"
+    backup: true
+    decrypt: true
   when: keystore_file is defined

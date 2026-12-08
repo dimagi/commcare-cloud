@@ -1,7 +1,9 @@
 - name: restart rsyslog
-  become: yes
-  service: name=rsyslog state=restarted
+  become: true
+  ansible.builtin.service:
+    name: rsyslog
+    state: restarted
 
 - name: rebuild alias database
-  become: yes
-  command: postalias /etc/aliases
+  become: true
+  ansible.builtin.command: postalias /etc/aliases

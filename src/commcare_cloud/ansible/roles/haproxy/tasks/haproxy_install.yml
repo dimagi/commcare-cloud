@@ -1,41 +1,42 @@
 ---
 - name: Install HAProxy Packages
-  package:
+  ansible.builtin.package:
     name: "{{ haproxy_packages }}"
     state: present
     cache_valid_time: "{{ apt_cache_timeout }}"
 
 - name: Ensure haproxy_hatop_download_path exists
-  file:
+  ansible.builtin.file:
     path: "{{ haproxy_hatop_download_path }}"
     state: directory
     mode: '0755'
 
 - name: Download extra package
-  get_url:
+  ansible.builtin.get_url:
     url: "{{ haproxy_hatop_download_url }}"
     dest: "{{ haproxy_hatop_download_path }}"
     validate_certs: "{{ haproxy_hatop_download_validate_certs }}"
+    mode: "0644"
   register: fetch_url
   until: fetch_url is success
   retries: 3
   delay: 10
 
 - name: Unarchive HATop
-  unarchive:
+  ansible.builtin.unarchive:
     src: "{{ haproxy_hatop_download_path }}/{{ haproxy_hatop_download_url | basename }}"
-    remote_src: yes
+    remote_src: true
     dest: "/opt"
   ignore_errors: "{{ ansible_check_mode }}"
 
 - name: Install HATop
-  command: "install -m 755 bin/hatop /usr/local/bin"
+  ansible.builtin.command: "install -m 755 bin/hatop /usr/local/bin"
   args:
     chdir: "/opt/{{ haproxy_hatop_download_url | basename | replace('.tar.gz', '') }}"
     creates: "/usr/local/bin/hatop"
 
 - name: Create haproxy log dir
-  file:
+  ansible.builtin.file:
     path: "{{ '/var/log/haproxy' | realpath }}"
     state: directory
     owner: syslog
@@ -46,7 +47,7 @@
     - haproxy-logs
 
 - name: Create haproxy conf.d dir
-  file:
+  ansible.builtin.file:
     path: "/etc/haproxy/conf.d"
     state: directory
     mode: "0755"

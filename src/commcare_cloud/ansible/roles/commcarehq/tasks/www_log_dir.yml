@@ -1,15 +1,15 @@
 # nginx proxy also relies on log home and calls this tasks file directly
 # including couchdb2_proxy, which doesn't run the commcarehq role
 - name: Create www directory and log home
-  become: yes
-  file:
+  become: true
+  ansible.builtin.file:
     path: "{{ item }}"
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
-    mode: 0775
+    mode: "0775"
     state: directory
     # sometimes the log directory is a symlink to a dir on an encrypted drive
-    follow: yes
+    follow: true
   with_items:
     - "{{ www_dir }}"
     - "{{ www_home }}"
@@ -17,8 +17,8 @@
 
 # this is needed to allow syslog to write logs to `log_home`
 - name: Added syslog user to the cchq group
-  become: yes
-  user:
+  become: true
+  ansible.builtin.user:
     name: syslog
     groups: cchq
-    append: yes
+    append: true

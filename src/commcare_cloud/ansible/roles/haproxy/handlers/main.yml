@@ -1,6 +1,6 @@
 ---
 - name: Regenerate haproxy configuration
-  assemble:
+  ansible.builtin.assemble:
     src: "/etc/haproxy/conf.d"
     dest: "/etc/haproxy/haproxy.cfg"
     validate: "/usr/sbin/haproxy -c -V -f %s"
@@ -10,13 +10,13 @@
     - haproxy-general-config
 
 - name: Restart haproxy
-  service:
+  ansible.builtin.service:
     name: "haproxy"
     state: "restarted"
-    enabled: yes
+    enabled: true
 
 - name: Restart rsyslog
-  service:
+  ansible.builtin.service:
     name: "rsyslog"
     state: "restarted"
-    enabled: yes
+    enabled: true

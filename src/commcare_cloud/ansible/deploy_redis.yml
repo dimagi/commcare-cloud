@@ -31,7 +31,7 @@
     redis_sentinel_password: "{{ redis_password }}"
     redis_sentinel_dir: "{{ encrypted_root }}/redis"
     redis_sentinel_logfile: "{{ redis_dir }}/sentinel.log"
-    redis_sentinel: True
+    redis_sentinel: true
   roles:
     - {role: redis, tags: 'redis'}
 
@@ -39,9 +39,9 @@
   hosts: keepalived_redis
   become: true
   vars:
-     keepalived_check_process: "{{ check_master_script_path }}"
-     keepalived_check_interval: 15
-     keepalived_router_id: 53
+    keepalived_check_process: "{{ check_master_script_path }}"
+    keepalived_check_interval: 15
+    keepalived_router_id: 53
   roles:
     - role: keepalived
       when: groups.keepalived_redis |length >= 2

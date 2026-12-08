@@ -1,14 +1,19 @@
 ---
 
 - name: Add PostgreSQL apt key
-  apt_key: url=https://www.postgresql.org/media/keys/ACCC4CF8.asc state=present
+  ansible.builtin.apt_key:
+    url: https://www.postgresql.org/media/keys/ACCC4CF8.asc
+    state: present
 
 - name: Add PostgreSQL apt repository
-  apt_repository: repo='deb http://apt.postgresql.org/pub/repos/apt/ {{ ansible_lsb.codename }}-pgdg main' state=present
+  ansible.builtin.apt_repository:
+    repo: "deb http://apt.postgresql.org/pub/repos/apt/ {{ ansible_lsb.codename }}-pgdg main"
+    state: present
   register: add_postgres_repo
 
 - name: Update package list
-  apt: update_cache=yes
+  ansible.builtin.apt:
+    update_cache: true
   when: |
     add_postgres_repo is defined and add_postgres_repo is changed or
     add_pango_repo is defined and add_pango_repo is changed
@@ -17,8 +22,8 @@
 
 # Install base packages, common to all servers
 - name: Install common packages
-  become: yes
-  apt:
+  become: true
+  ansible.builtin.apt:
     name:
       - build-essential
       - postgresql-client-common
@@ -54,22 +59,22 @@
 
 # Install ntp package
 - name: Install NTP package when Chrony is not defined.
-  become: yes
-  apt:
+  become: true
+  ansible.builtin.apt:
     name:
       - ntp
   when: not use_chrony
 
 # Install chrony package
 - name: Install chrony package
-  become: yes
-  apt:
+  become: true
+  ansible.builtin.apt:
     name:
       - chrony
   when: use_chrony
 
 - name: add new line
-  lineinfile:
+  ansible.builtin.lineinfile:
     state: present
     dest: "/etc/chrony/chrony.conf"
     insertbefore: '^pool ntp.ubuntu.com '
@@ -78,8 +83,8 @@
   when: use_chrony
 
 - name: Install common packages (Jammy)
-  become: yes
-  apt:
+  become: true
+  ansible.builtin.apt:
     name:
       - acl
       - software-properties-common
@@ -88,7 +93,7 @@
 
 - name: Install uv
   # snap does a system-wide install with automatic updates
-  become: yes
+  become: true
   community.general.snap:
     name: [astral-uv]
     classic: true
@@ -98,14 +103,14 @@
   delay: 2
 
 - name: Install pip packages
-  become: yes
-  pip:
+  become: true
+  ansible.builtin.pip:
     name:
       - sh
     umask: "0022"
 
 - name: Remove pip-installed uv
-  become: yes
-  pip:
+  become: true
+  ansible.builtin.pip:
     name: [uv]
     state: absent

@@ -38,35 +38,35 @@ DOCUMENTATION = """
 """
 
 EXAMPLES = '''
-  example1: |
-      # host list with groups and host vars
-      hostname,  host_address,   group 1,   group 2,  var: v1,  I.var: v2, L.var: v3
-      host1,     192.168.33.21,  web,       ,         val1,     23,
-      host2,     192.168.33.22,  proxy,     nginx,    val2,     23,
-      host3,     192.168.33.23,  db,        lvm,      val3,     ,          ["v1", "v2"]
+example1: |
+    # host list with groups and host vars
+    hostname,  host_address,   group 1,   group 2,  var: v1,  I.var: v2, L.var: v3
+    host1,     192.168.33.21,  web,       ,         val1,     23,
+    host2,     192.168.33.22,  proxy,     nginx,    val2,     23,
+    host3,     192.168.33.23,  db,        lvm,      val3,     ,          ["v1", "v2"]
 
-      # group vars definition table (row format)
-      group,   var,         val,             type
-      web,     gvar1,       1,               I
-      web,     gvar2,       foo,             S
-      nginx,   nginx_port,  80,              I
-      all,     whitelist,   ["a", "b"],      L
+    # group vars definition table (row format)
+    group,   var,         val,             type
+    web,     gvar1,       1,               I
+    web,     gvar2,       foo,             S
+    nginx,   nginx_port,  80,              I
+    all,     whitelist,   ["a", "b"],      L
 
-  example2: |
-      # separate groups of hosts can have their own headers
-      hostname,  host_address,   group 1,   group 2,  var: v1
-      host1,     192.168.33.21,  web,       ,         val1
-      host2,     192.168.33.22,  proxy,     nginx,    val2
+example2: |
+    # separate groups of hosts can have their own headers
+    hostname,  host_address,   group 1,   group 2,  var: v1
+    host1,     192.168.33.21,  web,       ,         val1
+    host2,     192.168.33.22,  proxy,     nginx,    val2
 
-      # comments are ignored
-      # groups are separated by a blank line (or a line where the first cell is cells)
-      hostname,  host_address,   group 1,   I.var: db_port,  var: root_path
-      host3,     192.168.33.23,  db,        1234,            /opt/data/db
+    # comments are ignored
+    # groups are separated by a blank line (or a line where the first cell is cells)
+    hostname,  host_address,   group 1,   I.var: db_port,  var: root_path
+    host3,     192.168.33.23,  db,        1234,            /opt/data/db
 
-      # group table (column format)
-      group,  var: port,  var: relay
-      g1,     9010,       True
-      g2,     8000,       False
+    # group table (column format)
+    group,  var: port,  var: relay
+    g1,     9010,       True
+    g2,     8000,       False
 '''
 
 TYPE_STRING = 'S'

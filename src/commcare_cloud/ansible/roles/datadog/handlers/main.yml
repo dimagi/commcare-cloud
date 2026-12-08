@@ -1,4 +1,6 @@
 ---
 
 - name: restart datadog
-  action: service name=datadog-agent state=restarted
+  ansible.builtin.service:
+    name: datadog-agent
+    state: restarted

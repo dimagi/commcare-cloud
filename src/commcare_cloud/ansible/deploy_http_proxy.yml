@@ -1,5 +1,5 @@
 - name: HTTP proxy for external calls
   hosts: all
-  become: yes
+  become: true
   roles:
     - {role: http_proxy, tags: 'http_proxy', when: http_proxy_address|default(false)}

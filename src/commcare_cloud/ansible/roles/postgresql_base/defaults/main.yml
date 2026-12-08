@@ -1,7 +1,7 @@
 postgresql_version: '14'
 postgresql_cluster_name: 'main'
 postgresql_port: 5432
-postgresql_ssl_enabled: False
+postgresql_ssl_enabled: false
 postgresql_user_home: /var/lib/postgresql
 postgresql_bin_path: "/usr/lib/postgresql/{{ postgresql_version }}/bin"
 postgresql_dir_path: "{{ encrypted_root }}/postgresql"
@@ -15,15 +15,15 @@ postgresql_log_directory: "{{ postgresql_data_dir }}/pg_log"
 postgresql_recovery_conf: "{{ postgresql_data_dir }}/recovery.conf"
 postgresql_num_logs_to_keep: 20
 postgresql_wal_level: 'hot_standby'
-pgstandby_wal_keep_segments: 8  
-postgresql_wal_keep_segments: 8 
+pgstandby_wal_keep_segments: 8
+postgresql_wal_keep_segments: 8
 postgresql_wal_keep_size: "{% if postgresql_version is version('13', '>=') %} 128MB  {% endif %}"
 pgstandby_wal_keep_size: "{% if postgresql_version is version('13', '>=') %} 128MB {% endif %}"
 postgresql_archive_timeout: 300
 postgresql_archive_path: "{{ postgresql_dir_path }}/wal_archive"
 postgresql_archive_command: "cp %p {{ postgresql_dir_path }}/wal_archive/%f"
-postgresql_enable_archive: no
-disable_archive_cleanup_cron: False
+postgresql_enable_archive: false
+disable_archive_cleanup_cron: false
 postgresql_vacuum_cost_limit: ~
 postgresql_autovacuum_multixact_freeze_max_age: ~
 postgresql_autovacuum_max_workers: ~
@@ -61,5 +61,5 @@ postgresql_apt_key_url: "https://www.postgresql.org/media/keys/ACCC4CF8.asc"
 postgresql_binary: "postgresql-{{ postgresql_version }}"
 
 postgresql_shared_preload_libraries:
- - 'pg_stat_statements'
+- 'pg_stat_statements'
 postgresql_hba_entries: []

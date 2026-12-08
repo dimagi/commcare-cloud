@@ -1,13 +1,15 @@
 ---
 - name: Install Vim
-  become: yes
-  apt: name=vim state=present
+  become: true
+  ansible.builtin.apt:
+    name: vim
+    state: present
 
 - name: Include vimrc
-  become: yes
-  copy:
+  become: true
+  ansible.builtin.copy:
     src: vimrc
     dest: /etc/vimrc
     owner: root
     group: root
-    mode: 0644
+    mode: "0644"

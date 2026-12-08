@@ -14,7 +14,7 @@
     - name: Encrypt drive
       vars:
         dir_path: "{{ postgresql_archive_path }}"
-      include_tasks: encrypt_dir.yml
+      ansible.builtin.include_tasks: encrypt_dir.yml
       when: postgresql_archive_path is defined
   tags: ecryptfs
 
@@ -35,19 +35,20 @@
   hosts: django_manage
   tasks:
     - name: Install python-psycopg2 to be able to set up remote postgresql
-      become: yes
+      become: true
       block:
-        - pip: name=psycopg2-binary
+        - ansible.builtin.pip:
+            name: psycopg2-binary
     - name: Remote PostgreSQL
-      include_role:
+      ansible.builtin.include_role:
         name: postgresql_base
         tasks_from: set_up_dbs.yml
       with_items: "{{ groups.remote_postgresql | default([]) }}"
       loop_control:
         loop_var: 'postgresql_host'
       vars:
-        db_is_remote: yes
-        is_pg_standby: no
+        db_is_remote: true
+        is_pg_standby: false
   tags:
     - remote_postgresql
 
@@ -61,12 +62,12 @@
   hosts:
     - postgresql
   vars:
-    userFrom: postgres
-    hostTo: "{{ hot_standby_server }}"
-    userTo: postgres
+    user_from: postgres
+    host_to: "{{ hot_standby_server }}"
+    user_to: postgres
     state: 'present'
   tasks:
-    - import_tasks: roles/setup_auth_keys.yml
+    - ansible.builtin.import_tasks: roles/setup_auth_keys.yml
       when: hot_standby_server is defined and hot_standby_server
   tags:
     - pg_standby

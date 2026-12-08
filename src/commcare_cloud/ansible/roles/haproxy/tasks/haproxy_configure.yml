@@ -1,6 +1,6 @@
 ---
 - name: Drop base haproxy config
-  template:
+  ansible.builtin.template:
     src: "haproxy.cfg.j2"
     dest: "/etc/haproxy/conf.d/00-haproxy"
     mode: '0644'
@@ -9,7 +9,7 @@
     - haproxy-base-config
 
 - name: Drop haproxy logging config
-  copy:
+  ansible.builtin.copy:
     src: "haproxy-logging.cfg"
     dest: "/etc/rsyslog.d/10-haproxy-local-logging.conf"
     mode: '0644'
@@ -18,7 +18,7 @@
     - haproxy-logging-config
 
 - name: Enable haproxy service
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: /etc/default/haproxy
     regexp: '^ENABLED='
     line: 'ENABLED=1'
@@ -26,7 +26,7 @@
   ignore_errors: "{{ ansible_check_mode }}"
 
 - name: "Create haproxy service config files"
-  template:
+  ansible.builtin.template:
     src: service.j2
     dest: "/etc/haproxy/conf.d/{{ item.service.haproxy_service_name }}"
     mode: '0644'

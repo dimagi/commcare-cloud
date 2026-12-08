@@ -1,15 +1,15 @@
 - name: Remove old datadog apt keys
-  apt_key:
+  ansible.builtin.apt_key:
     id: "{{ item }}"
     state: absent
   with_list:
-   - 5F1E256061D813B125E156E8E6266D4AC0962C7D
-   - D75CEA17048B9ACBF186794B32637D44F14F620E
-   - A2923DFF56EDA6E76E55E492D3A80E30382E94DE
+    - 5F1E256061D813B125E156E8E6266D4AC0962C7D
+    - D75CEA17048B9ACBF186794B32637D44F14F620E
+    - A2923DFF56EDA6E76E55E492D3A80E30382E94DE
 
 # ansible apt_key doesn't do any action on expired keys
 - name: Check for expired datadog apt keys
-  command: apt-key export {{ item }}
+  ansible.builtin.command: apt-key export {{ item }}
   register: expired_datadog_apt_keys
   changed_when: false
   failed_when: false
@@ -19,18 +19,18 @@
     - 5F1E256061D813B125E156E8E6266D4AC0962C7D
 
 - name: Remove expired datadog apt key manually
-  command: apt-key del {{ item.item }}
+  ansible.builtin.command: apt-key del {{ item.item }}
   loop: "{{ expired_datadog_apt_keys.results }}"
   when: item.stdout | trim
 
 - name: Remove old datadog apt repository
-  apt_repository:
+  ansible.builtin.apt_repository:
     repo: 'deb http://apt.datadoghq.com/ stable main'
     state: absent
 
 # the GPG keys were not getting cleaned up by the apt_key module, so we need to do it manually
 - name: Remove all old datadog key files
-  file:
+  ansible.builtin.file:
     path: "{{ item }}"
     state: absent
   with_items:
@@ -39,13 +39,13 @@
 
 # the repository configuration was not getting cleaned up by the apt_repository module, so we need to do it manually
 - name: Remove old datadog repository configuration
-  file:
+  ansible.builtin.file:
     path: /etc/apt/sources.list.d/apt_datadoghq_com.list
     state: absent
 
 
 - name: Add new datadog apt key
-  copy:
+  ansible.builtin.copy:
     src: DATADOG_APT_KEY_C0962C7D.gpg
     dest: /etc/apt/keyrings/
     owner: root
@@ -53,34 +53,34 @@
     mode: '0644'
 
 - name: Add new datadog apt repository
-  apt_repository:
+  ansible.builtin.apt_repository:
     repo: "deb [signed-by=/etc/apt/keyrings/DATADOG_APT_KEY_C0962C7D.gpg] http://apt.datadoghq.com/ stable 7"
     filename: datadog-agent  # must be distinct from apt_datadoghq_com.list used by old repo
     state: present
 
 - name: Install datadog agent
-  apt:
+  ansible.builtin.apt:
     name: datadog-agent
     # datadog-agent is intentionally kept current for security fixes
     state: latest  # noqa: package-latest
     cache_valid_time: 7200
-    install_recommends: no
+    install_recommends: false
 
 # datadog-signing-keys is recommended by datadog-agent and gets installed
 # when not using `install_recommends: no` above
 - name: Remove datadog-signing-keys
-  apt:
+  ansible.builtin.apt:
     name: datadog-signing-keys
     state: absent
 
 # datadog-signing-keys install conflicting keys in an insecure way
 - name: Remove old datadog apt key files
-  file:
+  ansible.builtin.file:
     path: /etc/apt/trusted.gpg.d/datadog-archive-keyring.gpg
     state: absent
 
 - name: Copy datadog conf
-  template:
+  ansible.builtin.template:
     src: datadog.yaml.j2
     dest: /etc/datadog-agent/datadog.yaml
     owner: dd-agent
@@ -89,14 +89,16 @@
   notify: restart datadog
 
 - name: Make sure datadog agent is started
-  service: name=datadog-agent state=started
+  ansible.builtin.service:
+    name: datadog-agent
+    state: started
   tags:
     - after-reboot
 
 - name: Pull java tracer
   become: true
   become_user: "{{ cchq_user }}"
-  get_url:
+  ansible.builtin.get_url:
     # You can find every available version of dd-java-agent
     # at https://repo1.maven.org/maven2/com/datadoghq/dd-java-agent/
     # per the link in https://docs.datadoghq.com/tracing/trace_collection/automatic_instrumentation/dd_libraries/java/
@@ -104,13 +106,14 @@
     url: "https://repo1.maven.org/maven2/com/datadoghq/dd-java-agent/1.33.0/dd-java-agent-1.33.0.jar"
     checksum: 'sha512:54777323c549bf953aafc02747fea4b3ed83075518a84caa35fd392a5aa2ceef81cb2a057fd5edeff61945eac86fde893a069233de3262d5bdab8e6bf1e85b0f'
     dest: "{{ cchq_home }}/dd-java-agent.jar"
+    mode: "0664"  # what cchq's umask gives existing hosts
   when: "'formplayer' in groups and inventory_hostname in groups.formplayer"
 
-- import_tasks: add_integrations.yml
+- ansible.builtin.import_tasks: add_integrations.yml
   when: DATADOG_ENABLED
   tags:
     - datadog_integrations
 
-- import_tasks: remove_integrations.yml
+- ansible.builtin.import_tasks: remove_integrations.yml
   tags:
     - datadog_integrations

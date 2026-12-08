@@ -1,9 +1,11 @@
 - name: update apt cache
   hosts: all
-  gather_facts: no
+  gather_facts: false
   become: true
   tasks:
-    - apt: update_cache=true cache_valid_time=3600
+    - ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
   tags:
     - common
     - aptcache

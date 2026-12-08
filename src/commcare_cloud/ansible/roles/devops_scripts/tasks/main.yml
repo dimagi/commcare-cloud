@@ -1,6 +1,5 @@
-
 - name: Copy db_verification script to /usr/local/sbin
-  template:
+  ansible.builtin.template:
     src: db-tools.py.j2
     dest: /usr/local/sbin/db-tools.py
     owner: postgres
@@ -9,7 +8,7 @@
   when: "'postgresql' in group_names or 'pg_standby' in group_names"
 
 - name: Copy autoreboot.sh script to /usr/local/sbin
-  template:
+  ansible.builtin.template:
     src: autoreboot.sh.j2
     dest: /usr/local/sbin/autoreboot.sh
     owner: ansible
@@ -18,8 +17,8 @@
   when: "'formplayer' in group_names or 'webworkers' in group_names"
 
 - name: Creates a cron to check the autoreboot details
-  become: yes
-  cron:
+  become: true
+  ansible.builtin.cron:
     name: Run autoreboot.sh at minute 0 and 30 on Tuesday, Wednesday, and Thursday
     minute: "0,30"
     hour: "*"
@@ -32,7 +31,7 @@
   when: maintenance_start_time is defined and ("'formplayer' in group_names or 'webworkers' in group_names")
 
 - name: Copy intruder.sh script to /usr/local/sbin
-  copy:
+  ansible.builtin.copy:
     src: intruder.sh
     dest: /usr/local/sbin/intruder.sh
     owner: ansible
@@ -40,7 +39,7 @@
     mode: "u=rwx,g=rwx,o=r"
 
 - name: Copy sudo-report.sh script to /usr/local/sbin
-  copy:
+  ansible.builtin.copy:
     src: sudo-report.sh
     dest: /usr/local/sbin/sudo-report.sh
     owner: ansible
@@ -48,31 +47,31 @@
     mode: "u=rwx,g=rwx,o=r"
 
 - name: Copy audit_log.sh script to /usr/local/sbin
-  copy:
+  ansible.builtin.copy:
     src: audit_log.sh
     dest: /usr/local/sbin/audit_log.sh
     owner: ansible
     group: ansible
     mode: "u=rwx,g=rwx,o=r"
 
-- name: Creates a cron for audit data collections 
-  cron:
+- name: Creates a cron for audit data collections
+  ansible.builtin.cron:
     name: Run audit data every 24 hours
     minute: "00"
     hour: "0"
     day: "*"
     month: "*"
     weekday: "*"
-    user: root 
+    user: root
     job: "/usr/local/sbin/audit_log.sh"
     cron_file: audit
 
 - name: audit log rolling configurations
-  include_role:
+  ansible.builtin.include_role:
     name: ansible-logrotate
   vars:
     logrotate_scripts:
-      - name: login_audit 
+      - name: login_audit
         path: /var/log/login_audit.log
         options:
           - monthly

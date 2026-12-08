@@ -1,12 +1,17 @@
 ---
 - name: Prepare for upgrade/downgrade
+  when: couchdb_version != couchdb_version_current and couchdb_version_current != "none"
   block:
     - name: Stop monit
-      service: name=monit state=stopped
+      ansible.builtin.service:
+        name: monit
+        state: stopped
     - name: Stop couchdb2
-      service: name={{ couchdb_service_name }} state=stopped
+      ansible.builtin.service:
+        name: "{{ couchdb_service_name }}"
+        state: stopped
     - name: Kill pending couchdb2 processes
-      shell: |
+      ansible.builtin.shell: |
         pkill beam.smp
         pkill epmd
         pkill memsup
@@ -14,15 +19,14 @@
         pkill couchjs
         sleep 60
       failed_when: false
-  when: couchdb_version != couchdb_version_current and couchdb_version_current != "none"
 
 - name: Copy extra config
-  template:
+  ansible.builtin.template:
     src: extras.ini.j2
     dest: "{{ couchdb_dir }}/etc/local.d/extras.ini"
     owner: '{{ couchdb_user }}'
     group: '{{ couchdb_group }}'
-    mode: 0640
+    mode: "0640"
   notify:
     - restart couchdb2
     - config changes
@@ -30,17 +34,17 @@
     - couchdb_extras
 
 - name: Bind not just to localhost
-  lineinfile:
+  ansible.builtin.lineinfile:
     dest: "/etc/default/couchdb"
     line: "ERL_EPMD_ADDRESS=127.0.0.1"
     state: absent
   notify: restart couchdb2
 
 - name: Flush handlers
-  meta: flush_handlers
+  ansible.builtin.meta: flush_handlers
 
 - name: Start couchdb2
-  service:
+  ansible.builtin.service:
     name: "{{ couchdb_service_name }}"
     state: started
   tags:
@@ -48,8 +52,11 @@
 
 - name: Add nodes
   no_log: true
-  uri:
-    url: "http{% if couchdb_secure %}s{% endif %}://{{ inventory_hostname|ansible.utils.ipaddr }}:{% if couchdb_version is version('3.0.0', '>=') %}{{ couchdb_port }}/_node/_local{% else %}{{ couchdb_node_port }}{% endif %}/_nodes/couchdb@{{ item|ansible.utils.ipaddr }}"
+  ansible.builtin.uri:
+    url: "http{% if couchdb_secure %}s{% endif %}://{{ inventory_hostname|ansible.utils.ipaddr }}:\
+      {% if couchdb_version is version('3.0.0', '>=') %}{{ couchdb_port }}/_node/_local\
+      {% else %}{{ couchdb_node_port }}{% endif %}\
+      /_nodes/couchdb@{{ item|ansible.utils.ipaddr }}"
     method: PUT
     user: "{{ couchdb2.username }}"
     password: "{{ couchdb2.password }}"
@@ -66,7 +73,7 @@
     - add_couch_nodes
 
 - name: Create system databases
-  uri:
+  ansible.builtin.uri:
     url: "http{% if couchdb_secure %}s{% endif %}://{{ inventory_hostname|ansible.utils.ipaddr }}:{{ couchdb_port }}/{{ item }}"
     method: PUT
     user: "{{ couchdb2.username }}"
@@ -80,15 +87,15 @@
   retries: 5
   delay: 20
   with_items:
-   - _users
-   - _replicator
-   - _global_changes
+    - _users
+    - _replicator
+    - _global_changes
 
 - name: Create couch backup dir
-  file:
+  ansible.builtin.file:
     path: "{{ couch_backup_dir }}"
     state: directory
-    mode: 0750
+    mode: "0750"
     group: couchdb
     owner: couchdb
   when: backup_couch|bool
@@ -97,33 +104,33 @@
     - backups
 
 - name: Copy couch backup script
-  template:
+  ansible.builtin.template:
     src: "create_couchdb_backup.sh.j2"
     dest: "/usr/local/sbin/create_couchdb_backup.sh"
     group: couchdb
     owner: couchdb
-    mode: 0750
-    backup: yes
+    mode: "0750"
+    backup: true
   when: backup_couch|bool
   tags:
     - cron
     - backups
 
 - name: Copy couch restore script
-  template:
+  ansible.builtin.template:
     src: "restore_couchdb_backup.sh.j2"
     dest: "/usr/local/sbin/restore_couchdb_backup.sh"
     group: couchdb
     owner: couchdb
-    mode: 0750
-    backup: yes
+    mode: "0750"
+    backup: true
   when: backup_couch|bool
   tags:
     - cron
     - backups
 
-- name: Create Hourly Cron job 
-  cron:
+- name: Create Hourly Cron job
+  ansible.builtin.cron:
     name: "Backup couchdb hourly"
     job: "/usr/local/sbin/create_couchdb_backup.sh hourly {{ couchdb_backup_hours * 60 }}"
     minute: 0
@@ -131,13 +138,13 @@
     weekday: "1,2,3,4,5,6"
     user: couchdb
     cron_file: backup_couch
-    state: '{{ "present" if backup_couch and couch_backup_hourly else "absent" }}' 
+    state: '{{ "present" if backup_couch and couch_backup_hourly else "absent" }}'
   tags:
     - cron
     - backups
 
 - name: Create Daily Cron job
-  cron:
+  ansible.builtin.cron:
     name: "Backup couchdb daily"
     job: "/usr/local/sbin/create_couchdb_backup.sh daily {{ couchdb_backup_days }}"
     minute: 0
@@ -151,7 +158,7 @@
     - backups
 
 - name: Create Weekly Cron job
-  cron:
+  ansible.builtin.cron:
     name: "Backup coudhdb weekly"
     job: "/usr/local/sbin/create_couchdb_backup.sh weekly {{ couchdb_backup_weeks * 7 }}"
     minute: 0
@@ -165,7 +172,7 @@
     - backups
 
 - name: Set up check_s3_backups
-  import_role:
+  ansible.builtin.import_role:
     name: backups
     tasks_from: set_up_check_s3_backups.yml
   vars:
@@ -174,11 +181,11 @@
     user: "couchdb"
     service_backup_dir: "{{ couch_backup_dir }}"
 
-- import_tasks: compact.yml
+- ansible.builtin.import_tasks: compact.yml
   when: compact_couch_cron and inventory_hostname == groups.couchdb2.0
 
 - name: Set up aws credentials
-  import_role:
+  ansible.builtin.import_role:
     name: backups
     tasks_from: set_up_aws_credentials.yml
   vars:
@@ -190,26 +197,26 @@
     - backups
 
 - name: couchdb2 monit config
-  template:
+  ansible.builtin.template:
     src: "monit.couchdb2.j2"
     dest: "/etc/monit/conf.d/couchdb2"
     group: root
     owner: root
-    mode: 0640
+    mode: "0640"
   notify: restart monit
   tags:
     - monit
 
 - name: Flush handlers
-  meta: flush_handlers
+  ansible.builtin.meta: flush_handlers
 
 - name: Start monit
-  service:
+  ansible.builtin.service:
     name: monit
     state: started
 
 - name: Enable monit monitoring for couchdb2
-  monit:
+  community.general.monit:
     name: couchdb2
     state: monitored
   ignore_errors: "{{ ansible_check_mode }}"
@@ -219,4 +226,3 @@
   delay: 20
   tags:
     - monit
-

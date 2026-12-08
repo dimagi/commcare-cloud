@@ -1,5 +1,5 @@
 - name: Compress static files
-  command:
+  ansible.builtin.command:
     cmd: ./manage.py compress --force -v 0
     chdir: '{{ code_source }}'
 
@@ -9,23 +9,23 @@
     - name: Write code version for clean_releases
       # Unlike `git rev-parse HEAD` this will not change if a git operation is
       # performed that checks out a different commit after deploy completion.
-      copy:
+      ansible.builtin.copy:
         dest: '{{ code_source }}/.staticfiles-version'
         content: '{{ code_version }}'
-        mode: 0644
+        mode: "0644"
 
     - name: Create shared directory
       become: true
       become_user: root
-      file:
+      ansible.builtin.file:
         path: '{{ shared_dir_for_staticfiles }}/{{ code_version }}/staticfiles/CACHE'
         state: directory
         owner: '{{ cchq_user }}'
         group: '{{ cchq_user }}'
-        mode: 0755
+        mode: "0755"
 
     - name: Copy staticfiles/CACHE to shared dir
-      synchronize:
+      ansible.posix.synchronize:
         src: '{{ code_source }}/staticfiles/CACHE/'
         dest: '{{ shared_dir_for_staticfiles }}/{{ code_version }}/staticfiles/CACHE/'
         recursive: true
@@ -34,7 +34,7 @@
       diff: false
 
 - name: Push manifest to redis
-  command:
+  ansible.builtin.command:
     cmd: ./manage.py update_manifest save
     chdir: '{{ code_source }}'
   when: not shared_dir_for_staticfiles

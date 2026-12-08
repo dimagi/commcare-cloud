@@ -1,6 +1,6 @@
 ---
 
 - name: Build Java
-  import_tasks: build.yml
+  ansible.builtin.import_tasks: build.yml
   tags:
     - build

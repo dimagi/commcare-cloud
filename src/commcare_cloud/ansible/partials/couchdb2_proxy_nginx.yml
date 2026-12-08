@@ -1,19 +1,19 @@
 ---
 - name: install nginx
-  include_role:
+  ansible.builtin.include_role:
     name: nginx
     tasks_from: install
 
 - name: Nginx site config
-  include_role:
+  ansible.builtin.include_role:
     name: nginx
     tasks_from: set_site_present
   vars:
-    site_present: True
+    site_present: true
     site_config: {name: couchdb2, vars_file: couchdb2}
 
 - name: Nginx log rolling configurations
-  include_role:
+  ansible.builtin.include_role:
     name: ansible-logrotate
   vars:
     logrotate_scripts:

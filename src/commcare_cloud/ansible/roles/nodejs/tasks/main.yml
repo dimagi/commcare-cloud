@@ -6,7 +6,7 @@
       - "deb_nodesource_com_node_20_x.list"
     file_type: file
   register: nodesource_lists
-  become: yes
+  become: true
 
 - name: Remove Old NodeSource files
   ansible.builtin.file:
@@ -15,7 +15,7 @@
   loop: "{{ nodesource_lists.files }}"
   loop_control:
     label: "{{ item.path }}"
-  become: yes
+  become: true
 
 - name: Run NodeSource install script
   ansible.builtin.shell: |
@@ -25,16 +25,22 @@
     executable: /bin/bash
 
 - name: Install nodejs packages
-  apt: name="nodejs" state=present
-  become: yes
+  ansible.builtin.apt:
+    name: nodejs
+    state: present
+  become: true
 
 - name: Set NPM registry
-  command: 'npm config set registry http://registry.npmjs.org/'
-  become: yes
+  ansible.builtin.command: 'npm config set registry http://registry.npmjs.org/'
+  become: true
 
 - name: Install npm items
-  npm: name="{{ item.name }}" version="{{ item.version }}" state=present global=yes
-  become: yes
+  community.general.npm:
+    name: "{{ item.name }}"
+    version: "{{ item.version }}"
+    state: present
+    global: true
+  become: true
   with_items:
     - {name: 'n', version: '10.2.0'}
     - {name: 'less', version: '4.4.2'}
@@ -46,14 +52,18 @@
     - npm
 
 - name: Update Node
-  command: 'n 24.11'
-  become: yes
+  ansible.builtin.command: 'n 24.11'
+  become: true
   tags:
     - npm
 
 - name: Install correct npm version
-  npm: name="{{ item.name }}" version="{{ item.version }}" state=present global=yes
-  become: yes
+  community.general.npm:
+    name: "{{ item.name }}"
+    version: "{{ item.version }}"
+    state: present
+    global: true
+  become: true
   with_items:
     - {name: 'npm', version: '11.6.*'}
   tags:

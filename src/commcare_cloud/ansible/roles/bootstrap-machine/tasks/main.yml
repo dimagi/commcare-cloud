@@ -1,6 +1,6 @@
 ---
 - name: Install packages we would want on any machine ever
-  apt:
+  ansible.builtin.apt:
     name:
       - htop
     state: present

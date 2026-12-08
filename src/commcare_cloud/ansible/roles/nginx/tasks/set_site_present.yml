@@ -1,9 +1,9 @@
 ---
 
 - name: Add Site
-  include_tasks: site.yml
+  ansible.builtin.include_tasks: site.yml
   when: site_present|bool
 
 - name: Drop Site
-  include_tasks: dropsite.yml
+  ansible.builtin.include_tasks: dropsite.yml
   when: not site_present

@@ -14,7 +14,7 @@ encrypted_tmp: "/opt/tmp"
 project: "commcare-hq"
 commcarehq_repository: https://github.com/dimagi/commcare-hq.git
 
-prometheus_monitoring_enabled: False
+prometheus_monitoring_enabled: false
 
 internal_network_interface: "{{ ansible_default_ipv4.interface }}"
 internal_network_interface_fact: "ansible_{{ internal_network_interface }}"
@@ -36,13 +36,13 @@ dev_group: dimagidev
 
 etc_hosts_lines: []
 etc_hosts_lines_removed: []
-ssh_allow_password: False
+ssh_allow_password: false
 ssh_allow_password_users: []
 django_port: 9010
 zookeeper_client_port: 2181
 formplayer_port: 8181
 
-couchdb_use_haproxy: False
+couchdb_use_haproxy: false
 couchdb_version: 3.5.0
 couchdb2_port: 15984
 couchdb2_local_port: "{{ couchdb2_port }}"
@@ -60,7 +60,7 @@ is_redis_cluster: '{{ "redis_cluster_master" in groups and groups["redis_cluster
 redis_bind: 0.0.0.0
 
 # commcare-hq connects to an S3-compatible service
-s3_blob_db_enabled: False
+s3_blob_db_enabled: false
 s3_blob_db_url:
 s3_blob_db_s3_bucket:
 s3_blob_db_max_pool_connections:
@@ -75,7 +75,7 @@ old_s3_bulk_delete_chunksize: ~
 # To use these vars without deploying the riak control machine
 # add s3_access_key and s3_secret_key to the ansible secret config directory
 s3_blob_db_access_key: "{{ s3_access_key|default('') }}"
-s3_blob_db_secret_key:  "{{ s3_secret_key|default('') }}"
+s3_blob_db_secret_key: "{{ s3_secret_key|default('') }}"
 
 datadog_extra_host_checks: []
 
@@ -109,22 +109,21 @@ show_maintenance_updates_on_deploy: true
 
 # These UPPER_CASE names are a public per-environment config interface:
 # deployments set them and templates (localsettings.py.j2, ...) read them, so
-# renaming to lowercase would break existing deployments. var-naming for this
-# file is kept in .ansible-lint-ignore (it can't be suppressed inline in a vars file).
-ALTERNATE_HOSTS: []
-REDIS_BROKER_DB: '0'
-REDIS_BROKER_PORT: '6379'
-BROKER_URL: "redis://{{ REDIS_BROKER_HOST }}:{{ REDIS_BROKER_PORT }}/{{ REDIS_BROKER_DB }}"
-DROPBOX_APP_NAME: 'CommCareHQFiles'
-ELASTICSEARCH_PORT: 9200
-TWO_FACTOR_GATEWAY_ENABLED: False
+# renaming to lowercase would break existing deployments.
+ALTERNATE_HOSTS: []  # noqa: var-naming[pattern]
+REDIS_BROKER_DB: '0'  # noqa: var-naming[pattern]
+REDIS_BROKER_PORT: '6379'  # noqa: var-naming[pattern]
+BROKER_URL: "redis://{{ REDIS_BROKER_HOST }}:{{ REDIS_BROKER_PORT }}/{{ REDIS_BROKER_DB }}"  # noqa: var-naming[pattern]
+DROPBOX_APP_NAME: 'CommCareHQFiles'  # noqa: var-naming[pattern]
+ELASTICSEARCH_PORT: 9200  # noqa: var-naming[pattern]
+TWO_FACTOR_GATEWAY_ENABLED: false  # noqa: var-naming[pattern]
 internal_domain_name: null
 # To enable Local ES snapshot override with repository location
 es_local_repo: false
 blobdb_snapshot_bucket: dimagi-{{ deploy_env }}-blobdb-backups
 couchdb_snapshot_bucket: dimagi-{{ deploy_env }}-couch-backups
 postgres_snapshot_bucket: dimagi-{{ deploy_env }}-postgres-backups
-backup_es_s3: False
+backup_es_s3: false
 es_snapshot_bucket: "dimagi-{{ deploy_env }}-es-snapshots"
 aws_region: None
 # this reads "'s3.{{ aws_region }}.amazonaws.com' if aws_region else None"
@@ -138,8 +137,8 @@ keepalived_recepient_email: '{{ root_email }}'
 # Needed by both the postgresql_base and pgbouncer roles, hence defined here.
 pgbouncer_auth_username: pgbouncer_auth
 
-# this parameter is to set backups hour frequency, by default it will take backups for every '3' hours 
-# if hourly backups are enabled. 
+# this parameter is to set backups hour frequency, by default it will take backups for every '3' hours
+# if hourly backups are enabled.
 nadir_hour_frequency: 3
 
 # celery variables to soft/hard kill tasks running for long hours.

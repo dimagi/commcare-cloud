@@ -1,2 +1,4 @@
 - name: reload monit
-  service: name=monit state=reloaded
+  ansible.builtin.service:
+    name: monit
+    state: reloaded

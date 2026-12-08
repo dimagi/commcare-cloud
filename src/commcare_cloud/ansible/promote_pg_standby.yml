@@ -4,21 +4,22 @@
 #   commcare-cloud <env> ansible-playbook promote_pg_standby.yml -e standby=[standby node]
 #
 - hosts: "{{ standby }}"
-  become: yes
+  become: true
   vars_files:
     - roles/postgresql_base/defaults/main.yml
   tasks:
-    - stat:
+    - ansible.builtin.stat:
         path: "{{ postgresql_recovery_conf }}"
       register: recovery_file
 
-    - assert:
+    - name: Check that the node is a standby
+      ansible.builtin.assert:
         that:
           - "recovery_file.stat.exists"
         msg: "Standby node ('{{ standby }}') does not have a recovery.conf file. Are you sure it's a standby node?"
 
     - name: promote pg standby node
-      command: pg_ctlcluster "{{ postgresql_version }}" main promote
+      ansible.builtin.command: pg_ctlcluster "{{ postgresql_version }}" main promote
 
     - name: Delete replication slot
       delegate_to: "{{ hot_standby_master }}"
@@ -26,12 +27,12 @@
         name: "{{ replication_slot }}"
         port: "{{ postgresql_port }}"
         state: absent
-      become: yes
+      become: true
       become_user: postgres
-      ignore_errors: yes
+      ignore_errors: true
       register: delete_slot_result
 
-    - fail:
+    - ansible.builtin.fail:
         msg: |
             Deleting the replication slot failed.
             Check that the slot is not causing WAL logs to accumulate.
@@ -44,7 +45,6 @@
         name: "{{ replication_slot }}"
         port: "{{ postgresql_port }}"
         state: present
-      become: yes
+      become: true
       become_user: postgres
       when: delete_slot_result is success
-

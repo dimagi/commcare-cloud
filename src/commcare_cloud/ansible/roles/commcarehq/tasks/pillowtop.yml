@@ -1,11 +1,11 @@
 - name: define pillowtop services
-  become: yes
-  template:
+  become: true
+  ansible.builtin.template:
     src: "{{ supervisor_service_files.pillowtop.template }}"
     dest: "{{ supervisor_service_files.pillowtop.file_path }}"
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
-    mode: 0644
+    mode: "0644"
   when: supervisor_service_files.pillowtop.should_exist
   with_items:
     - env_vars:
@@ -16,5 +16,5 @@
         DD_SERVICE: "pillowtop"
         # Set app-processes.yml:pillows.<host>.<proc>.env_vars.DD_TRACE_ENABLED=True
         # to enable APM on pillow processes.
-        DD_TRACE_ENABLED: False
-        DD_INSTRUMENTATION_TELEMETRY_ENABLED: False
+        DD_TRACE_ENABLED: false
+        DD_INSTRUMENTATION_TELEMETRY_ENABLED: false

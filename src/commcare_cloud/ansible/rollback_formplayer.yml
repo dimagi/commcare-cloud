@@ -1,4 +1,7 @@
 # usage: rollback_formplayer.yml --tags=rollback
+#        [-e formplayer_rollback_release=<release>]
+#
+# Without formplayer_rollback_release, it prompts for the release.
 #
 # The --tags=rollback option excludes dependent role (java and supervisor)
 # tasks, which are not necessary during rollback. Omitting it should make
@@ -7,6 +10,6 @@
   - formplayer
   become: true
   tasks:
-  - import_role:
+  - ansible.builtin.import_role:
       name: formplayer
       tasks_from: rollback

@@ -10,10 +10,10 @@ sentry_app_config: "{{ sentry_home_dir }}/config"
 sentry_virtualenv_path: "{{ sentry_home_dir }}/sentry_app"
 sentry_workers_count: 8
 
-# SNUBA 
+# SNUBA
 snuba_version: 20.6.0
 snuba_get_url: "https://github.com/getsentry/snuba/archive/{{ snuba_version }}.zip"
 snuba_virtualenv_path: "{{ sentry_home_dir }}/snuba_app"
 
-#clickhouse
+# clickhouse
 clickhouse_data_dir: "/opt/data/clickhouse"

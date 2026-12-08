@@ -5,21 +5,21 @@
   any_errors_fatal: true
   pre_tasks:
     - name: Decommission hosts
-      import_role:
+      ansible.builtin.import_role:
         name: deploy_hq
         tasks_from: commission_hosts
       vars:
         comment: true
   post_tasks:
     - name: Recommission hosts
-      import_role:
+      ansible.builtin.import_role:
         name: deploy_hq
         tasks_from: commission_hosts
       vars:
         comment: false
   tasks:
     - name: Restart
-      command: supervisorctl {{ item }}  # noqa: command-instead-of-module
+      ansible.builtin.command: supervisorctl {{ item }}  # noqa: command-instead-of-module
       # command-instead-of-module: the supervisorctl module can't run reread
       # or update on their own
       register: stop_loop_hack

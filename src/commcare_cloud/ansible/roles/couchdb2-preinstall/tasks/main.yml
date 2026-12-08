@@ -1,24 +1,26 @@
 ---
 - name: Gather packages facts
-  package_facts:
+  ansible.builtin.package_facts:
     manager: apt
 
 - name: Set current couchdb version
-  set_fact:
-    couchdb_version_current: "{{ ansible_facts.packages['couchdb'][0].version | regex_search('^([0-9]\\.?)+') if ansible_facts.packages['couchdb'] is defined else 'none' }}"
+  ansible.builtin.set_fact:
+    couchdb_version_current: >-
+      {{ ansible_facts.packages['couchdb'][0].version | regex_search('^([0-9]\.?)+')
+      if ansible_facts.packages['couchdb'] is defined else 'none' }}
 
 - name: Print current couchdb version
-  debug:
+  ansible.builtin.debug:
     var: couchdb_version_current
 
 - name: Remove legacy Erlang Solutions apt repository
-  file:
+  ansible.builtin.file:
     path: /etc/apt/sources.list.d/erlang-solutions.list
     state: absent
   when: ansible_distribution_version == '22.04'
 
 - name: Add couchdb apt key
-  copy:
+  ansible.builtin.copy:
     src: 390EF70BB1EA12B2773962950EE62FB37A00258D.gpg
     dest: /etc/apt/keyrings/
     owner: root
@@ -26,19 +28,21 @@
     mode: '0644'
 
 - name: Add couchdb apt repository
-  apt_repository:
-    repo: "deb [signed-by=/etc/apt/keyrings/390EF70BB1EA12B2773962950EE62FB37A00258D.gpg] https://apache.jfrog.io/artifactory/couchdb-deb/ {{ ansible_distribution_release }} main"
+  ansible.builtin.apt_repository:
+    repo: >-
+      deb [signed-by=/etc/apt/keyrings/390EF70BB1EA12B2773962950EE62FB37A00258D.gpg]
+      https://apache.jfrog.io/artifactory/couchdb-deb/ {{ ansible_distribution_release }} main
     state: present
 
 - name: pre-seed couchdb conf
-  debconf:
+  ansible.builtin.debconf:
     name: couchdb
     question: couchdb/mode
     value: none
     vtype: select
 
 - name: Install couchdb package
-  apt:
+  ansible.builtin.apt:
     name: "couchdb={{ couchdb_version }}~{{ ansible_distribution_release }}"
-    update_cache: yes
+    update_cache: true
     cache_valid_time: 3600

@@ -1,29 +1,29 @@
 ---
 
 - name: pgbouncer install
-  apt:
+  ansible.builtin.apt:
     name: pgbouncer
-    update_cache: yes
+    update_cache: true
     # kept latest to satisfy the pgbouncer_min_version check below
     state: latest  # noqa: package-latest
 
 - name: pgbouncer gather package facts
-  package_facts:
+  ansible.builtin.package_facts:
     manager: auto
   tags:
     - configure
 
 - name: pgbouncer quit if version is too old
-  fail:
-    msg: 
+  ansible.builtin.fail:
+    msg:
       - "pgbouncer version currently installed is too old"
-      - "{{ ansible_facts.packages['pgbouncer'][0].version }} < {{ pgbouncer_min_version }}"  
+      - "{{ ansible_facts.packages['pgbouncer'][0].version }} < {{ pgbouncer_min_version }}"
   when: ansible_facts.packages['pgbouncer'][0].version is version(pgbouncer_min_version, '<')
   tags:
     - configure
 
 - name: pgbouncer quit if the auth password is not set
-  assert:
+  ansible.builtin.assert:
     that: PGBOUNCER_AUTH_PASSWORD
     fail_msg: 'PGBOUNCER_AUTH_PASSWORD must be set for envs with a project_db'
   when: postgresql_dbs.project_db
@@ -31,13 +31,13 @@
     - configure
 
 - name: pgbouncer defaults (classic)
-  template:
+  ansible.builtin.template:
     src: pgbouncer-classic.defaults.j2
     dest: /etc/default/pgbouncer
     mode: '0644'
 
 - name: pgbouncer configuration (classic)
-  template:
+  ansible.builtin.template:
     src: pgbouncer-classic.ini.j2
     dest: /etc/pgbouncer/pgbouncer.ini
     owner: postgres
@@ -45,32 +45,35 @@
     mode: '0640'
 
 - name: pgbouncer gather state
-  service_facts:
+  ansible.builtin.service_facts:
   tags:
     - configure
 
 - name: pgbouncer systemd unit install
-  template:
+  ansible.builtin.template:
     src: pgbouncer-multiprocess@.service.j2
     dest: /etc/systemd/system/pgbouncer-multiprocess@.service
     mode: '0644'
   notify:
-   - Reload systemd
-   - Restart pgbouncer
+    - Reload systemd
+    - Restart pgbouncer
   tags:
-   - configure
+    - configure
 
 - name: pgbouncer kernel settings
-  sysctl:
+  ansible.posix.sysctl:
     name: "{{ item.key }}"
     value: "{{ item.value }}"
     sysctl_file: /etc/sysctl.d/99-commcare-cloud.conf
-    reload: yes
+    reload: true
   with_dict: "{{ pgbouncer_kernel_settings }}"
 
 - name: pgbouncer number current processes
-  set_fact:
-    pgbouncer_current_processes: "{{ pgbouncer_current_processes | union([item.value.name | regex_search('pgbouncer-multiprocess\\@(\\d+)\\.service', '\\1') | first | int]) }}"
+  ansible.builtin.set_fact:
+    pgbouncer_current_processes: >-
+      {{ pgbouncer_current_processes
+      | union([item.value.name | regex_search('pgbouncer-multiprocess\@(\d+)\.service', '\1')
+      | first | int]) }}
   loop: "{{ lookup('dict', ansible_facts.services) }}"
   when: item.key | regex_search('pgbouncer-multiprocess@(\d+)\.service')
   no_log: true
@@ -78,29 +81,38 @@
     - configure
 
 - name: pgbouncer clean up tasks for excess processes
-  block:
-    - name: pgbouncer stop and disable excess processes
-      systemd:
-        name: "pgbouncer-multiprocess@{{ item }}"
-        state: stopped
-        enabled: no
-      with_sequence: start={{ pgbouncer_processes + 1 }} end={{ pgbouncer_current_processes | max if pgbouncer_current_processes | max > pgbouncer_processes else pgbouncer_processes + 1 }}
-    - name: pgbouncer remove conf for excess processes
-      file:
-        path: "{{ pgbouncer_ini }}"
-        state: absent
-      with_sequence: start={{ pgbouncer_processes + 1 }} end={{ pgbouncer_current_processes | max if pgbouncer_current_processes | max > pgbouncer_processes else pgbouncer_processes + 1 }}
-    - name: pgbouncer remove unix socket directory for excess processes
-      file:
-        path: "{{ pgbouncer_socket_dir }}"
-        state: absent
-      with_sequence: start={{ pgbouncer_processes + 1 }} end={{ pgbouncer_current_processes | max if pgbouncer_current_processes | max > pgbouncer_processes else pgbouncer_processes + 1 }}
   when: pgbouncer_current_processes | max > pgbouncer_processes
   tags:
     - configure
+  block:
+    - name: pgbouncer stop and disable excess processes
+      ansible.builtin.systemd:
+        name: "pgbouncer-multiprocess@{{ item }}"
+        state: stopped
+        enabled: false
+      with_sequence: >-
+        start={{ pgbouncer_processes + 1 }}
+        end={{ pgbouncer_current_processes | max if pgbouncer_current_processes | max > pgbouncer_processes
+        else pgbouncer_processes + 1 }}
+    - name: pgbouncer remove conf for excess processes
+      ansible.builtin.file:
+        path: "{{ pgbouncer_ini }}"
+        state: absent
+      with_sequence: >-
+        start={{ pgbouncer_processes + 1 }}
+        end={{ pgbouncer_current_processes | max if pgbouncer_current_processes | max > pgbouncer_processes
+        else pgbouncer_processes + 1 }}
+    - name: pgbouncer remove unix socket directory for excess processes
+      ansible.builtin.file:
+        path: "{{ pgbouncer_socket_dir }}"
+        state: absent
+      with_sequence: >-
+        start={{ pgbouncer_processes + 1 }}
+        end={{ pgbouncer_current_processes | max if pgbouncer_current_processes | max > pgbouncer_processes
+        else pgbouncer_processes + 1 }}
 
 - name: pgbouncer create unix socket directory
-  file:
+  ansible.builtin.file:
     path: "{{ pgbouncer_socket_dir }}"
     state: directory
     owner: postgres
@@ -111,7 +123,7 @@
     - configure
 
 - name: pgbouncer tmpfiles configuration
-  template:
+  ansible.builtin.template:
     src: tmpfiles.postgresql-pgbouncer.conf.j2
     dest: /etc/tmpfiles.d/postgresql-pgbouncer.conf
     mode: '0644'
@@ -119,7 +131,7 @@
     - configure
 
 - name: pgbouncer configuration
-  template:
+  ansible.builtin.template:
     src: pgbouncer.ini.j2
     dest: "{{ pgbouncer_ini }}"
     owner: postgres
@@ -133,7 +145,7 @@
     - configure
 
 - name: pgbouncer users
-  template:
+  ansible.builtin.template:
     src: pgbouncer.users.j2
     dest: "{{ pgbouncer_users }}"
     owner: postgres
@@ -146,17 +158,17 @@
     - configure
 
 - name: pgbouncer monit config
-  template:
+  ansible.builtin.template:
     src: "monit.pgbouncer.j2"
     dest: "/etc/monit/conf.d/pgbouncer"
     group: root
     owner: root
-    mode: 0640
+    mode: "0640"
   notify: reload monit
   tags: monit
 
 - name: pgbounger stop and disable (classic) and make sure multiprocess is started
-  command: /bin/true
+  ansible.builtin.command: /bin/true
   changed_when: true
   notify:
     - Stop and disable pgbouncer (classic)
@@ -165,10 +177,10 @@
     - configure
 
 - name: Flush handlers
-  meta: flush_handlers
+  ansible.builtin.meta: flush_handlers
 
 - name: pgbouncer monit monitor
-  monit:
+  community.general.monit:
     name: pgbouncer
     state: monitored
   ignore_errors: "{{ ansible_check_mode }}"

@@ -1,6 +1,6 @@
 - name: Creates Prometheus Metrics directory
-  become: yes
-  file:
+  become: true
+  ansible.builtin.file:
     path: "{{ metrics_home }}"
     state: directory
     owner: "{{ cchq_user }}"
@@ -9,11 +9,11 @@
   tags: services
 
 - name: define prometheus service
-  become: yes
-  template:
+  become: true
+  ansible.builtin.template:
     src: "{{ supervisor_service_files.prometheus.template }}"
     dest: "{{ supervisor_service_files.prometheus.file_path }}"
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
-    mode: 0644
+    mode: "0644"
   when: supervisor_service_files.prometheus.should_exist

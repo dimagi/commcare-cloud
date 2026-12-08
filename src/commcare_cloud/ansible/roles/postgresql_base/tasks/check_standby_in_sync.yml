@@ -1,36 +1,39 @@
 # Verify standbys are up to date with primaries
 - name: Get primary checkpoint location
   delegate_to: "{{ hot_standby_master }}"
-  shell: |
+  ansible.builtin.shell: |
     set -o pipefail
-    /usr/lib/postgresql/{{ old_version }}/bin/pg_controldata -D /opt/data/postgresql/{{ old_version }}/main | grep 'Latest checkpoint location' | awk '{ print $4 }'
+    /usr/lib/postgresql/{{ old_version }}/bin/pg_controldata -D /opt/data/postgresql/{{ old_version }}/main |
+      grep 'Latest checkpoint location' | awk '{ print $4 }'
   args:
     executable: /bin/bash
   register: primary_checkpoint
-  check_mode: no
+  check_mode: false
   when: retry_count == 0 or not checkpoints_match
 
 - name: Get standby checkpoint location
-  shell: |
+  ansible.builtin.shell: |
     set -o pipefail
-    /usr/lib/postgresql/{{ old_version }}/bin/pg_controldata -D /opt/data/postgresql/{{ old_version }}/main | grep 'Latest checkpoint location' | awk '{ print $4 }'
+    /usr/lib/postgresql/{{ old_version }}/bin/pg_controldata -D /opt/data/postgresql/{{ old_version }}/main |
+      grep 'Latest checkpoint location' | awk '{ print $4 }'
   args:
     executable: /bin/bash
   register: standby_checkpoint
-  check_mode: no
+  check_mode: false
   when: retry_count == 0 or not checkpoints_match
 
 - name: Show primary and standby checkpoint locations
-  debug: msg="Primary = {{ primary_checkpoint.stdout }}, Standby = {{ standby_checkpoint.stdout }}"
+  ansible.builtin.debug:
+    msg: "Primary = {{ primary_checkpoint.stdout }}, Standby = {{ standby_checkpoint.stdout }}"
   when: retry_count == 0 or not checkpoints_match
 
 - name: Record whether checkpoints match
-  set_fact:
+  ansible.builtin.set_fact:
     checkpoints_match: "{{ primary_checkpoint.stdout == standby_checkpoint.stdout }}"
   when: retry_count == 0 or not checkpoints_match
 
 - name: Wait before re-checking standby sync
-  pause:
+  ansible.builtin.pause:
     seconds: 5
     prompt: "Primary and standby are out of sync. Waiting 5s before re-checking."
   when: not checkpoints_match and retry_count != 5

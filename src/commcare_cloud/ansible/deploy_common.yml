@@ -4,57 +4,58 @@
   hosts: all
   become: true
   roles:
-    - role: bootstrap-machine
-      tags:
-        - bootstrap-machine
-        - common
+  - role: bootstrap-machine
+    tags:
+    - bootstrap-machine
+    - common
 
 - name: Common
   hosts: all_commcarehq
   become: true
   roles:
-    - common
+  - common
   tags: common
 
 - name: ufw (firewall)
   hosts: 'all_commcarehq:!proxy:!couchdb2_proxy'
   become: true
   roles:
-    - {role: ufw, tags: ufw, when: ufw_private_interface is defined}
+  - {role: ufw, tags: ufw, when: ufw_private_interface is defined}
   tags: common
 
 - name: ufw (proxy firewall)
   hosts: 'proxy:couchdb2_proxy'
   become: true
   tasks:
-    - import_tasks: roles/ufw/tasks/proxy_ufw.yml
-      when: ufw_private_interface is defined or is_monolith|bool
-      tags: ufw-proxy
+  - ansible.builtin.import_tasks: roles/ufw/tasks/proxy_ufw.yml
+    when: ufw_private_interface is defined or is_monolith|bool
+    tags: ufw-proxy
   tags: common
 
 - name: ufw off (firewall)
   hosts: all_commcarehq
   become: true
   tasks:
-    - ufw: state=disabled
-      when: ufw_private_interface is not defined and not is_monolith|bool
-      tags: ufw
+  - community.general.ufw:
+      state: disabled
+    when: ufw_private_interface is not defined and not is_monolith|bool
+    tags: ufw
   tags: common
 
 - name: Datadog agent
   hosts: all_commcarehq
   become: true
   roles:
-    - role: datadog
-      when: DATADOG_ENABLED|bool
-      tags: 
-        - datadog
+  - role: datadog
+    when: DATADOG_ENABLED|bool
+    tags:
+    - datadog
   tags: common
 
 - name: Configure monit
   hosts: all_commcarehq
   roles:
-    - {role: monit, tags: monit}
+  - {role: monit, tags: monit}
   tags: common
 
 - name: Configure static routes
@@ -62,28 +63,28 @@
   tasks:
 
   - name: Checks existing static routes
-    shell: |
+    ansible.builtin.shell: |
       set -o pipefail
       ip route show {{ item.prefix }} | wc -l
     args:
       executable: /bin/bash
     with_items: "{{ static_routes }}"
-    become: True
+    become: true
     register: static_routes_status
     changed_when: false
     when: static_routes|default(false)
     tags:
-      - static-routes
-      - after-reboot
+    - static-routes
+    - after-reboot
 
   - name: Adds static routes
-    command: "route {{ item.item.cmd }} -net {{ item.item.prefix }} gw {{ item.item.gateway }}"
+    ansible.builtin.command: "route {{ item.item.cmd }} -net {{ item.item.prefix }} gw {{ item.item.gateway }}"
     become: true
     with_items: "{{ static_routes_status.results }}"
     when: static_routes|default(false) and ((item.stdout == "0" and item.item.cmd == "add") or (item.stdout == "1" and item.item.cmd == "del"))
     tags:
-      - static-routes
-      - after-reboot
+    - static-routes
+    - after-reboot
   tags: common
 
 - name: DNS configuration
@@ -91,60 +92,61 @@
   tasks:
 
   - name: Checks existing resolv.conf
-    stat:
+    ansible.builtin.stat:
       path: /run/systemd/resolve/resolv.conf
     register: resolvconf
     tags:
-      - dns
-      - after-reboot
-  
+    - dns
+    - after-reboot
+
   - name: Checks resolv.conf stat
-    stat:
+    ansible.builtin.stat:
       path: /etc/resolv.conf
     register: etc_resolv_conf
     tags:
-      - dns
-      - after-reboot
+    - dns
+    - after-reboot
 
-  - name: Updating resolv.conf symbolic link 
+  - name: Updating resolv.conf symbolic link
     when: ansible_distribution == "Ubuntu" and resolvconf.stat.exists and etc_resolv_conf.stat.islnk is defined and etc_resolv_conf.stat.islnk
-    become: yes
-    file:
+    become: true
+    ansible.builtin.file:
       src: /run/systemd/resolve/resolv.conf
       dest: /etc/resolv.conf
       state: link
     tags:
-      - dns
-      - after-reboot
-  
+    - dns
+    - after-reboot
+
   - name: set running configuration
-    become: yes
-    lineinfile:
+    become: true
+    ansible.builtin.lineinfile:
       dest: /etc/resolv.conf
       line: 'nameserver {{ item }}'
     with_items: "{{ nameservers }}"
     when: nameservers is defined
     tags:
-      - dns
-      - after-reboot
+    - dns
+    - after-reboot
 
   - name: set resolvconf base configuration
-    become: yes
-    lineinfile:
+    become: true
+    ansible.builtin.lineinfile:
       dest: /etc/resolvconf/resolv.conf.d/base
       line: 'nameserver {{ item }}'
-      create: yes
+      create: true
+      mode: "0644"
     with_items: "{{ nameservers }}"
     when: nameservers is defined
     tags:
-      - dns
-      - after-reboot
+    - dns
+    - after-reboot
   tags: common
-  
+
 - name: Deploy lpar2rrd agent and server
   hosts: all
-  become: yes
+  become: true
   roles:
-    - role: lpar2rrd
-      when: lpar2rrd_agent_enabled | default(False)
-  tags: lpar2rrd        
+  - role: lpar2rrd
+    when: lpar2rrd_agent_enabled | default(False)
+  tags: lpar2rrd

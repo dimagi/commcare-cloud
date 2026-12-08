@@ -8,7 +8,7 @@
 - hosts:
     - all
   any_errors_fatal: true
-  become: yes
+  become: true
   vars:
     new_version_service: "postgresql@{{ new_version }}-main.service"
   vars_prompt:
@@ -21,42 +21,46 @@
         This can only be done if the v{{ new_version }} cluster has not been started yet.
         ===================================================================================
         Respond with [y/N]
-      private: no
+      private: false
   tasks:
     - name: assert response
-      assert:
+      ansible.builtin.assert:
         that: confirm_upgrade == 'y'
 
-    - service_facts:
+    - ansible.builtin.service_facts:
 
-    - assert:
+    - name: Check that the new version is stopped
+      ansible.builtin.assert:
         that: new_version_service not in ansible_facts.services or ansible_facts.services.get(new_version_service).state == 'stopped'
         msg: "{{ new_version_service }} is running. Rollback is not possible."
 
     - name: Check upgrade in progress
-      become: yes
-      stat:
+      become: true
+      ansible.builtin.stat:
         path: "/opt/data/postgresql/{{ old_version }}/main/global/pg_control.old"
       register: pg_control
-      check_mode: no
+      check_mode: false
 
-    - assert:
+    - name: Check that pg_control.old exists
+      ansible.builtin.assert:
         that: "pg_control.stat.exists"
         msg: "pg_control.old does not exist for version specified. Is v{{ old_version }} cluster already rolled back?"
 
     - name: revert pg_control.old
-      become: yes
+      become: true
       become_user: postgres
-      command: "mv /opt/data/postgresql/{{ old_version }}/main/global/pg_control.old /opt/data/postgresql/{{ old_version }}/main/global/pg_control"
+      ansible.builtin.command: >-
+        mv /opt/data/postgresql/{{ old_version }}/main/global/pg_control.old
+        /opt/data/postgresql/{{ old_version }}/main/global/pg_control
 
     - name: Start Postgresql
-      become: yes
-      service:
+      become: true
+      ansible.builtin.service:
         name: "postgresql@{{ old_version }}-main"
         state: started
 
     - name: Re-enable monit for v{{ old_version }}
-      become: yes
+      become: true
       monit_tmp:
         name: "postgresql_{{ old_version }}"
         state: monitored

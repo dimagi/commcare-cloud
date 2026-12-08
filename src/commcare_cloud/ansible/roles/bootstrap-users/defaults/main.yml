@@ -1,8 +1,10 @@
 # this adds the env name to the prompt and also overrides the hostname if `alt_hostname` is defined
-# bash_PS1 keeps the case of the bash PS1 prompt variable it sets. var-naming is
-# kept in .ansible-lint-ignore (it can't be suppressed inline in a vars file).
-bash_PS1: |
+# bash_PS1 keeps the case of the bash PS1 prompt variable it sets.
+# A line break inside the block would be part of the prompt.
+# yamllint disable rule:line-length
+bash_PS1: |  # noqa: var-naming[pattern]
   '\[\e]0;({{ env_monitoring_id }}) \u@{{ alt_hostname|default('\h') }}: \w\a\]\[\033[01;33m\]({{ env_monitoring_id }})\[\033[00m\] \[\033[01;32m\]\u@{{ alt_hostname|default('\h') }}\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
+# yamllint enable rule:line-length
 ansible_uid: 3001
 ansible_gid: 3001
 cchq_uid: 3002

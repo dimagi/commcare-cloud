@@ -1,14 +1,14 @@
 - name: Decrease console log level
-  become: yes
-  lineinfile:
+  become: true
+  ansible.builtin.lineinfile:
     dest: /etc/rsyslog.conf
     regexp: '^\$klogConsoleLogLevel'
     line: '$klogConsoleLogLevel 4'
   notify: restart rsyslog
 
 - name: Create custom syslog configs
-  become: yes
-  copy:
+  become: true
+  ansible.builtin.copy:
     content: "{{ item.content }}"
     dest: "{{ item.dest }}"
     mode: '0644'
@@ -16,12 +16,12 @@
   notify: restart rsyslog
 
 - name: Create custom logrotate configs
-  include_role:
+  ansible.builtin.include_role:
     name: ansible-logrotate
   when: "logrotate_scripts | length > 0"
 
 - name: Configure logrotate size limit in rsyslog (replacing weekly)  # noqa: no-tabs
-  lineinfile:
+  ansible.builtin.lineinfile:
     path: /etc/logrotate.d/rsyslog
     regexp: '^\tweekly'
     insertbefore: 'missingok'
@@ -29,7 +29,7 @@
     state: present
 
 - name: Configure logrotate timer (hourly instead of daily)
-  lineinfile:
+  ansible.builtin.lineinfile:
     path: /etc/systemd/system/timers.target.wants/logrotate.timer
     regexp: '^OnCalendar='
     line: 'OnCalendar=hourly'

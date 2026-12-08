@@ -7,7 +7,7 @@
 #
 - hosts: all
   any_errors_fatal: true
-  become: yes
+  become: true
   vars:
     new_version_service: "postgresql@{{ new_version }}-main.service"
     old_version_service: "postgresql@{{ old_version }}-main.service"
@@ -27,15 +27,16 @@
         restoring from a backup.
         ===================================================================================
         Respond with [y/N]
-      private: no
+      private: false
   tasks:
     - name: assert response
-      assert:
+      ansible.builtin.assert:
         that: confirm_upgrade == 'y'
 
-    - service_facts:
+    - ansible.builtin.service_facts:
 
-    - assert:
+    - name: Check that PostgreSQL services are stopped
+      ansible.builtin.assert:
         that: force|default('no') == 'yes' or item not in ansible_facts.services or ansible_facts.services.get(item).state == 'stopped'
         msg: |
           {{ item }} is running. This is an unexpected state.
@@ -48,14 +49,15 @@
         - "{{ old_version_service }}"
 
     - name: Start primaries
-      service:
+      ansible.builtin.service:
         name: "{{ new_version_service }}"
         state: started
       when: not is_standby
 
-    - service_facts:
+    - ansible.builtin.service_facts:
 
-    - assert:
+    - name: Check that the new version is running
+      ansible.builtin.assert:
         that: ansible_facts.services.get(new_version_service).state == 'running'
         msg: |
           {{ new_version_service }} is not running. Check log files for the issue.
@@ -74,14 +76,15 @@
       when: not ansible_check_mode and not is_standby
 
     - name: Start standbys
-      service:
+      ansible.builtin.service:
         name: "{{ new_version_service }}"
         state: started
       when: is_standby
 
-    - service_facts:
+    - ansible.builtin.service_facts:
 
-    - assert:
+    - name: Check that the new version is running on standbys
+      ansible.builtin.assert:
         that: ansible_facts.services.get(new_version_service).state == 'running'
         msg: |
           {{ new_version_service }} is not running. Check log files for the issue.
@@ -92,7 +95,7 @@
         name: "postgresql_{{ new_version }}"
         state: monitored
 
-    - pause:
+    - ansible.builtin.pause:
         seconds: 0
         prompt: |
 

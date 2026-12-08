@@ -3,7 +3,7 @@
 
 - name: Celery cron jobs for soft kill tasks running from last 36h
   become: true
-  cron:
+  ansible.builtin.cron:
     name: "Sending SIGTERM to celery processes running morethan 36h"
     cron_file: celery_sigterm
     state: absent
@@ -12,7 +12,7 @@
 
 - name: Cron job to Kill Celery tasks running from last 46h
   become: true
-  cron:
+  ansible.builtin.cron:
     name: "Sending SIGTERM to celery processes running morethan 46h"
     cron_file: celery_sigkill
     state: absent
@@ -20,34 +20,34 @@
     - cron
 
 - name: Copy celery bash runner kill cron script
-  become: yes
-  template:
+  become: true
+  ansible.builtin.template:
     src: "celery_bash_runner_kill.sh.j2"
     dest: "/usr/local/sbin/celery_bash_runner_kill.sh"
     group: root
     owner: root
-    mode: 0744
-    backup: yes
+    mode: "0744"
+    backup: true
   when: "celery_hours_before_soft_kill"
   tags:
     - cron
 
 - name: Copy celery process kill cron script
-  become: yes
-  template:
+  become: true
+  ansible.builtin.template:
     src: "celery_task_kill.sh.j2"
     dest: "/usr/local/sbin/celery_task_kill.sh"
     group: root
     owner: root
-    mode: 0744
-    backup: yes
+    mode: "0744"
+    backup: true
   when: "celery_hours_before_hard_kill"
   tags:
     - cron
 
 - name: Celery cron jobs to soft kill old tasks
   become: true
-  cron:
+  ansible.builtin.cron:
     name: "Soft kill old celery processes"
     job: "/usr/local/sbin/celery_bash_runner_kill.sh {{ celery_hours_before_soft_kill }} SIGTERM "
     minute: 15
@@ -60,7 +60,7 @@
 
 - name: Celery cron job to kill old tasks
   become: true
-  cron:
+  ansible.builtin.cron:
     name: "Hard kill old celery processes"
     job: "/usr/local/sbin/celery_task_kill.sh {{ celery_hours_before_hard_kill }} SIGKILL "
     minute: 0

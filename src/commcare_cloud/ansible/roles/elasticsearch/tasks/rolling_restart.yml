@@ -1,7 +1,9 @@
 # http://engineering.datarank.com/2015/03/14/performing-rolling-restarts-of-elasticsearch-using-ansible.html
 - name: disable cluster routing  # noqa: command-instead-of-module
   # command-instead-of-module: conditions rely on curl's stdout, which the `uri` module doesn't expose
-  shell: "curl -H \"Content-Type: application/json\" -XPUT {{ inventory_hostname }}:9200/_cluster/settings -d '{\"transient\" : {\"cluster.routing.allocation.enable\" : \"none\" }}'"
+  ansible.builtin.shell: >-
+    curl -H "Content-Type: application/json" -XPUT {{ inventory_hostname }}:9200/_cluster/settings
+    -d '{"transient" : {"cluster.routing.allocation.enable" : "none" }}'
   register: result
   until: result.stdout.find('"acknowledged"') != -1
   retries: 20
@@ -11,38 +13,44 @@
 
 - name: stop node
   become: true
-  service: name=elasticsearch state=stopped
+  ansible.builtin.service:
+    name: elasticsearch
+    state: stopped
   tags: action_stop
 
 - name: wait for a few seconds for ES to stop
-  pause: seconds=10
+  ansible.builtin.pause:
+    seconds: 10
   tags: action_stop
 
 - name: get es instances to kill  # noqa: risky-shell-pipe
   # risky-shell-pipe: only pgrep's exit code (last in pipe) is used
-  shell: "ps aux | pgrep -f 'elasticsearc[h]'"
+  ansible.builtin.shell: "ps aux | pgrep -f 'elasticsearc[h]'"
   register: es_pids
   failed_when: es_pids.rc != 0 and es_pids.rc != 1
   tags: action_stop
 
 - name: kill elasticsearch instances
-  shell: "pkill -f 'elasticsearc[h]'"
+  ansible.builtin.shell: "pkill -f 'elasticsearc[h]'"
   when: es_pids.rc != 0 and es_pids.rc != 1
   tags: action_stop
 
 - name: start node
   become: true
-  service: name=elasticsearch state=started
+  ansible.builtin.service:
+    name: elasticsearch
+    state: started
   tags: action_start
 
 - name: Note that a hung node may need to be started manually
-  debug: msg="Sometimes we try to start the node too soon. If hung start node manually"
+  ansible.builtin.debug:
+    msg: Sometimes we try to start the node too soon. If hung start node manually
   tags: action_start
 
 - name: wait for node to restart  # noqa: command-instead-of-module risky-shell-pipe
   # command-instead-of-module: conditions rely on curl's stdout, which the `uri` module doesn't expose
   # risky-shell-pipe: pipe intentionally masks curl's exit code for `until` loop
-  shell: "curl -I -s -m 2 http://{{ es_host }}:9200 | head -n 1"
+  ansible.builtin.shell: "curl -I -s -m 2 http://{{ es_host }}:9200 | head -n 1"
   register: result
   until: result.stdout == "HTTP/1.1 200 OK"
   retries: 200
@@ -51,7 +59,9 @@
 
 - name: enable cluster routing  # noqa: command-instead-of-module
   # command-instead-of-module: conditions rely on curl's stdout, which the `uri` module doesn't expose
-  shell: "curl -H \"Content-Type: application/json\" -XPUT {{ es_host }}:9200/_cluster/settings -d '{\"transient\" : {\"cluster.routing.allocation.enable\" : \"all\" }}'"
+  ansible.builtin.shell: >-
+    curl -H "Content-Type: application/json" -XPUT {{ es_host }}:9200/_cluster/settings
+    -d '{"transient" : {"cluster.routing.allocation.enable" : "all" }}'
   register: result
   until: result.stdout.find('"acknowledged"') != -1
   retries: 20
@@ -62,7 +72,7 @@
 - name: wait for cluster to stabilize  # noqa: command-instead-of-module risky-shell-pipe
   # command-instead-of-module: conditions rely on curl's stdout, which the `uri` module doesn't expose
   # risky-shell-pipe: pipe intentionally masks curl's exit code for `until` loop
-  shell: "curl -s -m 2 {{ es_host }}:9200/_cat/health | cut -d ' ' -f 4"
+  ansible.builtin.shell: "curl -s -m 2 {{ es_host }}:9200/_cat/health | cut -d ' ' -f 4"
   register: result
   until: result.stdout.find("green") != -1
   retries: 200

@@ -21,7 +21,7 @@ provisioner:
       all:
         deploy_env: molecule
         ansible_sudo_pass: ""
-        molecule_pause_user_input: "2026-10-01_12.00"  # see action_plugins/pause.py
+        formplayer_rollback_release: "2026-10-01_12.00"
         supervisorctl_log: /var/tmp/supervisorctl.log
 verifier:
   name: ansible

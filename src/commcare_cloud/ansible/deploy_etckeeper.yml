@@ -4,27 +4,27 @@
 
 - name: Put /etc under version control using etckeeper
   hosts: all_commcarehq
-  become: True
+  become: true
   tasks:
     - name: Install EtcKeeper
-      apt:
+      ansible.builtin.apt:
         name: etckeeper
-        state: latest
-        update_cache: yes
+        state: present
+        update_cache: true
 
     - name: Config git for /etc
-      git_config:
+      community.general.git_config:
         name: user.email
         repo: /etc
         scope: local
         value: 'root@{{ ansible_fqdn }}'
 
     - name: Initial VCS
-      command: etckeeper init
+      ansible.builtin.command: etckeeper init
       args:
         creates: '/etc/.etckeeper'
       notify: Create root commit
 
   handlers:
     - name: Create root commit
-      command: etckeeper commit 'Initial commit created by Ansible.'
+      ansible.builtin.command: etckeeper commit 'Initial commit created by Ansible.'

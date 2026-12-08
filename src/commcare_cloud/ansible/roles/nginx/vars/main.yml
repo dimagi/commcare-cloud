@@ -33,7 +33,7 @@ nginx_http_params:
   # each upstream (idle timeouts must be shorter than the upstream's).
   proxy_http_version: "1.0"
 
-nginx_separate_logs_per_site: True
+nginx_separate_logs_per_site: true
 commcarehq_errors_repository: "https://github.com/dimagi/commcare-hq-errorpages.git"
 commcare_errors_branch: "master"
 errors_home: "{{ www_home }}/error_root"
