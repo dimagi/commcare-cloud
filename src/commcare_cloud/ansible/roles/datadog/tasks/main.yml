@@ -106,7 +106,7 @@
     url: "https://repo1.maven.org/maven2/com/datadoghq/dd-java-agent/1.33.0/dd-java-agent-1.33.0.jar"
     checksum: 'sha512:54777323c549bf953aafc02747fea4b3ed83075518a84caa35fd392a5aa2ceef81cb2a057fd5edeff61945eac86fde893a069233de3262d5bdab8e6bf1e85b0f'
     dest: "{{ cchq_home }}/dd-java-agent.jar"
-    mode: "0664"  # what cchq's umask gives existing hosts
+    mode: "0664"
   when: "'formplayer' in groups and inventory_hostname in groups.formplayer"
 
 - ansible.builtin.import_tasks: add_integrations.yml

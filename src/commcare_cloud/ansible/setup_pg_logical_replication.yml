@@ -71,14 +71,20 @@
       - table_name: blobs_deletedblobmeta
         hash_fn: "hash_string(parent_id, ''siphash24'')"
   tasks:
-    # yamllint disable rule:line-length
     - name: Create node
       community.postgresql.postgresql_query:
         db: '{{ item.source_db_name }}'
         query: >-
           SELECT pglogical.create_node(
           node_name := '{{ item.source_db_name }}_provider',
-          dsn := 'host={{ item.source_host }} port=5432 dbname={{ item.source_db_name }} user={{ postgres_users.replication.username}} password={{ postgres_users.replication.password }}')
+          dsn := '{{ dsn }}')
+      vars:
+        dsn: >-
+          host={{ item.source_host }}
+          port=5432
+          dbname={{ item.source_db_name }}
+          user={{ postgres_users.replication.username }}
+          password={{ postgres_users.replication.password }}
       with_items: "{{ replications }}"
       when: item.source_host == inventory_hostname
       register: result
@@ -86,7 +92,6 @@
         - result.failed
         - '"node {{ item.source_db_name }}_provider already exists" not in result.msg'
         - '"current database is already configured as pglogical node" not in result.msg'
-    # yamllint enable rule:line-length
 
     - name: Create replication set
       community.postgresql.postgresql_query:
@@ -133,14 +138,20 @@
   vars_files:
     - roles/postgresql_base/defaults/main.yml
   tasks:
-    # yamllint disable rule:line-length
     - name: Create node
       community.postgresql.postgresql_query:
         db: '{{ item.target_db_name }}'
         query: >-
           SELECT pglogical.create_node(
           node_name := '{{ item.target_db_name }}_subscriber',
-          dsn := 'host={{ item.target_host }} port=5432 dbname={{ item.target_db_name }} user={{ postgres_users.replication.username }} password={{ postgres_users.replication.password }}');
+          dsn := '{{ dsn }}');
+      vars:
+        dsn: >-
+          host={{ item.target_host }}
+          port=5432
+          dbname={{ item.target_db_name }}
+          user={{ postgres_users.replication.username }}
+          password={{ postgres_users.replication.password }}
       loop: "{{ replications }}"
       when: item.target_host == inventory_hostname
       register: result
@@ -155,13 +166,19 @@
         query: >-
           SELECT pglogical.create_subscription(
           subscription_name := '{{ item.source_db_name }}_{{ item.replication_set.0 }}_{{ item.replication_set.1 }}_sub',
-          provider_dsn := 'host={{ item.source_host }} port=5432 dbname={{ item.source_db_name}} user={{ postgres_users.replication.username}} password={{ postgres_users.replication.password }}',
+          provider_dsn := '{{ provider_dsn }}',
           replication_sets := '{ {{ item.source_db_name }}_{{ item.replication_set.0 }}_{{ item.replication_set.1 }} }',
           synchronize_structure := 'true', synchronize_data := 'true');
+      vars:
+        provider_dsn: >-
+          host={{ item.source_host }}
+          port=5432
+          dbname={{ item.source_db_name }}
+          user={{ postgres_users.replication.username }}
+          password={{ postgres_users.replication.password }}
       loop: "{{ replications }}"
       when: item.target_host == inventory_hostname
       register: result
-    # yamllint enable rule:line-length
 
     - name: Grant usage to hq user
       community.postgresql.postgresql_query:

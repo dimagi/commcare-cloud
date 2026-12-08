@@ -1,6 +1,7 @@
 # ansible-core 2.11 wrote the PPA with the old ppa.launchpad.net URL. Newer
 # versions add the ppa.launchpadcontent.net URL alongside it instead of
 # replacing it, so the PPA is configured twice.
+# This one-time migration can be removed during or after upgrading Ubuntu.
 - name: Remove git PPA source written by older Ansible
   ansible.builtin.apt_repository:
     repo: "deb http://ppa.launchpad.net/git-core/ppa/ubuntu {{ ansible_distribution_release }} main"
