@@ -44,12 +44,12 @@ EXAMPLES = '''
     state: started
 '''
 
-import time
-import re
+import time  # noqa: E402
+import re  # noqa: E402
 
-from collections import namedtuple
+from collections import namedtuple  # noqa: E402
 
-from ansible.module_utils.basic import AnsibleModule
+from ansible.module_utils.basic import AnsibleModule  # noqa: E402
 
 
 STATE_COMMAND_MAP = {
@@ -174,7 +174,8 @@ class Monit(object):
             return status
 
     def is_process_present(self):
-        rc, out, err = self.module.run_command('%s summary %s' % (self.monit_bin_path, self.command_args), check_rc=True)
+        rc, out, err = self.module.run_command(
+            '%s summary %s' % (self.monit_bin_path, self.command_args), check_rc=True)
         return bool(re.findall(r'\b%s\b' % self.process_name, out))
 
     def is_process_running(self):
@@ -182,7 +183,8 @@ class Monit(object):
 
     def run_command(self, command):
         """Runs a monit command, and returns the new status."""
-        return self.module.run_command('%s %s %s' % (self.monit_bin_path, command, self.process_name), check_rc=True)
+        return self.module.run_command(
+            '%s %s %s' % (self.monit_bin_path, command, self.process_name), check_rc=True)
 
     def wait_for_status_change(self, current_status):
         running_status = self.get_status()
@@ -269,7 +271,8 @@ def main():
     arg_spec = dict(
         name=dict(required=True),
         timeout=dict(default=300, type='int'),
-        state=dict(required=True, choices=['present', 'started', 'restarted', 'stopped', 'monitored', 'unmonitored', 'reloaded'])
+        state=dict(required=True, choices=[
+            'present', 'started', 'restarted', 'stopped', 'monitored', 'unmonitored', 'reloaded'])
     )
 
     module = AnsibleModule(argument_spec=arg_spec, supports_check_mode=True)

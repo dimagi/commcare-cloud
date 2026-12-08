@@ -16,10 +16,10 @@
   hosts:
     - "{{ hostA }}"
   vars:
-    - hostTo: "{{ hostB }}"
-    - userTo: "{{ usernameB }}"
-    - userFrom: "{{ usernameA }}"
-    - state: "{{ 'present' if action == 'add' else 'absent' }}"
+    hostTo: "{{ hostB }}"
+    userTo: "{{ usernameB }}"
+    userFrom: "{{ usernameA }}"
+    state: "{{ 'present' if action == 'add' else 'absent' }}"
   tasks:
     - import_tasks: roles/setup_auth_keys.yml
 
@@ -28,10 +28,10 @@
   hosts:
     - "{{ hostB }}"
   vars:
-    - hostTo: "{{ hostA }}"
-    - userTo: "{{ usernameA }}"
-    - userFrom: "{{ usernameB }}"
-    - state: "{{ 'present' if action == 'add' else 'absent' }}"
+    hostTo: "{{ hostA }}"
+    userTo: "{{ usernameA }}"
+    userFrom: "{{ usernameB }}"
+    state: "{{ 'present' if action == 'add' else 'absent' }}"
   tasks:
     - import_tasks: roles/setup_auth_keys.yml
       when: bidirectional|default(True)|bool

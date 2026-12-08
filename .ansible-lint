@@ -4,6 +4,10 @@
 
 exclude_paths:
   - src/commcare_cloud/ansible/requirements.yml
+  # Lint checks only a plugin's EXAMPLES, which this plugin doesn't have.
+  # Reading them fails here because the parser can't handle DOCUMENTATION
+  # assigned from another module (this plugin reuses its parent's).
+  - src/commcare_cloud/ansible/plugins/lookup/cchq_aws_secret.py
   # Galaxy roles, installed by `manage-commcare-cloud install` under the
   # virtualenv, which CI creates in the checkout.
   - .venv/
@@ -12,6 +16,20 @@ skip_list:
   - meta-no-info     # local roles are not published on Ansible Galaxy
   - no-changed-when  # command/shell tasks intentionally omit changed_when
   - role-name        # roles use path-style names (nested role directories)
+  # run_once is unreliable under the free strategy, which run-once[play]
+  # flags on any play that uses it.
+  - run-once[task]
 
 # Galaxy roles and collections are installed by `manage-commcare-cloud install`.
 offline: true
+
+# Variables that playbooks require on the command line (-e), for the syntax
+# check, which runs without them. The values only need to template.
+extra_vars:
+  chaos_hosts: lint            # deploy_chaos.yml
+  hostA: lint                  # setup_bidirectional_auth.yml
+  hostB: lint
+  new_version: "14"            # pg_upgrade_*.yml
+  old_version: "12"
+  role: chaos                  # run_role.yml (must name a real role)
+  standby: lint                # promote_pg_standby.yml, setup_pg_standby.yml

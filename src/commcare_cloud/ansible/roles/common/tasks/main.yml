@@ -97,7 +97,7 @@
   tags:
     - etc_hosts
     - after-reboot
-  when: not inventory_hostname|ipaddr
+  when: not inventory_hostname|ansible.utils.ipaddr
 
 - name: "Remove lines from hosts file"
   lineinfile: dest=/etc/hosts regexp='.*{{ item }}$' line="{{ item }}" state=absent

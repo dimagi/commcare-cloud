@@ -29,7 +29,10 @@
   tags: webworkers
   tasks:
     - name: Restart webworker
-      command: "supervisorctl restart {{ project }}-{{ deploy_env }}-django"
+      command: "supervisorctl restart {{ project }}-{{ deploy_env }}-django"  # noqa: command-instead-of-module
+      # command-instead-of-module: the supervisorctl module also runs
+      # `supervisorctl update` on restart, which would apply pending config
+      # changes mid-restart
 
     - name: Check connectivity
       uri:
@@ -48,7 +51,10 @@
   tags: formplayer
   tasks:
     - name: Restart formplayer
-      command: "supervisorctl restart {{ project }}-{{ deploy_env }}-formsplayer-spring"
+      command: "supervisorctl restart {{ project }}-{{ deploy_env }}-formsplayer-spring"  # noqa: command-instead-of-module
+      # command-instead-of-module: the supervisorctl module also runs
+      # `supervisorctl update` on restart, which would apply pending config
+      # changes mid-restart
 
     - name: Check connectivity
       uri:

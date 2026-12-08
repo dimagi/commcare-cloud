@@ -41,7 +41,7 @@
 
     - name: get master size
       delegate_to: "{{ hot_standby_master }}"
-      shell: du -s {{ postgresql_data_dir }}
+      command: du -s {{ postgresql_data_dir }}
       register: master_size_output
 
     - debug:

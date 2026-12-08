@@ -49,7 +49,7 @@
 - name: Add nodes
   no_log: true
   uri:
-    url: "http{% if couchdb_secure %}s{% endif %}://{{ inventory_hostname|ipaddr }}:{% if couchdb_version is version('3.0.0', '>=') %}{{ couchdb_port }}/_node/_local{% else %}{{ couchdb_node_port }}{% endif %}/_nodes/couchdb@{{ item|ipaddr }}"
+    url: "http{% if couchdb_secure %}s{% endif %}://{{ inventory_hostname|ansible.utils.ipaddr }}:{% if couchdb_version is version('3.0.0', '>=') %}{{ couchdb_port }}/_node/_local{% else %}{{ couchdb_node_port }}{% endif %}/_nodes/couchdb@{{ item|ansible.utils.ipaddr }}"
     method: PUT
     user: "{{ couchdb2.username }}"
     password: "{{ couchdb2.password }}"
@@ -67,7 +67,7 @@
 
 - name: Create system databases
   uri:
-    url: "http{% if couchdb_secure %}s{% endif %}://{{ inventory_hostname|ipaddr }}:{{ couchdb_port }}/{{ item }}"
+    url: "http{% if couchdb_secure %}s{% endif %}://{{ inventory_hostname|ansible.utils.ipaddr }}:{{ couchdb_port }}/{{ item }}"
     method: PUT
     user: "{{ couchdb2.username }}"
     password: "{{ couchdb2.password }}"

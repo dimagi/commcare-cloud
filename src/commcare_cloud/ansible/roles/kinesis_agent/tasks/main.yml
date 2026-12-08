@@ -52,13 +52,7 @@
       owner: root
       mode: 0644
     become: yes
-    register: kinesis_conf
-
-  - name: Restart kinesis agent service if changed
-    service:
-      name: aws-kinesis-agent
-      state: restarted
-    when: kinesis_conf.changed
+    notify: Restart kinesis agent
 
   - name: Ensure service kinesis agent turned on
     service:

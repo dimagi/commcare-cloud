@@ -84,6 +84,7 @@
     - postgres_users
 
 - name: Create PostgreSQL databases
+  become: yes
   become_user: "{{ db_is_remote and 'ansible' or 'postgres' }}"
   vars:
     ansible_ssh_pipelining: true
@@ -104,6 +105,7 @@
   when: item.create and ((item.host == postgresql_host) or is_monolith|bool)
 
 - name: Update PostgreSQL database config
+  become: yes
   become_user: "{{ db_is_remote and 'ansible' or 'postgres' }}"
   vars:
     ansible_ssh_pipelining: true

@@ -64,7 +64,7 @@
   notify: reload nginx
 
 - name: Make sure the log directory exists
-  import_tasks: roles/commcarehq/tasks/www_log_dir.yml
+  import_tasks: ../../commcarehq/tasks/www_log_dir.yml
 
 - name: Mark nginx as installed
   set_fact: nginx_installed=True

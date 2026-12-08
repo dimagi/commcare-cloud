@@ -5,7 +5,11 @@
     generate_ssh_key: yes
   when: state == 'present'
 
-- shell: "getent passwd {{ userFrom }} | cut -d: -f6"
+- shell: |
+    set -o pipefail
+    getent passwd {{ userFrom }} | cut -d: -f6
+  args:
+    executable: /bin/bash
   become: true
   check_mode: no
   register: user_home

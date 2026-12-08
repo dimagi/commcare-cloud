@@ -36,7 +36,9 @@
   - pillowtop
   - formplayer
   tasks:
-  - command: supervisorctl stop all
+  - community.general.supervisorctl:
+      name: all
+      state: stopped
     become: yes
     name: Stop supervisor services
 

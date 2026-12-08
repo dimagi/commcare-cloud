@@ -4,7 +4,7 @@
     dest: /etc/exports
     regexp: "^{{ old_shared_data_dir }} {{ item }}"
     state: absent
-  with_flattened:
+  with_items:
     - "{{ groups.webworkers }}"
     - "{{ groups.proxy }}"
     - "{{ groups.celery }}"

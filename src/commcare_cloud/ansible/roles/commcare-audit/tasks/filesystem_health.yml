@@ -27,4 +27,5 @@
     mode: '0644'
   with_items: "{{ successfull_filesystem_checks }}"
   delegate_to: localhost
+  become: true
   become_user: "{{ control_user }}"

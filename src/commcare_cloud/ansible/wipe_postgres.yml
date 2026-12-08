@@ -25,9 +25,6 @@
       include_vars: roles/postgresql_base/defaults/main.yml
 
     - name: Drop PostgreSQL databases
-      become_user: postgres
-      vars:
-        ansible_ssh_pipelining: true
       with_items: "{{ postgresql_dbs.all }}"
       # Only delete the databases we created (standby DB is not created, and not deleted)
       when: item.create and ((item.host == postgresql_host) or is_monolith|bool)

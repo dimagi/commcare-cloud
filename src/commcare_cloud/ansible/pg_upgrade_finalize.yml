@@ -62,6 +62,7 @@
       when: not ansible_check_mode and not is_standby
 
     - name: Create replication slots
+      become: true
       become_user: postgres
       pg_replication_slot:
         name: "{{ item }}"

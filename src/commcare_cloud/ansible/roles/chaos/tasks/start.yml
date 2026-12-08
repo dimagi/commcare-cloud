@@ -7,14 +7,14 @@
 
 - name: Install chaos scripts
   template:
-    src: "{{ strategy }}.j2"
-    dest: "{{ chaos_dir }}/start/{{ strategy }}"
+    src: "{{ chaos_strategy }}.j2"
+    dest: "{{ chaos_dir }}/start/{{ chaos_strategy }}"
     group: root
     owner: root
     mode: 0755
     backup: yes
 
 - name: Start chaos
-  command: "{{ chaos_dir }}/start/{{ strategy }}"
+  command: "{{ chaos_dir }}/start/{{ chaos_strategy }}"
   args:
-    creates: "{{ chaos_dir }}/stop/{{ strategy }}"
+    creates: "{{ chaos_dir }}/stop/{{ chaos_strategy }}"

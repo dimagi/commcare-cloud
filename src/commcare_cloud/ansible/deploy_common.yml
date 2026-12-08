@@ -62,7 +62,11 @@
   tasks:
 
   - name: Checks existing static routes
-    shell: 'ip route show {{ item.prefix }} | wc -l'
+    shell: |
+      set -o pipefail
+      ip route show {{ item.prefix }} | wc -l
+    args:
+      executable: /bin/bash
     with_items: "{{ static_routes }}"
     become: True
     register: static_routes_status
@@ -73,7 +77,7 @@
       - after-reboot
 
   - name: Adds static routes
-    shell: "route {{ item.item.cmd }} -net {{ item.item.prefix }} gw {{ item.item.gateway }}"
+    command: "route {{ item.item.cmd }} -net {{ item.item.prefix }} gw {{ item.item.gateway }}"
     become: true
     with_items: "{{ static_routes_status.results }}"
     when: static_routes|default(false) and ((item.stdout == "0" and item.item.cmd == "add") or (item.stdout == "1" and item.item.cmd == "del"))

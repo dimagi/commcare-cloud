@@ -45,7 +45,7 @@ discovery.zen.ping.unicast.hosts: [
 discovery.seed_hosts: [
 {% endif %}
 {% for endpoint in groups.elasticsearch | sort %}
-  {% if endpoint|ipaddr %}
+  {% if endpoint|ansible.utils.ipaddr %}
     "{{ endpoint }}:{{ elasticsearch_tcp_port }}",
   {% else %}
     "{{ lookup('dig', endpoint, wantlist=True)[0] }}:{{ elasticsearch_tcp_port }}",
@@ -53,7 +53,7 @@ discovery.seed_hosts: [
 {% endfor %}
 ]
 
-{% if inventory_hostname|ipaddr %}
+{% if inventory_hostname|ansible.utils.ipaddr %}
 network.host: "{{ inventory_hostname }}"
 {% else %}
 network.host: "{{ lookup('dig', inventory_hostname, wantlist=True)[0] }}"
@@ -91,7 +91,7 @@ path.repo: ["{{ elasticsearch_data_dir }}/snapshot"]
 cluster.initial_master_nodes:
 {% for item in groups.elasticsearch | sort %}
 {% if hostvars[item].elasticsearch_master is defined|default(False) %}
-{% if item|ipaddr %}
+{% if item|ansible.utils.ipaddr %}
     - "{{ item }}"
 {% else %}
     - "{{ lookup('dig', item, wantlist=True)[0] }}"
