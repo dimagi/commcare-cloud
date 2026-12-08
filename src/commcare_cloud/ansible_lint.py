@@ -11,7 +11,6 @@ the ansible directory::
 import importlib
 import os
 import sys
-import tempfile
 
 from commcare_cloud.environment.paths import (
     ANSIBLE_COLLECTIONS_PATH,
@@ -70,18 +69,15 @@ def main():
         _run_cli_entrypoint()
         return
 
-    # ansible-lint leaves violations already skipped in the ignore file out of
-    # the one it generates, so generate it against an empty ignore file.
-    # It only writes the file when it finds violations, so remove the old one
-    # first, or entries that no longer match would be kept.
     if os.path.exists(IGNORE_FILE):
+        # ansible-lint leaves violations already in the ignore file out of the
+        # one it generates, and doesn't replace the file when it finds none.
         os.remove(IGNORE_FILE)
-    with tempfile.NamedTemporaryFile() as empty:
-        sys.argv = ["ansible-lint", "--ignore-file", empty.name, *args]
-        try:
-            _run_cli_entrypoint()
-        finally:
-            skip_ignored()
+    sys.argv = ["ansible-lint", *args]
+    try:
+        _run_cli_entrypoint()
+    finally:
+        skip_ignored()
 
 
 def skip_ignored():
