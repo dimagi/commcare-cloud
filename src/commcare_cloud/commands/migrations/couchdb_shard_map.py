@@ -17,6 +17,8 @@ from commcare_cloud.commands.ansible.ops_tool import get_couch_config
 from commcare_cloud.commands.command_base import Argument, CommandBase, CommandError
 from commcare_cloud.environment.main import get_environment
 
+ALLOWED_ENVS = ('backup-production',)
+
 
 class ResetCouchdbShardMap(CommandBase):
     command = 'reset-couchdb-shard-map'
@@ -25,7 +27,8 @@ class ResetCouchdbShardMap(CommandBase):
 
     For a single node restored from a volume of a multi-node cluster, where
     the shard maps still name the old nodes (BCP "Prepare Couch Cluster").
-    Refuses to run if the environment has more than one couchdb2 host.
+    Only runs against backup-production, and refuses to run if the
+    environment has more than one couchdb2 host.
 
     Before applying, shows a diff of each database's shard map (changelog
     collapsed to an entry count) and writes the full current.json and
@@ -41,6 +44,9 @@ class ResetCouchdbShardMap(CommandBase):
     )
 
     def run(self, args, unknown_args):
+        if args.env_name not in ALLOWED_ENVS:
+            raise CommandError("{} only runs against {}, not {}.".format(
+                self.command, ', '.join(ALLOWED_ENVS), args.env_name))
         environment = get_environment(args.env_name)
         couch_hosts = environment.groups['couchdb2']
         if len(couch_hosts) != 1:

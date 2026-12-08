@@ -1404,7 +1404,8 @@ commcare-cloud <env> reset-couchdb-shard-map [--output-dir OUTPUT_DIR]
 
 For a single node restored from a volume of a multi-node cluster, where
 the shard maps still name the old nodes (BCP "Prepare Couch Cluster").
-Refuses to run if the environment has more than one couchdb2 host.
+Only runs against backup-production, and refuses to run if the
+environment has more than one couchdb2 host.
 
 Before applying, shows a diff of each database's shard map (changelog
 collapsed to an entry count) and writes the full current.json and

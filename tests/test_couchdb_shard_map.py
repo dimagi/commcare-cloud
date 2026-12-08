@@ -53,14 +53,14 @@ def test_changelog_is_dropped():
 MODULE = 'commcare_cloud.commands.migrations.couchdb_shard_map'
 
 
-def _run_command(couch_hosts, output_dir=None):
+def _run_command(couch_hosts, output_dir=None, env_name='backup-production'):
     """Run the command against a fake couch holding two prod-style maps.
 
     Returns the docs that were written.
     """
     if output_dir is None:
         with TemporaryDirectory() as tmp:
-            return _run_command(couch_hosts, tmp)
+            return _run_command(couch_hosts, tmp, env_name)
 
     docs = {name: _prod_doc(name) for name in ['commcarehq', 'commcarehq__users']}
     written = []
@@ -71,7 +71,7 @@ def _run_command(couch_hosts, output_dir=None):
             patch(f'{MODULE}.put_shard_allocation', side_effect=lambda _, doc: written.append(doc)), \
             patch('commcare_cloud.commands.ansible.helpers.ask', return_value=True):
         get_environment.return_value.groups = {'couchdb2': couch_hosts}
-        args = SimpleNamespace(env_name='backup-production', skip_check=False,
+        args = SimpleNamespace(env_name=env_name, skip_check=False,
                                output_dir=output_dir)
         ResetCouchdbShardMap(parser=None).run(args, [])
     return written
@@ -87,6 +87,11 @@ def test_command_writes_single_node_map_for_every_db():
 def test_command_refuses_multiple_couch_hosts():
     with pytest.raises(CommandError, match='3 couchdb2 hosts'):
         _run_command(OLD_IPS)
+
+
+def test_command_refuses_other_envs():
+    with pytest.raises(CommandError, match='only runs against backup-production'):
+        _run_command([NEW_IP], env_name='production')
 
 
 def test_check_writes_current_and_new_maps():
