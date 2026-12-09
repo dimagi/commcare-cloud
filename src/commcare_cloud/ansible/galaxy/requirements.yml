@@ -3,10 +3,23 @@ roles:
   - src: git+https://github.com/ANXS/tmpreaper.git
     version: 46f8e0b8b8f5732eecc68b08b5e0c392c418e3f3
     name: tmpreaper
+  - name: ANXS.cron  # tmpreaper dependency
+    version: v1.0.2
   - src: git+https://github.com/nickhammond/ansible-logrotate.git
     version: v0.0.5
     name: ansible-logrotate
   - name: DavidWittman.redis
     src: https://github.com/DavidWittman/ansible-redis.git
     version: 1.2.12
-collections: []
+collections:
+  # Versions bundled with ansible 10.7.0, the release that ships ansible-core 2.17.
+  - name: amazon.aws
+    version: 8.2.1
+  - name: ansible.posix
+    version: 1.6.2
+  - name: ansible.utils
+    version: 4.1.0
+  - name: community.general
+    version: 9.5.2
+  - name: community.postgresql
+    version: 3.9.0
