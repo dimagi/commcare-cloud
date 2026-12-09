@@ -45,7 +45,7 @@ class LookupModule(secretsmanager_secret.LookupModule):
                     value = e
                 self.set_cache(term, value, inventory_dir=variables['inventory_dir'])
         except Exception as e:
-            logging.warn('There was an error fetching or caching the secret: {}'.format(e))
+            logging.warning('There was an error fetching or caching the secret: {}'.format(e))
             raise
 
         if isinstance(value, Exception):
@@ -94,7 +94,7 @@ class LookupModule(secretsmanager_secret.LookupModule):
             with open(self._secrets_cache_filename(term, inventory_dir=inventory_dir), 'wb') as f:
                 f.write(Fernet(self._encryption_key()).encrypt(pickle.dumps(value)))
         except Exception as e:
-            logging.warn('There was an error caching the secret {}'.format(e))
+            logging.warning('There was an error caching the secret {}'.format(e))
             raise
 
     def _encryption_key(self):
