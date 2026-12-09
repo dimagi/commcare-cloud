@@ -28,7 +28,6 @@ dependencies = [
     "pycryptodome>=3.6.6",
     "PyGithub",
     "pytz",
-    "setuptools<81",
     "sh",
     "simplejson",
     "tabulate",
