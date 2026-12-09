@@ -8,7 +8,7 @@ instances:
        port: 5432
        username: {{ postgres_users.commcare.username }}
        password: {{ postgres_users.commcare.password }}
-       ssl: False
+       ssl: "disable"
        tags:
          - environment:{{ env_monitoring_id }}
        custom_metrics:
