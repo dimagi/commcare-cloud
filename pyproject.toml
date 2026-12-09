@@ -7,7 +7,7 @@ name = "commcare-cloud"
 version = "0.0.0"
 description = "A tool for managing commcare deploys."
 license = "BSD-3-Clause"
-requires-python = "~=3.10.0"
+requires-python = "~=3.12.0"
 dependencies = [
     "ansible~=10.7",
     "ansible-inventory==0.6.4",
