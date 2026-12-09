@@ -10,6 +10,9 @@ from commcare_cloud.colors import color_notice
 PROJECT_ROOT = Path(__file__).parent
 GITHUB_KNOWN_HOSTS = PROJECT_ROOT / "github_known_hosts"
 
+# Token entered at a prompt during this run, if any.
+_prompted_token = None
+
 
 def github_repo(repo_name, prompt_if_missing=False):
     """
@@ -20,10 +23,13 @@ def github_repo(repo_name, prompt_if_missing=False):
     prompt_if_missing is True and no token is found via env or config,
     ask for a token and optionally continue without authentication.
     """
-    token = get_github_credentials_no_prompt()
-    if not token and prompt_if_missing:
-        token = _prompt_for_github_token()
-    return Github(login_or_token=token).get_repo(repo_name)
+    if prompt_if_missing and not _github_token():
+        _prompt_for_github_token()
+    return Github(login_or_token=_github_token()).get_repo(repo_name)
+
+
+def _github_token():
+    return get_github_credentials_no_prompt() or _prompted_token
 
 
 @memoized
@@ -50,6 +56,7 @@ def get_github_credentials_no_prompt():
 
 @memoized
 def _prompt_for_github_token():
+    global _prompted_token
     print(color_notice(
         "GitHub token not found. A token is recommended so the deploy diff "
         "can show PR details (titles, labels, authors). Read-only scope is "
@@ -59,7 +66,8 @@ def _prompt_for_github_token():
         "Generate a token at https://github.com/settings/personal-access-tokens "
         "(scope: public_repo)."
     ))
-    return getpass("Github token (or Enter to continue without): ") or None
+    _prompted_token = getpass("Github token (or Enter to continue without): ") or None
+    return _prompted_token
 
 
 @memoized
