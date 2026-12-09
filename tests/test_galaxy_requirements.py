@@ -24,6 +24,13 @@ def requirements():
     ]
 
 
+def test_no_collections_on_sys_path():
+    # Ansible also loads collections from sys.path, after the pinned ones.
+    # A package that installs some, like the ansible package, would let a
+    # playbook use a collection requirements.yml doesn't pin.
+    assert [p for p in sys.path if (Path(p) / 'ansible_collections').is_dir()] == []
+
+
 def test_install_requires_versions():
     result = run_install({
         'roles': [{'name': 'ANXS.cron'}, {'src': 'https://example.com/role.tar.gz'}],

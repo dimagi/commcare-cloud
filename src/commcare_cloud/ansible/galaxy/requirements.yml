@@ -12,7 +12,14 @@ roles:
     src: https://github.com/DavidWittman/ansible-redis.git
     version: 1.2.12
 collections:
-  # Versions bundled with ansible 10.7.0, the release that ships ansible-core 2.17.
+  # Versions bundled with ansible 10 / ansible-core 2.17.
+  #
+  # When bumping ansible-core in pyproject.toml, update these to the versions in
+  # the latest release of the matching ansible major version (ansible major =
+  # ansible-core minor - 7, e.g. 11 = 18 - 7 for 2.18), listed in
+  # https://github.com/ansible-community/ansible-build-data/blob/main/<major>/ansible-<version>.deps
+  # A collection that ansible doesn't bundle needs its own pin and review.
+  # Update the collections in tests/molecule/requirements.yml the same way.
   - name: amazon.aws
     version: 8.2.1
   - name: ansible.posix

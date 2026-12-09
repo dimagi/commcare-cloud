@@ -9,7 +9,10 @@ description = "A tool for managing commcare deploys."
 license = "BSD-3-Clause"
 requires-python = "~=3.12.0"
 dependencies = [
-    "ansible~=10.7",
+    # When upgrading ansible-core, also update the collection versions in
+    # src/commcare_cloud/ansible/galaxy/requirements.yml, as its comment
+    # describes.
+    "ansible-core~=2.17.14",
     "ansible-inventory==0.6.4",
     "attrs",
     "boto3",

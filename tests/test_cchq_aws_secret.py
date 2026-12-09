@@ -1,11 +1,32 @@
+import importlib
+import sys
 import tempfile
 from unittest.mock import patch
 
 import pytest
+from ansible.plugins.loader import init_plugin_loader
+from ansible.utils.collection_loader._collection_finder import _AnsibleCollectionFinder
 from cryptography.fernet import Fernet
 from unmagic import fixture
 
-from commcare_cloud.ansible.plugins.lookup import cchq_aws_secret as plugin
+from commcare_cloud.environment.paths import ANSIBLE_COLLECTIONS_PATH
+
+PLUGIN = "commcare_cloud.ansible.plugins.lookup.cchq_aws_secret"
+
+
+@fixture(scope="module")
+def plugin():
+    # Make installed collections importable as ansible_collections.*, as they
+    # are when ansible runs the plugin. Remove the collection loader after,
+    # so tests in other modules don't import through it.
+    init_plugin_loader([ANSIBLE_COLLECTIONS_PATH])
+    try:
+        yield importlib.import_module(PLUGIN)
+    finally:
+        _AnsibleCollectionFinder._remove()
+        for name in list(sys.modules):
+            if name == PLUGIN or name.split(".")[0] == "ansible_collections":
+                del sys.modules[name]
 
 
 @fixture
@@ -23,14 +44,14 @@ def inventory_dir():
 @fixture
 def upstream_run():
     # Patch the amazon.aws lookup, which would call AWS Secrets Manager.
-    base = plugin.secretsmanager_secret.LookupModule
+    base = plugin().secretsmanager_secret.LookupModule
     with patch.object(base, "run", autospec=True) as run:
         yield run
 
 
 def lookup(term, **kwargs):
     variables = {"inventory_dir": inventory_dir()}
-    return plugin.LookupModule().run([term], variables, **kwargs)
+    return plugin().LookupModule().run([term], variables, **kwargs)
 
 
 @inventory_dir
