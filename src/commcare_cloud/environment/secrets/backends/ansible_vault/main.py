@@ -7,8 +7,8 @@ from io import open
 
 import datadog.api
 import yaml
-from ansible.parsing.vault import AnsibleVaultError
-from ansible_vault import Vault
+from ansible.constants import DEFAULT_VAULT_ID_MATCH
+from ansible.parsing.vault import AnsibleVaultError, VaultLib, VaultSecret
 from memoized import memoized
 
 from commcare_cloud.environment.paths import ANSIBLE_DIR
@@ -112,9 +112,9 @@ class AnsibleVaultSecretsBackend(AbstractSecretsBackend):
 
         while True:
             try:
-                vault = Vault(self._get_ansible_vault_password())
+                vault = _vault_lib(self._get_ansible_vault_password())
                 with open(self.vault_file_path, 'r', encoding='utf-8') as vf:
-                    return vault.load(vf.read())
+                    return yaml.safe_load(vault.decrypt(vf.read()))
             except AnsibleVaultError:
                 if os.environ.get('ANSIBLE_VAULT_PASSWORD'):
                     raise
@@ -135,9 +135,11 @@ class AnsibleVaultSecretsBackend(AbstractSecretsBackend):
         # and no edge cases are handled (e.g. vault does not exist, etc.)
         data = self._get_vault_variables() or {}
         data[var] = value
-        vault = Vault(self._get_ansible_vault_password())
+        vault = _vault_lib(self._get_ansible_vault_password())
+        yaml_text = yaml.dump(data, default_flow_style=False, allow_unicode=True)
+        encrypted = vault.encrypt(yaml_text).decode('utf-8')
         with open(self.vault_file_path, 'w') as vf:
-            vault.dump(data, vf)
+            vf.write(encrypted)
         self._get_vault_variables.reset_cache(self)
 
     def _record_vault_loaded_event(self, secrets):
@@ -168,3 +170,7 @@ class AnsibleVaultSecretsBackend(AbstractSecretsBackend):
             yield
         finally:
             self.should_send_vault_loaded_event = value
+
+
+def _vault_lib(password):
+    return VaultLib([(DEFAULT_VAULT_ID_MATCH, VaultSecret(password.encode('utf-8')))])

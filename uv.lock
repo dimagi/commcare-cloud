@@ -90,16 +90,6 @@ wheels = [
 ]
 
 [[package]]
-name = "ansible-vault"
-version = "2.1.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "ansible" },
-    { name = "setuptools" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/38/68/968aea6bc9894fb0e19aeaa03f6b284b573b5815f4f3d3a9daa9e519c3df/ansible-vault-2.1.0.tar.gz", hash = "sha256:5ce8fdb5470f1449b76bf07ae2abc56480dad48356ae405c85b686efb64dbd5e", size = 3519, upload-time = "2021-02-06T17:54:34.933Z" }
-
-[[package]]
 name = "argparse"
 version = "1.4.0"
 source = { registry = "https://pypi.org/simple" }
@@ -278,7 +268,6 @@ source = { editable = "." }
 dependencies = [
     { name = "ansible" },
     { name = "ansible-inventory" },
-    { name = "ansible-vault" },
     { name = "attrs" },
     { name = "boto3" },
     { name = "clint" },
@@ -328,7 +317,6 @@ test = [
 requires-dist = [
     { name = "ansible", specifier = "~=10.7" },
     { name = "ansible-inventory", specifier = "==0.6.4" },
-    { name = "ansible-vault", specifier = "==2.1.0" },
     { name = "attrs" },
     { name = "boto3" },
     { name = "clint" },
