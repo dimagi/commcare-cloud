@@ -23,7 +23,7 @@ from commcare_cloud.commands.deploy.utils import (
 )
 from commcare_cloud.events import publish_deploy_event
 from commcare_cloud.const import DATE_FMT
-from commcare_cloud.github import github_repo
+from commcare_cloud.github import github_repo, retry_with_token_if_rate_limited
 
 
 def get_commcare_deploy_diff(environment, args):
@@ -143,10 +143,15 @@ def _get_code_diff(environment, deploy_revs, is_resume, skip_token_prompt=False)
     if DEPLOY_DIFF is not None:
         return DEPLOY_DIFF
 
-    repo = github_repo(
-        'dimagi/commcare-hq',
-        prompt_if_missing=not skip_token_prompt and environment.fab_settings_config.generate_deploy_diffs,
-    )
+    prompt_if_missing = not skip_token_prompt and environment.fab_settings_config.generate_deploy_diffs
+
+    def get_repo_and_deploy_commit():
+        repo = github_repo('dimagi/commcare-hq', prompt_if_missing=prompt_if_missing)
+        if is_resume:
+            return repo, None
+        return repo, repo.get_commit(deploy_revs['commcare']).sha
+
+    repo, version_being_deployed = retry_with_token_if_rate_limited(get_repo_and_deploy_commit)
 
     deployed_version = get_deployed_version(environment)
     if is_resume:
@@ -154,8 +159,6 @@ def _get_code_diff(environment, deploy_revs, is_resume, skip_token_prompt=False)
             version_being_deployed = get_deployed_version(environment, from_source=True)
         except BadAnsibleResult:
             raise BadAnsibleResult("Unable to get code version for 'resume'. Try a fresh deploy.")
-    else:
-        version_being_deployed = repo.get_commit(deploy_revs['commcare']).sha if repo else None
 
     new_version_details = {
         'Branch deployed': ', '.join([f'{repo}: {ref}' for repo, ref in deploy_revs.items()])
