@@ -53,7 +53,6 @@ fi
 cd ${COMMCARE_CLOUD_REPO}
 [ -n "$COMMCARE_CLOUD_BRANCH" ] && git checkout $COMMCARE_CLOUD_BRANCH
 uv sync
-uv run --no-sync manage-commcare-cloud install
 
 # Put the project venv on PATH so `cchq`, `commcare-cloud`, `ansible-playbook` etc.
 # are directly invokable without `uv run`.
