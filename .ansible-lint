@@ -3,7 +3,7 @@
 # Exceptions for other rules are allowed via .ansible-lint-ignore
 
 exclude_paths:
-  - src/commcare_cloud/ansible/requirements.yml
+  - src/commcare_cloud/ansible/galaxy/
   # Lint checks only a plugin's EXAMPLES, which this plugin doesn't have.
   # Reading them fails here because the parser can't handle DOCUMENTATION
   # assigned from another module (this plugin reuses its parent's).

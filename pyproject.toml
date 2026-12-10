@@ -15,6 +15,7 @@ dependencies = [
     "attrs",
     "boto3",
     "clint",
+    "commcare-cloud-galaxy",
     "couchdb-cluster-admin",
     "cryptography",
     "datadog>=0.2.0",
@@ -55,6 +56,10 @@ dev = [
     "pdbp",
     {include-group = "test"},
 ]
+
+[tool.uv.sources]
+# Galaxy roles and collections, installed by building this local package.
+commcare-cloud-galaxy = { path = "src/commcare_cloud/ansible/galaxy" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "src"]

@@ -282,6 +282,7 @@ dependencies = [
     { name = "attrs" },
     { name = "boto3" },
     { name = "clint" },
+    { name = "commcare-cloud-galaxy" },
     { name = "couchdb-cluster-admin" },
     { name = "cryptography" },
     { name = "datadog" },
@@ -331,6 +332,7 @@ requires-dist = [
     { name = "attrs" },
     { name = "boto3" },
     { name = "clint" },
+    { name = "commcare-cloud-galaxy", directory = "src/commcare_cloud/ansible/galaxy" },
     { name = "couchdb-cluster-admin" },
     { name = "cryptography" },
     { name = "datadog", specifier = ">=0.2.0" },
@@ -371,6 +373,11 @@ test = [
     { name = "pytest-unmagic", specifier = ">=1.1.0" },
     { name = "requests-mock" },
 ]
+
+[[package]]
+name = "commcare-cloud-galaxy"
+version = "0.0.0"
+source = { directory = "src/commcare_cloud/ansible/galaxy" }
 
 [[package]]
 name = "couchdb-cluster-admin"
