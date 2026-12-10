@@ -7,6 +7,13 @@ need to be applied on your environment to keep it up to date.
 
 ### Changelog
 
+#### **2026-12-10** [Remove UserCacheInvalidatePillow](0103-remove-user-cache-invalidate-pillow.md)
+The `UserCacheInvalidatePillow` pillow is being removed from CommCare HQ
+because nothing depends on it anymore. Remove it from your
+`app-processes.yml` before deploying a version of CommCare HQ without it.
+
+
+---
 #### **2026-11-19** [Upgrade nginx to 1.30.7](0102-upgrade-nginx-1.30.7.md)
 nginx is upgraded from 1.28.0 to 1.30.7, the current stable release.
 
