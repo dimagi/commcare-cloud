@@ -150,8 +150,6 @@ pillows:
       num_processes: 1
     UpdateUserSyncHistoryPillow:
       num_processes: 4
-    UserCacheInvalidatePillow:
-      num_processes: 1
     UserGroupsDbKafkaPillow:
       num_processes: 1
   pillow_b2000:

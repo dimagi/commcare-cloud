@@ -232,7 +232,7 @@ Each `<ETL-processor-name>` must be correspond to the `name` fields specified in
 ``GroupToUserPillow``, ``kafka-ucr-main``, ``kafka-ucr-static``,
 ``KafkaDomainPillow``, ``LedgerToElasticsearchPillow``, ``location-ucr-pillow``,
 ``SqlSMSPillow``, ``UnknownUsersPillow``, ``UpdateUserSyncHistoryPillow``,
-``user-pillow``, ``UserCacheInvalidatePillow``, ``UserGroupsDbKafkaPillow``,
+``user-pillow``, ``UserGroupsDbKafkaPillow``,
 ``UserPillow``, ``xform-pillow``, ``XFormToElasticsearchPillow``,
 
 For all features to work, each of these ETL processors
