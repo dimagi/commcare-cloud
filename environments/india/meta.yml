@@ -2,7 +2,6 @@ deploy_env: india
 env_monitoring_id: india
 users:
   - dimagi
-  - fissionlabs
   - consultants
 slack_alerts_channel: alerts-india
 secrets_backend: aws-secrets
