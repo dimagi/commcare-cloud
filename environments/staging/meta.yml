@@ -4,7 +4,6 @@ users:
   - dimagi
   - dimagi-qa
   - dimagi-interns
-  - g2
   - fission-warehouse
   - staging
 secrets_backend: aws-secrets
