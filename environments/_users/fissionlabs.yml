@@ -1,9 +1,0 @@
-dev_users:
-  present:
-  - pviswa
-  absent:
-  - schinthala
-  - rganne
-  - lravula
-  - pkasha
-  - bmohanty

@@ -28,9 +28,11 @@ dev_users:
     - jtank
   absent:
     - adunn
+    - aivanov
     - akjain
     - astone
     - biyeun
+    - bmohanty
     - cstahl
     - dchung
     - devanshhooda
@@ -42,19 +44,27 @@ dev_users:
     - jroth
     - jschweers
     - jtang
+    - kdubrovsky
     - knguyen
+    - lravula
     - matthewriley
     - mlee
     - mriley
     - mperosa
+    - nking
     - npellegrino
     - nsharma
+    - pkasha
     - pvaidyanathan
+    - pviswa
+    - rganne
     - rkumar
     - rnegi
     - rpietersen
     - sbansal
+    - scao
     - schauhan
+    - schinthala
     - sherbers
     - sgoswami
     - spokhriyal
