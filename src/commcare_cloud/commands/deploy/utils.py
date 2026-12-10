@@ -52,13 +52,7 @@ def create_release_tag(environment, repo, diff):
 
 def _push_release_tag(remote_url, sha, tag_name):
     tmp = tempfile.mkdtemp(prefix="cchq-tag-")
-    env = {
-        **os.environ,
-        "GIT_SSH_COMMAND": (
-            f"ssh -o UserKnownHostsFile={GITHUB_KNOWN_HOSTS} "
-            f"-o StrictHostKeyChecking=yes"
-        ),
-    }
+    env = _github_ssh_env()
     git = sh.git.bake("-C", tmp)
     try:
         git.init("--bare", "-q")
@@ -67,6 +61,16 @@ def _push_release_tag(remote_url, sha, tag_name):
         git.push(remote_url, f"{sha}:refs/tags/{tag_name}", _env=env)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _github_ssh_env():
+    return {
+        **os.environ,
+        "GIT_SSH_COMMAND": (
+            f"ssh -o UserKnownHostsFile={GITHUB_KNOWN_HOSTS} "
+            f"-o StrictHostKeyChecking=yes"
+        ),
+    }
 
 
 def record_deploy_start(environment, context):
