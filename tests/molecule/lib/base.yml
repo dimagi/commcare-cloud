@@ -5,9 +5,10 @@ provisioner:
   env:
     # Molecule puts ~/.ansible/collections ahead of any ANSIBLE_COLLECTIONS_PATH
     # from the environment, so collections installed there for other projects
-    # (possibly too new for this ansible) shadow the ones bundled in the venv.
-    # Use the collections path cchq commands use instead.
-    ANSIBLE_COLLECTIONS_PATH: ${CCHQ_COLLECTIONS_PATH}
+    # (possibly too new for this ansible) shadow the pinned ones.
+    # Use the collections path cchq commands use instead, plus the
+    # collections only Molecule needs (see run.sh).
+    ANSIBLE_COLLECTIONS_PATH: ${CCHQ_COLLECTIONS_PATH}:${MOLECULE_COLLECTIONS_PATH}
   config_options:
     defaults:
       # Gather facts once per scenario instead of once per play
