@@ -31,17 +31,20 @@ class GalaxyBuildHook(BuildHookInterface):
             "ANSIBLE_HOME": str(tmp / "home"),
             "ANSIBLE_COLLECTIONS_PATH": str(collections),
         }
-        requirements = str(Path(self.root) / "requirements.yml")
-        galaxy = [sys.executable, "-m", "ansible.cli.galaxy"]
-        for kind, path in [("collection", collections), ("role", roles)]:
-            subprocess.run(
-                [*galaxy, kind, "install", "-r", requirements, "-p", str(path)],
-                env=env,
-                check=True,
-            )
-            # ansible-galaxy creates nothing when there is nothing to install.
-            path.mkdir(exist_ok=True)
-        (collections / "ansible_collections").mkdir(exist_ok=True)
+        root = Path(self.root)
+        subprocess.run(
+            [
+                sys.executable, str(root / "install.py"),
+                str(root / "requirements.yml"),
+                str(collections),
+                "--roles-path", str(roles),
+            ],
+            env=env,
+            check=True,
+        )
+        # Nothing is created when there is nothing to install.
+        (collections / "ansible_collections").mkdir(parents=True, exist_ok=True)
+        roles.mkdir(exist_ok=True)
         build_data["force_include"][str(collections / "ansible_collections")] = \
             f"{PACKAGE}/ansible_collections"
         build_data["force_include"][str(roles)] = f"{PACKAGE}/roles"

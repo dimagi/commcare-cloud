@@ -21,4 +21,5 @@ cache-keys = [
     { file = "pyproject.toml" },
     { file = "requirements.yml" },
     { file = "hatch_build.py" },
+    { file = "install.py" },
 ]
