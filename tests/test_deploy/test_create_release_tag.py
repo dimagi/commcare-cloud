@@ -9,6 +9,7 @@ from unittest.mock import MagicMock, patch
 import sh
 
 from commcare_cloud.commands.deploy.utils import (
+    _ls_remote_branch,
     _push_release_tag,
     create_release_tag,
 )
@@ -98,3 +99,21 @@ class TestCreateReleaseTag(TestCase):
                 _fake_diff(),
             )
         push.assert_not_called()
+
+
+class TestLsRemoteBranch(TestCase):
+
+    def test_returns_branch_sha(self):
+        with tempdir() as tmp:
+            url, sha = _init_bare_with_commit(Path(tmp) / "remote.git")
+            branch = _git(tmp, "--git-dir", "remote.git", "branch", "--show-current",
+                          capture=True).stdout.strip()
+
+            self.assertEqual(_ls_remote_branch(url, branch), sha)
+
+    def test_unknown_branch_returns_none(self):
+        with tempdir() as tmp:
+            url, sha = _init_bare_with_commit(Path(tmp) / "remote.git")
+
+            self.assertIsNone(_ls_remote_branch(url, "no-such-branch"))
+            self.assertIsNone(_ls_remote_branch(url, sha[:7]))

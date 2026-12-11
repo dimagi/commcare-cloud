@@ -1,9 +1,12 @@
+import re
 import shlex
 from datetime import datetime, timedelta
 
+import sh
+
 from commcare_cloud.alias import commcare_cloud
 from commcare_cloud.cli_utils import ask
-from commcare_cloud.colors import color_error, color_notice, color_summary
+from commcare_cloud.colors import color_error, color_notice, color_summary, color_warning
 from commcare_cloud.commands.ansible.run_module import (
     AnsibleContext,
     BadAnsibleResult,
@@ -19,6 +22,7 @@ from commcare_cloud.commands.deploy.utils import (
     create_release_tag,
     confirm_environment_time,
     DeployContext,
+    get_branch_commit,
     record_deploy_failed,
 )
 from commcare_cloud.events import publish_deploy_event
@@ -40,7 +44,7 @@ def deploy_commcare(environment, args, unknown_args):
     context = DeployContext(
         service_name="CommCare HQ",
         revision=args.commcare_rev,
-        diff=_get_code_diff(environment, deploy_revs, args.resume, skip_token_prompt=args.private),
+        diff=_get_code_diff(environment, deploy_revs, args.resume, is_private_release=args.private),
         start_time=datetime.utcnow(),
         resume=args.resume
     )
@@ -136,17 +140,23 @@ def _ask_to_deploy(env_name, quiet):
 
 
 DEPLOY_DIFF = None
+HQ_REPO = 'dimagi/commcare-hq'
 
 
-def _get_code_diff(environment, deploy_revs, is_resume, skip_token_prompt=False):
+def _get_code_diff(environment, deploy_revs, is_resume, is_private_release=False):
     global DEPLOY_DIFF
     if DEPLOY_DIFF is not None:
         return DEPLOY_DIFF
 
-    repo = github_repo(
-        'dimagi/commcare-hq',
-        prompt_if_missing=not skip_token_prompt and environment.fab_settings_config.generate_deploy_diffs,
-    )
+    if is_private_release:
+        # A private release shows no diff, so it needs only the deploy SHA.
+        # Avoid the GitHub API, which throttles unauthenticated requests.
+        repo = None
+    else:
+        repo = github_repo(
+            HQ_REPO,
+            prompt_if_missing=environment.fab_settings_config.generate_deploy_diffs,
+        )
 
     deployed_version = get_deployed_version(environment)
     if is_resume:
@@ -155,7 +165,7 @@ def _get_code_diff(environment, deploy_revs, is_resume, skip_token_prompt=False)
         except BadAnsibleResult:
             raise BadAnsibleResult("Unable to get code version for 'resume'. Try a fresh deploy.")
     else:
-        version_being_deployed = repo.get_commit(deploy_revs['commcare']).sha if repo else None
+        version_being_deployed = _get_deploy_commit(repo, deploy_revs['commcare'])
 
     new_version_details = {
         'Branch deployed': ', '.join([f'{repo}: {ref}' for repo, ref in deploy_revs.items()])
@@ -168,6 +178,20 @@ def _get_code_diff(environment, deploy_revs, is_resume, skip_token_prompt=False)
         generate_diff=environment.fab_settings_config.generate_deploy_diffs
     )
     return DEPLOY_DIFF
+
+
+def _get_deploy_commit(repo, rev):
+    if repo is not None:
+        return repo.get_commit(rev).sha
+    if re.fullmatch(r"[0-9a-f]{40}", rev):
+        return rev
+    try:
+        sha = get_branch_commit(HQ_REPO, rev)
+    except (sh.ErrorReturnCode, sh.CommandNotFound):
+        print(color_warning(f"Could not look up {rev} over SSH; falling back to the GitHub API."))
+        sha = None
+    # Short SHAs, tags, etc. can only be resolved through the API.
+    return sha or github_repo(HQ_REPO).get_commit(rev).sha
 
 
 def _confirm_translated(environment, quiet=False):
