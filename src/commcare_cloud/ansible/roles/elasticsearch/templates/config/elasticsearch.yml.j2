@@ -48,7 +48,7 @@ discovery.seed_hosts: [
   {% if endpoint|ansible.utils.ipaddr %}
     "{{ endpoint }}:{{ elasticsearch_tcp_port }}",
   {% else %}
-    "{{ lookup('dig', endpoint, wantlist=True)[0] }}:{{ elasticsearch_tcp_port }}",
+    "{{ lookup('community.general.dig', endpoint, wantlist=True)[0] }}:{{ elasticsearch_tcp_port }}",
   {% endif %}
 {% endfor %}
 ]
@@ -56,7 +56,7 @@ discovery.seed_hosts: [
 {% if inventory_hostname|ansible.utils.ipaddr %}
 network.host: "{{ inventory_hostname }}"
 {% else %}
-network.host: "{{ lookup('dig', inventory_hostname, wantlist=True)[0] }}"
+network.host: "{{ lookup('community.general.dig', inventory_hostname, wantlist=True)[0] }}"
 {% endif %}
 
 {% if elasticsearch_fielddata_cache_size|default('') %}
@@ -94,7 +94,7 @@ cluster.initial_master_nodes:
 {% if item|ansible.utils.ipaddr %}
     - "{{ item }}"
 {% else %}
-    - "{{ lookup('dig', item, wantlist=True)[0] }}"
+    - "{{ lookup('community.general.dig', item, wantlist=True)[0] }}"
 {% endif %}
 {% endif %}
 {% endfor %}

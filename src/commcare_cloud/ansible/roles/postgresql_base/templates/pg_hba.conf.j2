@@ -35,7 +35,7 @@ host    all             all             ::1/128                 md5
 {% if host | ansible.utils.ipaddr %}
 host   all	all	{{ host }}/32   trust
 {% else %}
-host   all	all	{{ lookup('dig', host, wantlist=True)[0] }}/32	trust
+host   all	all	{{ lookup('community.general.dig', host, wantlist=True)[0] }}/32	trust
 {% endif %}
 {% endfor %}
 {% if db.name == 'formplayer' %}
@@ -44,7 +44,7 @@ host   all	all	{{ lookup('dig', host, wantlist=True)[0] }}/32	trust
 {% if host | ansible.utils.ipaddr %}
 host   all	all	{{ host }}/32   trust
 {% else %}
-host   all	all	{{ lookup('dig', host, wantlist=True)[0] }}/32	trust
+host   all	all	{{ lookup('community.general.dig', host, wantlist=True)[0] }}/32	trust
 {% endif %}
 {% endfor %}
 {% endif %}

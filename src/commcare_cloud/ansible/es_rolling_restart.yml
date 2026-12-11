@@ -6,4 +6,6 @@
   tasks:
     - ansible.builtin.import_tasks: roles/elasticsearch/tasks/rolling_restart.yml
       vars:
-        es_host: "{{ inventory_hostname if inventory_hostname | ansible.utils.ipaddr else lookup('dig', inventory_hostname, wantlist=True)[0] }}"
+        es_host: >-
+          {{ inventory_hostname if inventory_hostname | ansible.utils.ipaddr
+          else lookup('community.general.dig', inventory_hostname, wantlist=True)[0] }}
