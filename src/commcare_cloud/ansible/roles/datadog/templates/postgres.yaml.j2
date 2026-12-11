@@ -9,6 +9,8 @@ instances:
        username: {{ postgres_users.commcare.username }}
        password: {{ postgres_users.commcare.password }}
        ssl: "disable"
+       # Needs pg_monitor or superuser to call pg_ls_waldir(); this user has neither
+       collect_wal_metrics: false
        tags:
          - environment:{{ env_monitoring_id }}
        custom_metrics:
