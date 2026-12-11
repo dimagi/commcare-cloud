@@ -1,0 +1,38 @@
+title: Remove UserCacheInvalidatePillow
+key: remove-user-cache-invalidate-pillow
+date: 2026-12-10
+optional_per_env: no
+# (optional) Min version of HQ that MUST be deployed before this change can be rolled out (commit hash)
+min_commcare_version:
+# (optional) Max version of HQ that can be deployed before this change MUST be rolled out (commit hash)
+max_commcare_version:
+context: |
+  The `UserCacheInvalidatePillow` pillow is being removed from CommCare HQ
+  because nothing depends on it anymore. Remove it from your
+  `app-processes.yml` before deploying a version of CommCare HQ without it.
+
+details: |
+  `UserCacheInvalidatePillow` listened to the users CouchDB database and
+  invalidated cached documents. None of the documents currently stored in that
+  database are cached in a way this pillow invalidates, so it is no longer
+  needed.
+
+  Once CommCare HQ no longer defines the pillow, any supervisor process still
+  configured to run it will fail to start.
+
+update_steps: |
+  1. Pull the latest version of commcare-cloud:
+     ```bash
+     git pull origin master
+     ```
+  2. Remove `UserCacheInvalidatePillow` from the `pillows` section of your
+     environment's `app-processes.yml`.
+  3. Update the supervisor configuration, answering yes when asked whether to
+     update supervisor to use the new configurations:
+     ```bash
+     cchq <env> update-supervisor-confs
+     ```
+  4. Confirm the pillow is no longer running:
+     ```bash
+     cchq <env> service pillowtop status
+     ```

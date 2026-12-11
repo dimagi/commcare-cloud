@@ -409,7 +409,6 @@ Currently the pillows that do this are
 - CacheInvalidatePillow
 - DomainDbKafkaPillow
 - UserGroupsDbKafkaPillow
-- UserCacheInvalidatePillow
 
 These pillows store as a checkpoint a CouchDB "seq", a long string that references a place
 in the _changes feed. While these ``seq``\ s have the illusion of durability
