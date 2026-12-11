@@ -6,8 +6,10 @@
 
 commcare-cloud is pinned to **Ansible 4.10 (core 2.11)** on **controller Python
 3.10** — years past EOL, blocking security fixes and modern syntax. Goal: reach
-**Ansible 14 (core 2.21)** on **Python 3.14**. Ansible 14 reaches EOL in
-Dec 2026, so the target is under review: see Notes → Open questions.
+**ansible-core 2.22** on **Python 3.14**, with pinned collections instead of
+the `ansible` package (decided in
+[SAAS-20657](https://dimagi.atlassian.net/browse/SAAS-20657); see Notes →
+Open questions).
 
 Scale: 53 roles, 63 playbooks, ~307 YAML files, plus custom modules/plugins,
 with thin automated coverage today. CI (`.tests/tests.sh`) `--syntax-check`s
@@ -20,9 +22,9 @@ parse-checked but never run, and standalone playbooks outside `deploy_stack.yml`
 biggest risk, so the test tickets come first.
 
 Sequence: build a test safety net first, then step through versions, fixing
-what each bump breaks. The interpreter may move in two hops: **3.10 → 3.12** (spans
-Ansible 10–12), then **3.12 → 3.14** at the 12 → 14 jump (or one hop if 3.14
-tests pass early — #28 optional).
+what each bump breaks. The interpreter moves in two hops: **3.10 → 3.12** (#28,
+done), then **3.12 → 3.14** (#31) on core 2.21, before core 2.22 (#34), which
+needs Python 3.13 or later.
 
 ### Highest-risk changes (v5–v14)
 
@@ -31,7 +33,10 @@ tests pass early — #28 optional).
    conditionals (v8/CVE-2023-5764), and non-boolean `when:` as an error + native
    Jinja + inverted trust model (v12). → tickets 19–21.
 2. **Collection removals** in every major version. Pin and explicitly install
-   collections that were removed from Ansible. → #10–13.
+   collections that were removed from Ansible. → #10–13. Resolved by
+   depending on `ansible-core` with pinned collections (SAAS-20657): nothing
+   is bundled, so a module from a collection we don't pin fails lint and
+   syntax-check instead of disappearing silently.
 
 ---
 
@@ -39,7 +44,7 @@ tests pass early — #28 optional).
 
 "Depends" = ticket numbers. 1–5 are housekeeping; 6–9 build the test safety net;
 10–25 are version-agnostic cleanup (10–16 dependency work; 17–25 deprecation
-edits) and parallelize within their bands; 26–33 are mostly sequential version
+edits) and parallelize within their bands; 26–34 are mostly sequential version
 bumps + rollout. Every cleanup ticket (10–25) must leave the tree green on 4.10
 on its own. Order: #17 and #22 (certain to break), then the #26 bump branch;
 fix each failure it surfaces on `master` before merging the bump.
@@ -207,7 +212,16 @@ Role tickets:
 
 ### Dependency work — collections + roles, version-agnostic, run on 4.10
 
-None of these block a bump: Ansible 10–14 bundle the collections.
+Outcome: [SAAS-20657](https://dimagi.atlassian.net/browse/SAAS-20657)
+([#7080](https://github.com/dimagi/commcare-cloud/pull/7080)) replaced the
+`ansible` package with `ansible-core~=2.17.14` and pins every collection we use
+in `src/commcare_cloud/ansible/galaxy/requirements.yml`, at the versions
+Ansible 10.7 bundles. `uv sync` installs them, and `manage-commcare-cloud
+install` is now a no-op. With the FQCN work in
+[SAAS-20655](https://dimagi.atlassian.net/browse/SAAS-20655)
+([#7049](https://github.com/dimagi/commcare-cloud/pull/7049),
+[#7050](https://github.com/dimagi/commcare-cloud/pull/7050)), that covers #10,
+#11 and #13. The text below is the original plan.
 
 Ansible 4 bundles `community.postgresql` and `ansible.posix`, so their short
 module names resolve today; #10–11 declare them. Pin each new collection at the
@@ -238,7 +252,9 @@ scenario (Appendix C, item 2).
 Depends: Appendix C item 2
 ([SAAS-20370](https://dimagi.atlassian.net/browse/SAAS-20370),
 [SAAS-20371](https://dimagi.atlassian.net/browse/SAAS-20371)), both done.
-Ticket: [SAAS-20606](https://dimagi.atlassian.net/browse/SAAS-20606) (after the bumps)
+Ticket: [SAAS-20606](https://dimagi.atlassian.net/browse/SAAS-20606), done by
+SAAS-20655 and SAAS-20657. The `encrypted:` item moved
+to #29–30: the option belongs to the collection, and 3.9.0 still accepts it.
 
 #### 11. Adopt `ansible.posix`
 Add `ansible.posix` to `requirements.yml`, then FQCN-ify its modules:
@@ -252,7 +268,8 @@ Acceptance: collection installs; refs resolve to `ansible.posix.*`; lint clean;
 deploy_hq static files Molecule scenario
 ([SAAS-20363](https://dimagi.atlassian.net/browse/SAAS-20363)) and Vagrant
 `deploy-stack` green.
-Ticket: [SAAS-20607](https://dimagi.atlassian.net/browse/SAAS-20607) (after the bumps)
+Ticket: [SAAS-20607](https://dimagi.atlassian.net/browse/SAAS-20607), done by
+SAAS-20655 and SAAS-20657.
 
 #### 12. Audit `community.general` + `dimagi.commcare_logstash`
 Decide whether `community.general 7.4.0` is still required and at what version,
@@ -272,6 +289,7 @@ Ticket: [SAAS-20608](https://dimagi.atlassian.net/browse/SAAS-20608) (Won't Fix,
 Outcome: `dimagi.commcare_logstash` was vendored into the `logstash` role
 ([#7032](https://github.com/dimagi/commcare-cloud/pull/7032)), and #26 drops the
 `community.general` pin, which leaves `requirements.yml` with no collections.
+SAAS-20657 pins it again (9.5.2), along with the other collections.
 
 #### 13. Removed-collection audit (collections dropped v5–v14)
 The repo uses short module names (FQCN is ~6 tasks total), so grep the *short
@@ -283,7 +301,13 @@ elasticsearch and `pg_hba.conf.j2` templates). It moved from
 `ansible.netcommon` to `ansible.utils.ipaddr`, needs `netaddr`, and nothing
 declares it.
 Acceptance: nothing in-use silently disappears at any version step; pins added.
-Ticket: [SAAS-20609](https://dimagi.atlassian.net/browse/SAAS-20609) (after the bumps)
+Ticket: [SAAS-20609](https://dimagi.atlassian.net/browse/SAAS-20609)
+Status: `ipaddr` resolves as `ansible.utils.ipaddr`, and `netaddr` is declared.
+With ansible-core, an unpinned collection's module fails lint and
+syntax-check. A scan of filters, tests and lookups, which resolve only at run
+time, found one leftover: `lookup('dig', ...)` by its short name (7 uses),
+which core redirects to `community.general.dig`. A small PR makes it FQCN;
+the ticket closes when that merges.
 
 #### 14. Standalone-role maintenance audit; drop orphaned roles
 Use the Appendix B matrix as the baseline: for each *role* in `requirements.yml`
@@ -476,6 +500,12 @@ does the rest of #23. Ansible 10 supports controller Python only up to 3.12,
 so the 3.14 option above doesn't apply.
 
 #### 29. Ansible 10 → 12 (core 2.17→2.19)
+With ansible-core (SAAS-20657), #29 and #30 are one ticket: core 2.17 → 2.21,
+with the collections updated to the versions the latest Ansible 14 release
+bundles (see the comment in `galaxy/requirements.yml`). Land 2.19 as its own
+PR if the templating breakage is large.
+Ticket: [SAAS-20677](https://dimagi.atlassian.net/browse/SAAS-20677) (with #30)
+
 Isolates the v12 templating overhaul, where #21 gets exercised and most breakage
 is expected. Re-pin collections.
 Prior art: Dependabot [#6758](https://github.com/dimagi/commcare-cloud/pull/6758)
@@ -489,14 +519,34 @@ collection re-pin. Runs on the #28 interpreter (3.12, or 3.14 if the #28
 optional was taken).
 Acceptance: full suite green on 14.
 Depends: 29, 25.
+Ticket: [SAAS-20677](https://dimagi.atlassian.net/browse/SAAS-20677) (with #29)
 
 #### 31. Controller Python 3.12 → 3.14
-Skip if #28 already reached 3.14. Core 2.20+ are the first to officially support
+Runs on core 2.21, before #34. Core 2.20+ are the first to officially support
 Python 3.14. Raise `requires-python`, `.python-version`, CI matrix, base images;
 refresh `uv.lock`. Verify own deps publish 3.14 wheels (esp. `cryptography`);
-fall back to 3.13 if necessary.
+fall back to 3.13 if necessary. Check how control machines get the new
+interpreter, and whether `init.sh` or uv handles it without manual steps.
 Acceptance: full suite green.
 Depends: 30.
+Ticket: [SAAS-20678](https://dimagi.atlassian.net/browse/SAAS-20678)
+
+#### 34. ansible-core 2.21 → 2.22
+Core 2.22 needs Python 3.13+ on the controller and is supported until about
+May 2028. Update the collections to the versions the latest Ansible 15
+release bundles.
+Main risk: secret masking. 2.22 replaces every registered secret value with
+`$REDACTED$` in all output, including inside other words, with no minimum
+length. The `ansible_vault` backend registers every vault value, including
+usernames and short numeric IDs, so a short value could mask part of a path
+or of the deployed SHA that `deploy/commcare.py` reads through `ansible_json`.
+This affects Vagrant and third-party environments; `aws-secrets` values aren't
+registered.
+Acceptance: full suite green; Vagrant `deploy-stack` and `cchq development
+deploy` with a dev vault that includes short values; the deploy records an
+unmasked SHA.
+Depends: 31.
+Ticket: [SAAS-20679](https://dimagi.atlassian.net/browse/SAAS-20679)
 
 ### Validation & rollout
 
@@ -504,7 +554,7 @@ Depends: 30.
 End-to-end `deploy-stack` on Vagrant and the `tests/cloud/` Docker harness
 against the final stack; idempotence pass.
 Acceptance: clean monolith install + re-converge with zero unexpected changes.
-Depends: 31, 8.
+Depends: 34, 8.
 
 #### 33. Docs
 New minimum Python, upgrade outcome, Molecule/Vagrant workflows, changelog.
@@ -541,8 +591,11 @@ Version → core → control-node Python (for sequencing):
 | 10 | 2.17 | 3.10–3.12 | Unmaintained (EOL) |
 | 11 | 2.18 | 3.11–3.13 | EOL Dec 2025 |
 | 12 | 2.19 | 3.11–3.13 | EOL Dec 2025 |
-| 13 | 2.20 | 3.12–3.14 | Current |
-| 14 | 2.21 | 3.12–3.14 | Recently released as of June 2026? |
+| 13 | 2.20 | 3.12–3.14 | Unmaintained (EOL) |
+| 14 | 2.21 | 3.12–3.14 | EOL Dec 2026 |
+| 15 | 2.22 | 3.13–3.14 | Current |
+
+ansible-core support ends: 2.20 May 2027, 2.21 Nov 2027, 2.22 about May 2028.
 
 Support windows are *tested-against*, not enforced — `requires-python` is a
 floor only (no upper-bound pin or runtime guard).
@@ -792,9 +845,11 @@ Not worth a scenario:
   validated in CI and on Vagrant/Docker targets only.
 - **Open questions:** confirm...
   - 14.x has a stable collection set at execution.
-  - **Pending decision: depend on `ansible-core` instead of the `ansible`
+  - **Decided: depend on `ansible-core` instead of the `ansible`
     package.** Ticket:
-    [SAAS-20657](https://dimagi.atlassian.net/browse/SAAS-20657).
+    [SAAS-20657](https://dimagi.atlassian.net/browse/SAAS-20657), PR
+    [#7080](https://github.com/dimagi/commcare-cloud/pull/7080). The notes
+    below are the case made before the decision.
     - Support windows: the `ansible` package has no LTS. Only its newest
       major version is maintained, and a new one ships about every 6 months:
       Ansible 14 is EOL in Dec 2026, now that 15 (core 2.22) is out. Each
@@ -817,16 +872,19 @@ Not worth a scenario:
         which is how this repo ended up on Ansible 4.
     - Proposal: an exact `ansible-core` pin in `pyproject.toml` plus exact
       collection versions in `requirements.yml`, so every operator runs the
-      one combination we tested.
+      one combination we tested. As built: `ansible-core~=2.17.14` (patch
+      releases only, exact version in `uv.lock`) and exact collection pins,
+      which `uv sync` installs.
     - Cost: we own the collection list. #10, #11 and #13 already cover most of
       it (`community.postgresql`, `ansible.posix`, and the audit), plus
       `community.general`, `amazon.aws` (`cchq_aws_secret.py`) and
       `ansible.utils` (`ipaddr`).
     - Python: each core drops its oldest controller Python (2.22 needs 3.13+),
       so expect a Python step about every other core upgrade.
-    - If adopted, the target becomes core 2.22 on Python 3.14.
-    - Still to check: the core 2.22 porting guide, and how OpenStack-Ansible
-      installs and upgrades its pins.
+    - The target is now core 2.22 on Python 3.14 (#29–31, #34).
+    - Collection pins are updated by hand with each core upgrade, to the
+      versions the matching `ansible` release bundles (major = core minor −
+      7). The comment in `galaxy/requirements.yml` describes how.
     - Source: https://docs.ansible.com/ansible/latest/reference_appendices/release_and_maintenance.html
   - ~~whether `community.general 7.4.0` needs bumping in lockstep with the
     cores~~ — **resolved:** no; #26 drops the pin and uses the bundled version.
