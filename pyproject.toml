@@ -12,7 +12,7 @@ dependencies = [
     # When upgrading ansible-core, also update the collection versions in
     # src/commcare_cloud/ansible/galaxy/requirements.yml, as its comment
     # describes.
-    "ansible-core~=2.17.14",
+    "ansible-core>=2.17.14,<2.19.0",
     "ansible-inventory==0.6.4",
     "attrs",
     "boto3",
