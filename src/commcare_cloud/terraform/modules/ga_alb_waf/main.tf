@@ -830,7 +830,7 @@ resource "aws_lb" "front_end" {
 
   depends_on = [aws_s3_bucket_policy.front_end_alb_logs]
 
-  enable_deletion_protection = true
+  enable_deletion_protection = var.environment == "bk-production" ? false : true
 
   access_logs {
     bucket  = var.log_bucket_name
