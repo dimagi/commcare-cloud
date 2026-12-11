@@ -1,3 +1,5 @@
+import hashlib
+import importlib.util
 import os
 import subprocess
 import sys
@@ -44,9 +46,10 @@ def test_install_requires_versions():
 
 
 def test_install_downloads_collection_tarball():
-    # install.py downloads each tarball from a URL it builds itself. If
-    # Galaxy stops serving tarballs there, install.py warns and falls back
-    # to ansible-galaxy, which is much slower.
+    # install.py gets each collection's record, which gives the tarball's
+    # URL and SHA-256, from a URL it builds itself. If Galaxy stops serving
+    # records there, install.py warns and falls back to ansible-galaxy,
+    # which is much slower.
     [collection] = [e for e in requirements() if e.get('name') == 'ansible.posix']
     for delay in [2, 5, None]:
         result = run_install({'collections': [collection]})
@@ -61,6 +64,34 @@ def test_install_downloads_collection_tarball():
     assert result.stderr == ''
     assert result.returncode == 0
     assert result.stdout == f"Installed ansible.posix {collection['version']}\n"
+
+
+def test_download_checks_sha256():
+    install = load_install_py()
+    with tempfile.TemporaryDirectory() as tmp:
+        source = Path(tmp) / 'source.tar.gz'
+        source.write_bytes(b'collection')
+        target = Path(tmp) / 'target.tar.gz'
+        install.download(source.as_uri(), target, hashlib.sha256(b'collection').hexdigest())
+        assert target.read_bytes() == b'collection'
+
+
+def test_download_rejects_wrong_sha256():
+    install = load_install_py()
+    with tempfile.TemporaryDirectory() as tmp:
+        source = Path(tmp) / 'source.tar.gz'
+        source.write_bytes(b'tampered')
+        with pytest.raises(ValueError, match='SHA-256 is'):
+            install.download(
+                source.as_uri(), Path(tmp) / 'target.tar.gz',
+                hashlib.sha256(b'collection').hexdigest())
+
+
+def load_install_py():
+    spec = importlib.util.spec_from_file_location('galaxy_install', INSTALL_PY)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def run_install(requirements):

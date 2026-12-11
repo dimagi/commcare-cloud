@@ -1,22 +1,19 @@
 """Install the roles and collections in a requirements.yml.
 
 `ansible-galaxy collection install` resolves every collection through the
-Galaxy API, several requests per collection made one after another, and
-spends most of its time waiting on them. This skips the API: it downloads
-each collection's tarball from the URL Galaxy serves it at and installs it
-with --offline, all collections in parallel, which takes a fraction of
-the time. If a download fails, it warns and installs that collection with
-ansible-galaxy instead. Roles are installed with ansible-galaxy, alongside
-the collections.
+Galaxy API, several requests per collection made one after another, and spends
+most of its time waiting on them. This script handles all collections in
+parallel, which takes a fraction of the time. If our download implementation
+fails, it warns and falls back to the slow ansible-galaxy instead. Roles are
+installed with ansible-galaxy, alongside the collections.
 
 Every role and collection must pin a version. Collection dependencies are
 not resolved: each must be listed too, and the install fails if one is
 missing.
 """
 import argparse
-import http.client
+import hashlib
 import json
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -27,9 +24,9 @@ from pathlib import Path
 import yaml
 from ansible.galaxy.dependency_resolution.versioning import meets_requirements
 
-ARTIFACT_URL = (
+VERSION_URL = (
     "https://galaxy.ansible.com/api/v3/plugin/ansible/content/published"
-    "/collections/artifacts/{namespace}-{name}-{version}.tar.gz"
+    "/collections/index/{namespace}/{name}/versions/{version}/"
 )
 GALAXY = [sys.executable, "-m", "ansible.cli.galaxy"]
 DOWNLOAD_TIMEOUT = 60
@@ -92,21 +89,21 @@ def install_collection(name, version, root, tmp):
     if installed_version(root, name) == version:
         return
     namespace, short_name = name.split(".")
-    url = ARTIFACT_URL.format(namespace=namespace, name=short_name, version=version)
-    tarball = tmp / url.rsplit("/", 1)[1]
+    url = VERSION_URL.format(namespace=namespace, name=short_name, version=version)
     try:
-        with urllib.request.urlopen(url, timeout=DOWNLOAD_TIMEOUT) as response, \
-                open(tarball, "wb") as f:
-            shutil.copyfileobj(response, f)
-            expected = int(response.headers.get("Content-Length", -1))
-            if expected >= 0 and f.tell() != expected:
-                raise http.client.IncompleteRead(b"", expected - f.tell())
-    except (OSError, http.client.HTTPException) as e:
-        # Galaxy answers 404 for an unknown collection, and 500 for an
-        # unknown version of a known one. ansible-galaxy reports either
-        # clearly, and still works if only the URL changed. Other errors
-        # (connection reset, timeout, truncated body) get a second try
-        # through ansible-galaxy.
+        with urllib.request.urlopen(url, timeout=DOWNLOAD_TIMEOUT) as response:
+            record = json.load(response)
+        url = record["download_url"]  # intentional variable reuse
+        tarball = tmp / f"{name}-{version}.tar.gz"
+        download(url, tarball, record["artifact"]["sha256"])
+    except Exception as e:
+        # Fall back to ansible-galaxy on any error: it downloads and checks
+        # the collection itself, so the install is still correct, just
+        # slower. Galaxy answers 404 for an unknown collection or version,
+        # which ansible-galaxy reports clearly. Other errors (connection
+        # reset, timeout, checksum mismatch, an unexpected record) get a
+        # second try. test_galaxy_requirements.py fails on the warning, so
+        # an exception-raising bug in the try block doesn't go unnoticed.
         print(f"WARNING: {url}: {e}. Installing {name} {version} "
               "with ansible-galaxy, which is slower.", file=sys.stderr)
         source = [f"{name}:=={version}"]
@@ -115,6 +112,22 @@ def install_collection(name, version, root, tmp):
     # Replaces another installed version (--force not needed)
     galaxy("collection", "install", "--no-deps", "-p", str(root.parent), *source)
     print(f"Installed {name} {version}")
+
+
+def download(url, path, sha256):
+    """Download url to path, and check that its SHA-256 matches sha256.
+
+    The checksum also catches a truncated download.
+    """
+    digest = hashlib.sha256()
+    with urllib.request.urlopen(url, timeout=DOWNLOAD_TIMEOUT) as response, \
+            open(path, "wb") as f:
+        while chunk := response.read(1024 * 1024):
+            digest.update(chunk)
+            f.write(chunk)
+    if digest.hexdigest() != sha256:
+        raise ValueError(
+            f"SHA-256 is {digest.hexdigest()}, but Galaxy lists {sha256}")
 
 
 def galaxy(*args):
