@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling", "ansible-core~=2.17.14"]
+build-backend = "hatchling.build"
+
+[project]
+name = "commcare-cloud-galaxy"
+version = "0.0.0"
+description = "The Ansible Galaxy roles and collections that commcare-cloud uses."
+license = "BSD-3-Clause"
+
+[tool.hatch.build.targets.wheel]
+# The wheel holds only what the build hook installs from requirements.yml.
+bypass-selection = true
+
+[tool.hatch.build.targets.wheel.hooks.custom]
+path = "hatch_build.py"
+
+[tool.uv]
+# Rebuild, and so reinstall the roles and collections, when any of these change.
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "requirements.yml" },
+    { file = "hatch_build.py" },
+    { file = "install.py" },
+]

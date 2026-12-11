@@ -83,6 +83,8 @@ You should see output like
 congratulations! ``commcare-cloud`` is installed. You may now use
 ``commcare-cloud`` or its shorter alias ``cchq`` in any new shell.
 
+To finish first-time installation, `point to your environments directory`_.
+
 
 Manual Installation
 -------------------
@@ -124,7 +126,6 @@ Option 2: fully manual
 
    cd commcare-cloud
    uv sync
-   uv run manage-commcare-cloud install
 
    # (Optional) To use commcare-cloud (cchq) directly without `uv run`
    uv run manage-commcare-cloud configure

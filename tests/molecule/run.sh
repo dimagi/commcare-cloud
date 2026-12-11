@@ -71,6 +71,10 @@ fi
 export ANSIBLE_CONFIG=$(pwd)/src/commcare_cloud/ansible/ansible.cfg
 export ANSIBLE_ROLES_PATH=$(pwd)/src/commcare_cloud/ansible/roles
 export CCHQ_COLLECTIONS_PATH=$(python -c 'from commcare_cloud.environment.paths import ANSIBLE_COLLECTIONS_PATH as p; print(p)')
+# In the venv, but not in the path cchq commands use.
+export MOLECULE_COLLECTIONS_PATH=$(python -c 'import sys; print(sys.prefix)')/molecule-collections
+ANSIBLE_COLLECTIONS_PATH=$MOLECULE_COLLECTIONS_PATH \
+  python src/commcare_cloud/ansible/galaxy/install.py tests/molecule/requirements.yml "$MOLECULE_COLLECTIONS_PATH"
 export MOLECULE_GLOB="tests/molecule/$role.$scenario/molecule.yml"
 # Don't pass a scenario's provisioner ansible_args (e.g. --limit) to our
 # create/destroy playbooks, which run on localhost.

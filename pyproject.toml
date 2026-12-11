@@ -9,12 +9,15 @@ description = "A tool for managing commcare deploys."
 license = "BSD-3-Clause"
 requires-python = "~=3.12.0"
 dependencies = [
-    "ansible~=10.7",
+    # When upgrading ansible-core, also update the collection versions in
+    # src/commcare_cloud/ansible/galaxy/requirements.yml, as its comment
+    # describes.
+    "ansible-core~=2.17.14",
     "ansible-inventory==0.6.4",
-    "ansible-vault==2.1.0",
     "attrs",
     "boto3",
     "clint",
+    "commcare-cloud-galaxy",
     "couchdb-cluster-admin",
     "cryptography",
     "datadog>=0.2.0",
@@ -28,7 +31,6 @@ dependencies = [
     "pycryptodome>=3.6.6",
     "PyGithub",
     "pytz",
-    "setuptools<81",
     "sh",
     "simplejson",
     "tabulate",
@@ -55,6 +57,10 @@ dev = [
     "pdbp",
     {include-group = "test"},
 ]
+
+[tool.uv.sources]
+# Galaxy roles and collections, installed by building this local package.
+commcare-cloud-galaxy = { path = "src/commcare_cloud/ansible/galaxy" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "src"]

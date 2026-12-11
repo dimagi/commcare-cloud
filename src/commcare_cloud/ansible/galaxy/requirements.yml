@@ -1,0 +1,32 @@
+---
+roles:
+  - src: git+https://github.com/ANXS/tmpreaper.git
+    version: 46f8e0b8b8f5732eecc68b08b5e0c392c418e3f3
+    name: tmpreaper
+  - name: ANXS.cron  # tmpreaper dependency
+    version: v1.0.2
+  - src: git+https://github.com/nickhammond/ansible-logrotate.git
+    version: v0.0.5
+    name: ansible-logrotate
+  - name: DavidWittman.redis
+    src: https://github.com/DavidWittman/ansible-redis.git
+    version: 1.2.12
+collections:
+  # Versions bundled with ansible 10 / ansible-core 2.17.
+  #
+  # When bumping ansible-core in pyproject.toml, update these to the versions in
+  # the latest release of the matching ansible major version (ansible major =
+  # ansible-core minor - 7, e.g. 11 = 18 - 7 for 2.18), listed in
+  # https://github.com/ansible-community/ansible-build-data/blob/main/<major>/ansible-<version>.deps
+  # A collection that ansible doesn't bundle needs its own pin and review.
+  # Update the collections in tests/molecule/requirements.yml the same way.
+  - name: amazon.aws
+    version: 8.2.1
+  - name: ansible.posix
+    version: 1.6.2
+  - name: ansible.utils
+    version: 4.1.0
+  - name: community.general
+    version: 9.5.2
+  - name: community.postgresql
+    version: 3.9.0

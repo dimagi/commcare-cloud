@@ -1,0 +1,13 @@
+---
+# Collections that Molecule's containers driver uses to connect to the
+# containers. Only Molecule needs them, so they are not in
+# src/commcare_cloud/ansible/galaxy/requirements.yml. Keep them at the
+# versions bundled with the ansible release that matches our ansible-core,
+# as described there.
+collections:
+  - name: community.docker
+    version: 3.13.3
+  - name: community.library_inventory_filtering_v1  # community.docker dependency
+    version: 1.0.2
+  - name: containers.podman
+    version: 1.16.2

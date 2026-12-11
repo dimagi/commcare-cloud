@@ -8,18 +8,6 @@ resolution-markers = [
 ]
 
 [[package]]
-name = "ansible"
-version = "10.7.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "ansible-core" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/d4/64/29fdff6fe7682342adb54802c1cd90b2272d382e1743089af88f90a1d986/ansible-10.7.0.tar.gz", hash = "sha256:59d29e3de1080e740dfa974517d455217601b16d16880314d9be26145c68dc22", size = 41256974, upload-time = "2024-12-03T18:04:25.794Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/f3/95/cb8944902a2cdd94b1e19ff73695548679a388b9c473dc63c8dc64ffea3a/ansible-10.7.0-py3-none-any.whl", hash = "sha256:0089f08e047ceb70edd011be009f5c6273add613fbe491e9697c0556c989d8ea", size = 51576038, upload-time = "2024-12-03T18:04:20.065Z" },
-]
-
-[[package]]
 name = "ansible-compat"
 version = "26.6.0"
 source = { registry = "https://pypi.org/simple" }
@@ -88,16 +76,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/4c/e5/547e64cf118392fb4
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d1/66/465f210bd0ac409143d5258516bd9db5376ac86ac61707e3e4ef65b27fc4/ansible_lint-26.6.0-py3-none-any.whl", hash = "sha256:162939615eae3b59f38bd829542642b586ccee17eefb0df8718ea4b092eee222", size = 341055, upload-time = "2026-06-30T11:57:55.144Z" },
 ]
-
-[[package]]
-name = "ansible-vault"
-version = "2.1.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "ansible" },
-    { name = "setuptools" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/38/68/968aea6bc9894fb0e19aeaa03f6b284b573b5815f4f3d3a9daa9e519c3df/ansible-vault-2.1.0.tar.gz", hash = "sha256:5ce8fdb5470f1449b76bf07ae2abc56480dad48356ae405c85b686efb64dbd5e", size = 3519, upload-time = "2021-02-06T17:54:34.933Z" }
 
 [[package]]
 name = "argparse"
@@ -276,12 +254,12 @@ name = "commcare-cloud"
 version = "0.0.0"
 source = { editable = "." }
 dependencies = [
-    { name = "ansible" },
+    { name = "ansible-core" },
     { name = "ansible-inventory" },
-    { name = "ansible-vault" },
     { name = "attrs" },
     { name = "boto3" },
     { name = "clint" },
+    { name = "commcare-cloud-galaxy" },
     { name = "couchdb-cluster-admin" },
     { name = "cryptography" },
     { name = "datadog" },
@@ -295,7 +273,6 @@ dependencies = [
     { name = "pycryptodome" },
     { name = "pygithub" },
     { name = "pytz" },
-    { name = "setuptools" },
     { name = "sh" },
     { name = "simplejson" },
     { name = "tabulate" },
@@ -325,12 +302,12 @@ test = [
 
 [package.metadata]
 requires-dist = [
-    { name = "ansible", specifier = "~=10.7" },
+    { name = "ansible-core", specifier = "~=2.17.14" },
     { name = "ansible-inventory", specifier = "==0.6.4" },
-    { name = "ansible-vault", specifier = "==2.1.0" },
     { name = "attrs" },
     { name = "boto3" },
     { name = "clint" },
+    { name = "commcare-cloud-galaxy", directory = "src/commcare_cloud/ansible/galaxy" },
     { name = "couchdb-cluster-admin" },
     { name = "cryptography" },
     { name = "datadog", specifier = ">=0.2.0" },
@@ -344,7 +321,6 @@ requires-dist = [
     { name = "pycryptodome", specifier = ">=3.6.6" },
     { name = "pygithub" },
     { name = "pytz" },
-    { name = "setuptools", specifier = "<81" },
     { name = "sh" },
     { name = "simplejson" },
     { name = "tabulate" },
@@ -371,6 +347,11 @@ test = [
     { name = "pytest-unmagic", specifier = ">=1.1.0" },
     { name = "requests-mock" },
 ]
+
+[[package]]
+name = "commcare-cloud-galaxy"
+version = "0.0.0"
+source = { directory = "src/commcare_cloud/ansible/galaxy" }
 
 [[package]]
 name = "couchdb-cluster-admin"
@@ -1294,11 +1275,11 @@ wheels = [
 
 [[package]]
 name = "setuptools"
-version = "80.10.2"
+version = "84.2.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/76/95/faf61eb8363f26aa7e1d762267a8d602a1b26d4f3a1e758e92cb3cb8b054/setuptools-80.10.2.tar.gz", hash = "sha256:8b0e9d10c784bf7d262c4e5ec5d4ec94127ce206e8738f29a437945fbc219b70", size = 1200343, upload-time = "2026-01-25T22:38:17.252Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/70/b3/c19426f783614d625699a4b247faf628ea9ab1db228674491767b417f9e1/setuptools-84.2.1.tar.gz", hash = "sha256:3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc", size = 1230289, upload-time = "2026-10-20T19:01:37.742Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/94/b8/f1f62a5e3c0ad2ff1d189590bfa4c46b4f3b6e49cef6f26c6ee4e575394d/setuptools-80.10.2-py3-none-any.whl", hash = "sha256:95b30ddfb717250edb492926c92b5221f7ef3fbcc2b07579bcd4a27da21d0173", size = 1064234, upload-time = "2026-01-25T22:38:15.216Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl", hash = "sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2", size = 876263, upload-time = "2026-10-20T19:01:35.678Z" },
 ]
 
 [[package]]
