@@ -31,7 +31,7 @@
       community.postgresql.postgresql_db:
         name: "{{ item.name }}"
         state: absent
-        port: "{{ postgresql_port }}"
+        login_port: "{{ postgresql_port }}"
         # This task will fail if `login_host` does not match the host
         # definition in pg_hba.conf. See pg_hba.conf.j2:
         #     IPv4 local connections:

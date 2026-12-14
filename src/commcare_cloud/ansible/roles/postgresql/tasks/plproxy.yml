@@ -5,8 +5,8 @@
     ansible_ssh_pipelining: true
   community.postgresql.postgresql_ext:
     name: plproxy
-    db: "{{ item.name }}"
-    port: "{{ postgresql_port }}"
+    login_db: "{{ item.name }}"
+    login_port: "{{ postgresql_port }}"
   when: postgresql_dbs.form_processing and item.host == inventory_hostname
 
 - name: Make plproxy a trusted language

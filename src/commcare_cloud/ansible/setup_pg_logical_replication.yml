@@ -14,8 +14,8 @@
         ansible_ssh_pipelining: true
       community.postgresql.postgresql_ext:
         name: pglogical
-        db: "{{item.source_db_name}}"
-        port: "{{ postgresql_port }}"
+        login_db: "{{item.source_db_name}}"
+        login_port: "{{ postgresql_port }}"
       with_items: "{{ replications }}"
       when: item.source_host == inventory_hostname
 
@@ -26,8 +26,8 @@
         ansible_ssh_pipelining: true
       community.postgresql.postgresql_ext:
         name: pglogical
-        db: "{{item.target_db_name}}"
-        port: "{{ replications }}"
+        login_db: "{{item.target_db_name}}"
+        login_port: "{{ postgresql_port }}"
       with_items: "{{ replications }}"
       when: item.target_host == inventory_hostname
 
@@ -73,7 +73,7 @@
   tasks:
     - name: Create node
       community.postgresql.postgresql_query:
-        db: '{{ item.source_db_name }}'
+        login_db: '{{ item.source_db_name }}'
         query: >-
           SELECT pglogical.create_node(
           node_name := '{{ item.source_db_name }}_provider',
@@ -95,7 +95,7 @@
 
     - name: Create replication set
       community.postgresql.postgresql_query:
-        db: '{{ item.source_db_name }}'
+        login_db: '{{ item.source_db_name }}'
         query: "SELECT pglogical.create_replication_set(set_name := '{{ item.source_db_name }}_{{ item.replication_set.0 }}_{{ item.replication_set.1 }}')"
       with_items: "{{ replications }}"
       when: item.source_host == inventory_hostname
@@ -106,7 +106,7 @@
 
     - name: Add tables to replication set
       community.postgresql.postgresql_query:
-        db: '{{ item.0.source_db_name }}'
+        login_db: '{{ item.0.source_db_name }}'
         query: >-
           SELECT pglogical.replication_set_add_table(
           set_name := '{{ item.0.source_db_name }}_{{ item.0.replication_set.0 }}_{{ item.0.replication_set.1 }}',
@@ -122,7 +122,7 @@
 
     - name: Add sequences to replication set
       community.postgresql.postgresql_query:
-        db: '{{ item.source_db_name }}'
+        login_db: '{{ item.source_db_name }}'
         query: >-
           SELECT pglogical.replication_set_add_all_sequences(
           set_name := '{{ item.source_db_name }}_{{ item.replication_set.0 }}_{{ item.replication_set.1 }}',
@@ -140,7 +140,7 @@
   tasks:
     - name: Create node
       community.postgresql.postgresql_query:
-        db: '{{ item.target_db_name }}'
+        login_db: '{{ item.target_db_name }}'
         query: >-
           SELECT pglogical.create_node(
           node_name := '{{ item.target_db_name }}_subscriber',
@@ -162,7 +162,7 @@
 
     - name: Subscribe to replication set and begin synchronization
       community.postgresql.postgresql_query:
-        db: '{{ item.target_db_name }}'
+        login_db: '{{ item.target_db_name }}'
         query: >-
           SELECT pglogical.create_subscription(
           subscription_name := '{{ item.source_db_name }}_{{ item.replication_set.0 }}_{{ item.replication_set.1 }}_sub',
@@ -182,7 +182,7 @@
 
     - name: Grant usage to hq user
       community.postgresql.postgresql_query:
-        db: '{{ item.target_db_name }}'
+        login_db: '{{ item.target_db_name }}'
         query: "GRANT USAGE ON SCHEMA pglogical TO {{ postgres_users.commcare }};"
       loop: "{{ replications }}"
       when: item.target_host == inventory_hostname
@@ -197,7 +197,7 @@
   tasks:
     - name: Query provider status
       community.postgresql.postgresql_query:
-        db: '{{ item.source_db_name }}'
+        login_db: '{{ item.source_db_name }}'
         query: >-
           select application_name, sent_location, replay_location from pg_stat_replication
           where application_name = '{{ item.source_db_name }}_{{ item.replication_set.0 }}_{{ item.replication_set.1 }}_sub'
@@ -212,7 +212,7 @@
       tags: status
     - name: Query subscriber status
       community.postgresql.postgresql_query:
-        db: '{{ item.target_db_name }}'
+        login_db: '{{ item.target_db_name }}'
         query: "select pglogical.show_subscription_status('{{ item.source_db_name }}_{{ item.replication_set.0 }}_{{ item.replication_set.1 }}_sub')"
       loop: "{{ replications }}"
       when: item.target_host == inventory_hostname
@@ -225,7 +225,7 @@
       tags: status
     - name: Query row count (provider)
       community.postgresql.postgresql_query:
-        db: '{{ item.source_db_name }}'
+        login_db: '{{ item.source_db_name }}'
         query: "select count(*) from form_processor_ledgervalue"
       loop: "{{ replications | unique(attribute=\"source_host\") }}"
       when: item.source_host == inventory_hostname
@@ -238,7 +238,7 @@
       tags: status
     - name: Query row count (sub)
       community.postgresql.postgresql_query:
-        db: '{{ item.target_db_name }}'
+        login_db: '{{ item.target_db_name }}'
         query: "select count(*) from form_processor_ledgervalue"
       loop: "{{ replications }}"
       when: item.target_host == inventory_hostname
@@ -260,7 +260,7 @@
   tasks:
     - name: Query provider status
       community.postgresql.postgresql_query:
-        db: '{{ item.source_db_name }}'
+        login_db: '{{ item.source_db_name }}'
         query: "SELECT pglogical.synchronize_sequence( seqoid ) FROM pglogical.sequence_state"
       loop: "{{ replications }}"
       when: item.source_host == inventory_hostname

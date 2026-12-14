@@ -60,8 +60,8 @@
   become_user: postgres
   community.postgresql.postgresql_ext:
     name: citext
-    db: "{{ sentry_database }}"
-    port: "{{ sentry_dbport | default('5432') }}"
+    login_db: "{{ sentry_database }}"
+    login_port: "{{ sentry_dbport | default('5432') }}"
 
 - name: sentry DB migration
   ansible.builtin.command: "{{ sentry_virtualenv_path }}/bin/sentry upgrade --noinput"

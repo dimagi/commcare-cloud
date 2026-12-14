@@ -43,11 +43,11 @@
     password: "{{ item.password }}"
     role_attr_flags: "{{ item.role_attr_flags|default('CREATEDB') }}"
     state: present
-    port: "{{ postgresql_port }}"
+    login_port: "{{ postgresql_port }}"
     login_host: "{{ db_is_remote and postgresql_host or omit }}"
     login_user: "{{ db_is_remote and postgres_users.root.username or omit }}"
     login_password: "{{ db_is_remote and postgres_users.root.password or omit }}"
-    db: 'postgres'
+    login_db: 'postgres'
     encrypted: true
   when: not is_pg_standby
   with_items: "{{ postgres_users.values() | list }}"
@@ -64,13 +64,13 @@
   vars:
     ansible_ssh_pipelining: true
   community.postgresql.postgresql_privs:
-    db: postgres
+    login_db: postgres
     state: present
     type: "{{ item.1.type|default(omit) }}"
     privs: "{{ item.1.privs|default(omit) }}"
     objs: "{{ item.1.objs }}"
     roles: "{{ item.0.username }}"
-    port: "{{ postgresql_port }}"
+    login_port: "{{ postgresql_port }}"
     login_host: "{{ db_is_remote and postgresql_host or omit }}"
     login_user: "{{ db_is_remote and postgres_users.root.username or omit }}"
     login_password: "{{ db_is_remote and postgres_users.root.password or omit }}"
@@ -91,7 +91,7 @@
   community.postgresql.postgresql_db:
     name: "{{ item.name }}"
     state: present
-    port: "{{ postgresql_port }}"
+    login_port: "{{ postgresql_port }}"
     owner: "{{ item.user }}"
     encoding: 'UTF-8'
     lc_collate: 'en_US.UTF-8'
@@ -112,8 +112,8 @@
   community.postgresql.postgresql_set:
     name: "{{ item.1.name }}"
     value: "{{ item.1.value }}"
-    db: "{{ item.0.name }}"
-    port: "{{ postgresql_port }}"
+    login_db: "{{ item.0.name }}"
+    login_port: "{{ postgresql_port }}"
     login_host: "{{ db_is_remote and postgresql_host or omit }}"
     login_user: "{{ db_is_remote and postgres_users.root.username or omit }}"
     login_password: "{{ db_is_remote and postgres_users.root.password or omit }}"
@@ -128,8 +128,8 @@
     - name: Create the postgres_fdw extension
       community.postgresql.postgresql_ext:
         name: postgres_fdw
-        db: '{{ postgresql_dbs.main.name }}'
-        port: "{{ postgresql_port }}"
+        login_db: '{{ postgresql_dbs.main.name }}'
+        login_port: "{{ postgresql_port }}"
         login_host: "{{ db_is_remote and postgresql_host or omit }}"
         login_user: "{{ db_is_remote and postgres_users.root.username or omit }}"
         login_password: "{{ db_is_remote and postgres_users.root.password or omit }}"
@@ -140,8 +140,8 @@
         objs: postgres_fdw
         privs: USAGE
         roles: "{{ postgres_users.commcare.username }}"
-        db: '{{ postgresql_dbs.main.name }}'
-        port: "{{ postgresql_port }}"
+        login_db: '{{ postgresql_dbs.main.name }}'
+        login_port: "{{ postgresql_port }}"
         login_host: "{{ db_is_remote and postgresql_host or omit }}"
         login_user: "{{ db_is_remote and postgres_users.root.username or omit }}"
         login_password: "{{ db_is_remote and postgres_users.root.password or omit }}"
@@ -152,8 +152,8 @@
   community.postgresql.postgresql_user:
     name: repeaters_fdw_user
     state: absent
-    db: '{{ postgresql_dbs.main.name }}'
-    port: "{{ postgresql_port }}"
+    login_db: '{{ postgresql_dbs.main.name }}'
+    login_port: "{{ postgresql_port }}"
     login_host: "{{ db_is_remote and postgresql_host or omit }}"
     login_user: "{{ db_is_remote and postgres_users.root.username or omit }}"
     login_password: "{{ db_is_remote and postgres_users.root.password or omit }}"
@@ -186,8 +186,8 @@
         password: "{{ PGBOUNCER_AUTH_PASSWORD }}"
         role_attr_flags: 'LOGIN,NOCREATEROLE,NOCREATEDB'
         state: present
-        db: '{{ postgresql_dbs.project_db.name }}'
-        port: "{{ postgresql_port }}"
+        login_db: '{{ postgresql_dbs.project_db.name }}'
+        login_port: "{{ postgresql_port }}"
         login_host: "{{ postgresql_host if db_is_remote else omit }}"
         login_user: "{{ postgres_users.root.username if db_is_remote else omit }}"
         login_password: "{{ postgres_users.root.password if db_is_remote else omit }}"
@@ -198,8 +198,8 @@
   become: true
   become_user: "{{ 'ansible' if db_is_remote else 'postgres' }}"
   community.postgresql.postgresql_query:
-    db: '{{ postgresql_dbs.project_db.name }}'
-    port: "{{ postgresql_port }}"
+    login_db: '{{ postgresql_dbs.project_db.name }}'
+    login_port: "{{ postgresql_port }}"
     login_host: "{{ postgresql_host if db_is_remote else omit }}"
     login_user: "{{ postgres_users.root.username if db_is_remote else omit }}"
     login_password: "{{ postgres_users.root.password if db_is_remote else omit }}"
