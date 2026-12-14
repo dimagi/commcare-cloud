@@ -48,7 +48,7 @@
 
     - name: Check PostgreSQL version
       ansible.builtin.assert:
-        that: "{{ new_version }} == {{ target_version }}"
+        that: new_version | string == target_version | string
         msg: "Version must be changed in `postgresql.yml` to {{ new_version }}."
 
     - name: Check upgrade in progress
