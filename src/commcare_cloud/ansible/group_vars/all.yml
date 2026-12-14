@@ -1,3 +1,4 @@
+ansible_managed: Ansible managed, do not edit directly
 cchq_home: "/home/{{ cchq_user }}"
 www_dir: "{{ cchq_home }}/www"
 www_home: "{{ www_dir }}/{{ deploy_env }}"
