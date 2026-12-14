@@ -39,6 +39,7 @@ offline: true
 # check, which runs without them. The values only need to template.
 extra_vars:
   chaos_hosts: lint            # deploy_chaos.yml
+  desired_state: started       # service_playbooks/kafka.yml
   hostA: lint                  # setup_bidirectional_auth.yml
   hostB: lint
   new_version: "14"            # pg_upgrade_*.yml
