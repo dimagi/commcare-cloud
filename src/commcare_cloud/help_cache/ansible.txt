@@ -1,9 +1,10 @@
 usage: ansible [-h] [--version] [-v] [-b] [--become-method BECOME_METHOD]
                [--become-user BECOME_USER]
                [-K | --become-password-file BECOME_PASSWORD_FILE]
-               [-i INVENTORY] [--list-hosts] [-l SUBSET] [-P POLL_INTERVAL]
-               [-B SECONDS] [-o] [-t TREE] [--private-key PRIVATE_KEY_FILE]
-               [-u REMOTE_USER] [-c CONNECTION] [-T TIMEOUT]
+               [-i INVENTORY] [--list-hosts] [-l SUBSET] [--flush-cache]
+               [-P POLL_INTERVAL] [-B SECONDS] [-o] [-t TREE]
+               [--private-key PRIVATE_KEY_FILE] [-u REMOTE_USER]
+               [-c CONNECTION] [-T TIMEOUT]
                [--ssh-common-args SSH_COMMON_ARGS]
                [--sftp-extra-args SFTP_EXTRA_ARGS]
                [--scp-extra-args SCP_EXTRA_ARGS]
@@ -25,6 +26,7 @@ options:
                         Become password file
   --connection-password-file CONNECTION_PASSWORD_FILE, --conn-pass-file CONNECTION_PASSWORD_FILE
                         Connection password file
+  --flush-cache         clear the fact cache for every host in inventory
   --list-hosts          outputs a list of matching hosts; does not execute
                         anything else
   --playbook-dir BASEDIR
@@ -74,8 +76,7 @@ options:
   -h, --help            show this help message and exit
   -i INVENTORY, --inventory INVENTORY, --inventory-file INVENTORY
                         specify inventory host path or comma separated host
-                        list. --inventory-file is deprecated. This argument
-                        may be specified multiple times.
+                        list. This argument may be specified multiple times.
   -k, --ask-pass        ask for connection password
   -l SUBSET, --limit SUBSET
                         further limit selected hosts to an additional pattern
