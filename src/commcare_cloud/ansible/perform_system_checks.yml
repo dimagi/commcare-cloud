@@ -16,16 +16,16 @@
       chdir: '{{ code_home }}'
     register: deploy_check
     failed_when: false
-    changed_when: deploy_check.rc
+    changed_when: deploy_check.rc != 0
   - name: "display output: manage.py check --deploy"
     ansible.builtin.debug:
       var: deploy_check.stdout_lines
-    when: deploy_check.stdout_lines
+    when: deploy_check.stdout_lines | length > 0
   - name: "display errors: manage.py check --deploy"
     ansible.builtin.debug:
       var: deploy_check.stderr_lines
-    when: deploy_check.rc or deploy_check.stderr_lines
-    failed_when: deploy_check.rc
+    when: deploy_check.rc != 0 or deploy_check.stderr_lines | length > 0
+    failed_when: deploy_check.rc != 0
 
   - name: Run manage.py check --deploy -t database
     ansible.builtin.command:
@@ -33,13 +33,13 @@
       chdir: '{{ code_home }}'
     register: database_check
     failed_when: false
-    changed_when: database_check.rc
+    changed_when: database_check.rc != 0
   - name: "display output: manage.py check --deploy -t database"
     ansible.builtin.debug:
       var: database_check.stdout_lines
-    when: database_check.stdout_lines
+    when: database_check.stdout_lines | length > 0
   - name: "display errors: manage.py check --deploy -t database"
     ansible.builtin.debug:
       var: database_check.stderr_lines
-    when: database_check.rc or database_check.stderr_lines
-    failed_when: database_check.rc
+    when: database_check.rc != 0 or database_check.stderr_lines | length > 0
+    failed_when: database_check.rc != 0

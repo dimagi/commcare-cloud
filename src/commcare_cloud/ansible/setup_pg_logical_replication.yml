@@ -208,7 +208,7 @@
     - name: All provider status
       ansible.builtin.debug:
         msg: "{{ result.results | reject(\"skipped\") | map(attribute=\"query_result\") | list }}"
-      when: result.results | reject("skipped") | map(attribute="query_result") | list
+      when: result.results | reject("skipped") | map(attribute="query_result") | list | length > 0
       tags: status
     - name: Query subscriber status
       community.postgresql.postgresql_query:
@@ -221,7 +221,7 @@
     - name: All subscriber status
       ansible.builtin.debug:
         msg: "{{ result.results | reject(\"skipped\") | map(attribute=\"query_result\") | list }}"
-      when: result.results | reject("skipped") | map(attribute="query_result") | list
+      when: result.results | reject("skipped") | map(attribute="query_result") | list | length > 0
       tags: status
     - name: Query row count (provider)
       community.postgresql.postgresql_query:
@@ -234,7 +234,7 @@
     - name: All provider rows
       ansible.builtin.debug:
         msg: "{{ result.results | reject(\"skipped\") | map(attribute=\"query_result\")  | first | map(attribute=\"count\") | first }}"
-      when: result.results | reject("skipped") | map(attribute="query_result") | list
+      when: result.results | reject("skipped") | map(attribute="query_result") | list | length > 0
       tags: status
     - name: Query row count (sub)
       community.postgresql.postgresql_query:
@@ -247,7 +247,7 @@
     - name: All subscriber rows
       ansible.builtin.debug:
         msg: "{{ result.results | reject(\"skipped\") | map(attribute=\"query_result\")  | first | map(attribute=\"count\") | first }}"
-      when: result.results | reject("skipped") | map(attribute="query_result") | list
+      when: result.results | reject("skipped") | map(attribute="query_result") | list | length > 0
       tags: status
 
 # synchronize sequences

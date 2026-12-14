@@ -84,7 +84,7 @@
       ansible.builtin.async_status:
         jid: "{{ async_results.ansible_job_id }}"
       register: async_poll_results
-      until: async_poll_results.finished
+      until: async_poll_results is finished
       retries: 100
       delay: 300
       when: not ansible_check_mode

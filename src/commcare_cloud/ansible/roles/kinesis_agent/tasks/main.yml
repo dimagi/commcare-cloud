@@ -7,10 +7,10 @@
     accept_hostkey: true
     update: true
   register: git_task
-  when: (kinesis_flows | length)
+  when: kinesis_flows | length > 0
 
 - name: Install, configure kinesis-agent
-  when: (kinesis_flows | length) and git_task.changed and not ansible_check_mode
+  when: kinesis_flows | length > 0 and git_task.changed and not ansible_check_mode
   tags: kinesis-agent
   block:
 
@@ -34,7 +34,7 @@
       msg: "kinesis-agent install failed: {{ install_task.stderr | default('') }}"
 
 - name: Install, configure kinesis-agent
-  when: kinesis_flows | length
+  when: kinesis_flows | length > 0
   tags: kinesis-agent
   block:
   - name: Create checkpoint file

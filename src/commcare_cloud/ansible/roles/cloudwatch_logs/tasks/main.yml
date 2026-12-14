@@ -1,7 +1,7 @@
 ---
 
 - name: Configure and start cloudwatch agent
-  when: enable_cloudwatch_logs and log_files_collect_list | length
+  when: enable_cloudwatch_logs and log_files_collect_list | length > 0
   tags: cloudwatch-logs
   block:
 

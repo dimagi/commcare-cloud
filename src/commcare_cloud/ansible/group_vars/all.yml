@@ -191,7 +191,7 @@ supervisor_service_files:
   management_commands:
     file_path: "{{ service_home }}/{{ deploy_env }}_supervisor_management_commands.conf"
     template: ../templates/supervisor_management_commands.conf.j2
-    should_exist: "{{ app_processes_config.management_commands.get(inventory_hostname, {}) }}"
+    should_exist: "{{ app_processes_config.management_commands.get(inventory_hostname, {}) | length > 0 }}"
   pillowtop:
     file_path: "{{ service_home }}/{{ deploy_env }}_supervisor_pillowtop.conf"
     template: ../templates/supervisor_pillowtop.conf.j2

@@ -72,7 +72,7 @@
     become: true
     register: static_routes_status
     changed_when: false
-    when: static_routes|default(false)
+    when: static_routes | default([]) | length > 0
     tags:
     - static-routes
     - after-reboot
@@ -81,7 +81,7 @@
     ansible.builtin.command: "route {{ item.item.cmd }} -net {{ item.item.prefix }} gw {{ item.item.gateway }}"
     become: true
     with_items: "{{ static_routes_status.results }}"
-    when: static_routes|default(false) and ((item.stdout == "0" and item.item.cmd == "add") or (item.stdout == "1" and item.item.cmd == "del"))
+    when: static_routes | default([]) | length > 0 and ((item.stdout == "0" and item.item.cmd == "add") or (item.stdout == "1" and item.item.cmd == "del"))
     tags:
     - static-routes
     - after-reboot
