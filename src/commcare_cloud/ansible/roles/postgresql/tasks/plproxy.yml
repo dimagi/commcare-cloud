@@ -14,11 +14,10 @@
   become_user: postgres
   vars:
     ansible_ssh_pipelining: true
-  community.postgresql.postgresql_lang:
-    lang: plproxy
-    trust: true
-    db: "{{ item.name }}"
-    port: "{{ postgresql_port }}"
+  community.postgresql.postgresql_query:
+    query: UPDATE pg_language SET lanpltrusted = true WHERE lanname = 'plproxy' AND NOT lanpltrusted
+    login_db: "{{ item.name }}"
+    login_port: "{{ postgresql_port }}"
   when: postgresql_dbs.form_processing and item.host == inventory_hostname
 
 - name: Grant usage on plproxy FDW
