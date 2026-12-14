@@ -26,7 +26,7 @@
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
     mode: "0600"
-  when: update_config | default(False)
+  when: update_config | default(False) | bool
 
 - name: Mark keep until
   ansible.builtin.file:
