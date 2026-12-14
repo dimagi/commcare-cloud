@@ -1,5 +1,5 @@
 - name: Copy staticfiles cache
-  when: shared_dir_for_staticfiles
+  when: shared_dir_for_staticfiles is truthy
   block:
     - name: Require staticfiles cache
       ansible.builtin.stat:

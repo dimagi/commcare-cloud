@@ -1,5 +1,5 @@
 - name: Copy staticfiles cache from proxy to webworker
-  when: shared_dir_for_staticfiles
+  when: shared_dir_for_staticfiles is truthy
   block:
     - name: Create cache directory
       ansible.builtin.file:

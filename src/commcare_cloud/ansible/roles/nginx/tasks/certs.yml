@@ -42,7 +42,7 @@
     mode: "0400"
     owner: root
     group: root
-  when: not fake_ssl_cert and nginx_combined_cert_value
+  when: not fake_ssl_cert and nginx_combined_cert_value is truthy
   tags:
     - update-cert
 
@@ -55,6 +55,6 @@
     owner: root
     group: root
   no_log: true
-  when: not fake_ssl_cert and nginx_key_value
+  when: not fake_ssl_cert and nginx_key_value is truthy
   tags:
     - update-cert

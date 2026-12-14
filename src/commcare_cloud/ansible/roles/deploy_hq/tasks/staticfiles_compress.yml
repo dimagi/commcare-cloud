@@ -4,7 +4,7 @@
     chdir: '{{ code_source }}'
 
 - name: Push shared staticfiles cache
-  when: shared_dir_for_staticfiles
+  when: shared_dir_for_staticfiles is truthy
   block:
     - name: Write code version for clean_releases
       # Unlike `git rev-parse HEAD` this will not change if a git operation is

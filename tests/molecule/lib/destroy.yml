@@ -41,4 +41,4 @@
       ansible.builtin.file:
         path: "{{ lookup('config', 'CACHE_PLUGIN_CONNECTION') }}"
         state: absent
-      when: lookup('config', 'CACHE_PLUGIN_CONNECTION')
+      when: lookup('config', 'CACHE_PLUGIN_CONNECTION') is truthy

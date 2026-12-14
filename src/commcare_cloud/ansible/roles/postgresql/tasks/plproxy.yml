@@ -7,7 +7,7 @@
     name: plproxy
     login_db: "{{ item.name }}"
     login_port: "{{ postgresql_port }}"
-  when: postgresql_dbs.form_processing and item.host == inventory_hostname
+  when: postgresql_dbs.form_processing is not none and item.host == inventory_hostname
 
 - name: Make plproxy a trusted language
   become: true
@@ -18,7 +18,7 @@
     query: UPDATE pg_language SET lanpltrusted = true WHERE lanname = 'plproxy' AND NOT lanpltrusted
     login_db: "{{ item.name }}"
     login_port: "{{ postgresql_port }}"
-  when: postgresql_dbs.form_processing and item.host == inventory_hostname
+  when: postgresql_dbs.form_processing is not none and item.host == inventory_hostname
 
 - name: Grant usage on plproxy FDW
   become: true
@@ -28,4 +28,4 @@
   ansible.builtin.command: >-
     {{ postgres_install_dir }}/bin/psql -U postgres -p {{ postgresql_port }} {{ item.name }}
     -c "GRANT USAGE on FOREIGN DATA WRAPPER plproxy to \"{{ item.user }}\""
-  when: postgresql_dbs.form_processing and item.host == inventory_hostname
+  when: postgresql_dbs.form_processing is not none and item.host == inventory_hostname

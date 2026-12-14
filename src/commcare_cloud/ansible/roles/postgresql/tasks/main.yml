@@ -40,7 +40,7 @@
 
 - name: Setup plproxy
   ansible.builtin.include_tasks: plproxy.yml
-  when: item.get('host')
+  when: item.get('host') is truthy
   loop:
     - "{{ postgresql_dbs.form_processing.proxy|default({}) }}"
     - "{{ postgresql_dbs.form_processing.proxy_standby|default({}) }}"

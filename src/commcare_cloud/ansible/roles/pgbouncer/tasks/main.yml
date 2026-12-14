@@ -24,9 +24,9 @@
 
 - name: pgbouncer quit if the auth password is not set
   ansible.builtin.assert:
-    that: PGBOUNCER_AUTH_PASSWORD
+    that: PGBOUNCER_AUTH_PASSWORD is truthy
     fail_msg: 'PGBOUNCER_AUTH_PASSWORD must be set for envs with a project_db'
-  when: postgresql_dbs.project_db
+  when: postgresql_dbs.project_db is not none
   tags:
     - configure
 
@@ -75,7 +75,7 @@
       | union([item.value.name | regex_search('pgbouncer-multiprocess\@(\d+)\.service', '\1')
       | first | int]) }}
   loop: "{{ lookup('dict', ansible_facts.services) }}"
-  when: item.key | regex_search('pgbouncer-multiprocess@(\d+)\.service')
+  when: item.key is search('pgbouncer-multiprocess@(\d+)\.service')
   no_log: true
   tags:
     - configure

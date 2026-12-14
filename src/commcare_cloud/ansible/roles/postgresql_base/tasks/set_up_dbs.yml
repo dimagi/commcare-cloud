@@ -123,7 +123,7 @@
 - name: Enable postgres_fdw extension in the main db
   become: true
   become_user: "{{ db_is_remote and 'ansible' or 'postgres' }}"
-  when: postgresql_dbs.repeaters and postgresql_host == postgresql_dbs.main.host
+  when: postgresql_dbs.repeaters is not none and postgresql_host == postgresql_dbs.main.host
   block:
     - name: Create the postgres_fdw extension
       community.postgresql.postgresql_ext:
@@ -157,7 +157,7 @@
     login_host: "{{ db_is_remote and postgresql_host or omit }}"
     login_user: "{{ db_is_remote and postgres_users.root.username or omit }}"
     login_password: "{{ db_is_remote and postgres_users.root.password or omit }}"
-  when: postgresql_dbs.repeaters and postgresql_host == postgresql_dbs.repeaters.host
+  when: postgresql_dbs.repeaters is not none and postgresql_host == postgresql_dbs.repeaters.host
 
 # Create pgbouncer user for auth_query calls
 # to validate dynamically provisioned roles (for ProjectDB)
@@ -168,16 +168,16 @@
     ansible_ssh_pipelining: true
   # In check mode postgresql_user does not commit the role and it will be missing for
   # "Set up the project_db database". So we need to skip this in check mode.
-  when: postgresql_dbs.project_db and postgresql_host == postgresql_dbs.project_db.host and not ansible_check_mode
+  when: postgresql_dbs.project_db is not none and postgresql_host == postgresql_dbs.project_db.host and not ansible_check_mode
   block:
     - name: Check that the pgbouncer auth password is set
       ansible.builtin.assert:
-        that: PGBOUNCER_AUTH_PASSWORD
+        that: PGBOUNCER_AUTH_PASSWORD is truthy
         fail_msg: 'PGBOUNCER_AUTH_PASSWORD must be set for envs with a project_db'
 
     - name: Check that the projectdb users password is set
       ansible.builtin.assert:
-        that: PROJECTDB_USERS_PASSWORD
+        that: PROJECTDB_USERS_PASSWORD is truthy
         fail_msg: 'PROJECTDB_USERS_PASSWORD must be set for envs with a project_db'
 
     - name: Create the role
@@ -208,4 +208,4 @@
   # template is safe to rerun. There's no cheap way to detect changes.
   changed_when: false
   # See the comment on "Create pgbouncer auth user" above about check mode
-  when: postgresql_dbs.project_db and postgresql_host == postgresql_dbs.project_db.host and not ansible_check_mode
+  when: postgresql_dbs.project_db is not none and postgresql_host == postgresql_dbs.project_db.host and not ansible_check_mode

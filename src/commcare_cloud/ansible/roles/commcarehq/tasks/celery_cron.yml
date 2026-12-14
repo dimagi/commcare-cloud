@@ -28,7 +28,7 @@
     owner: root
     mode: "0744"
     backup: true
-  when: "celery_hours_before_soft_kill"
+  when: celery_hours_before_soft_kill is truthy
   tags:
     - cron
 
@@ -41,7 +41,7 @@
     owner: root
     mode: "0744"
     backup: true
-  when: "celery_hours_before_hard_kill"
+  when: celery_hours_before_hard_kill is truthy
   tags:
     - cron
 

@@ -45,4 +45,4 @@
       to your command.
 
       Press Enter to acknowledge and continue
-  when: groups.get('non_2204_hosts')
+  when: groups.get('non_2204_hosts') is truthy
