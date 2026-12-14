@@ -21,7 +21,7 @@
 - name: Show 'distribution_version' for non 22.04 hosts
   ansible.builtin.debug:
     msg: "WARNING: Host {{ inventory_hostname }} is running {{ ansible_facts.distribution }} {{ ansible_facts.distribution_version }}"
-  loop: "{% if 'non_2204_hosts' in group_names %}['{{ inventory_hostname }}']{% else %}[]{% endif %}"
+  when: "'non_2204_hosts' in group_names"
 
 - name: Show warning if non 22.04 hosts are present
   ansible.builtin.pause:
