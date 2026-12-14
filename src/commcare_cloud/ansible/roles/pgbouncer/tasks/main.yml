@@ -185,9 +185,14 @@
     state: monitored
   ignore_errors: "{{ ansible_check_mode }}"
   register: result
+  # community.general 12.2 through at least 13.5.2 waits on an
+  # "execution_failed" status and gives up before monit's next cycle sees
+  # the newly started pgbouncer. Remove 'waited too long for monit...'
+  # condition when this bug is fixed.
   until: >-
     not result.failed or (
       'process not presently configured with monit' not in result.msg
+      and 'waited too long for monit to change state' not in result.msg
       and 'CONNECTION_FAILED' not in (
         (result.module_stdout | default('')) ~ (result.module_stderr | default(''))
       )
