@@ -9,6 +9,7 @@ from io import open
 import yaml
 from ansible.inventory.manager import InventoryManager
 from ansible.parsing.dataloader import DataLoader
+from ansible.parsing.yaml.dumper import AnsibleDumper
 from ansible.vars.manager import VariableManager
 from memoized import memoized, memoized_property
 
@@ -28,7 +29,7 @@ from commcare_cloud.environment.schemas.postgresql import PostgresqlConfig
 from commcare_cloud.environment.schemas.proxy import ProxyConfig
 from commcare_cloud.environment.schemas.terraform import TerraformConfig
 from commcare_cloud.environment.users import UsersConfig
-from commcare_cloud.yaml import PreserveUnsafeDumper, read_yaml_file
+from commcare_cloud.yaml import read_yaml_file
 
 
 class Environment(object):
@@ -366,7 +367,7 @@ class Environment(object):
 
         generated_variables.update(self.secrets_backend.get_generated_variables())
 
-        data = yaml.dump(generated_variables, Dumper=PreserveUnsafeDumper)
+        data = yaml.dump(generated_variables, Dumper=AnsibleDumper)
         if save:
             with open(self.paths.generated_yml, 'w', encoding='utf-8') as f:
                 f.write(data)

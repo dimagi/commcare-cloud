@@ -4,10 +4,10 @@ from io import open
 
 import yaml
 import pytest
+from ansible.parsing.yaml.dumper import AnsibleDumper
 
 from commcare_cloud.environment.main import Environment
 from commcare_cloud.environment.paths import DefaultPaths
-from commcare_cloud.yaml import PreserveUnsafeDumper
 
 TEST_ENVIRONMENTS_DIR = os.path.join(os.path.dirname(__file__), 'test_envs')
 TEST_ENVIRONMENTS = [
@@ -35,8 +35,8 @@ def test_postgresql_config(env_name):
         "\n\n"
         + "\n".join(
             difflib.unified_diff(
-                list(yaml.dump(actual_json, Dumper=PreserveUnsafeDumper).splitlines()),
-                list(yaml.dump(expected_json, Dumper=PreserveUnsafeDumper).splitlines()),
+                list(yaml.dump(actual_json, Dumper=AnsibleDumper).splitlines()),
+                list(yaml.dump(expected_json, Dumper=AnsibleDumper).splitlines()),
                 "Actual",
                 "Expected",
                 lineterm="",
@@ -58,7 +58,7 @@ def update_config(env):
     with open(env.paths.generated_yml, "w", encoding="utf-8") as fh:
         fh.write(yaml.dump(
             {"postgresql_dbs": json_data},
-            Dumper=PreserveUnsafeDumper,
+            Dumper=AnsibleDumper,
         ))
 
 
