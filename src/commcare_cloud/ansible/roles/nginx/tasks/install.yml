@@ -8,13 +8,13 @@
 - name: Remove nginx mainline repository
   become: true
   ansible.builtin.apt_repository:
-    repo: "deb http://nginx.org/packages/mainline/ubuntu/ {{ ansible_distribution_release }} nginx"
+    repo: "deb http://nginx.org/packages/mainline/ubuntu/ {{ ansible_facts.distribution_release }} nginx"
     state: absent
 
 - name: Add nginx stable repository
   become: true
   ansible.builtin.apt_repository:
-    repo: "deb http://nginx.org/packages/ubuntu {{ ansible_distribution_release }} nginx"
+    repo: "deb http://nginx.org/packages/ubuntu {{ ansible_facts.distribution_release }} nginx"
     state: present
 
 - name: Install nginx

@@ -72,7 +72,7 @@ localsettings:
   COUCH_USERNAME: {% raw %}"{{ localsettings_private.COUCH_USERNAME }}"
 {% endraw %}
   COUCH_STALE_QUERY: 'update_after'
-  DEPLOY_MACHINE_NAME: {% raw %}"{{ ansible_hostname }}"
+  DEPLOY_MACHINE_NAME: {% raw %}"{{ ansible_facts.hostname }}"
 {% endraw %}
   ELASTICSEARCH_MAJOR_VERSION: 6
   EMAIL_SMTP_HOST: 'localhost'

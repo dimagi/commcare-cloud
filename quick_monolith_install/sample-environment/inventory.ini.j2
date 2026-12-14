@@ -1,5 +1,5 @@
 [{{server_inventory_name}}]
-{{hostvars[inventory_hostname]['ansible_%s' | format(result_external_interface.user_input)]['ipv4']['address'] }}
+{{ ansible_facts[result_external_interface.user_input].ipv4.address }}
 
 [{{server_inventory_name}}:vars]
 elasticsearch_node_name=es0

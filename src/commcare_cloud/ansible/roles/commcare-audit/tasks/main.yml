@@ -1,7 +1,7 @@
 ---
 - name: Set host's audit directory
   ansible.builtin.set_fact:
-    host_audit_directory: "{{ audit_path }}/{{ ansible_hostname }}"
+    host_audit_directory: "{{ audit_path }}/{{ ansible_facts.hostname }}"
 
 - name: Create host's audit directory
   delegate_to: localhost

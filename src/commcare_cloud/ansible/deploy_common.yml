@@ -108,7 +108,7 @@
     - after-reboot
 
   - name: Updating resolv.conf symbolic link
-    when: ansible_distribution == "Ubuntu" and resolvconf.stat.exists and etc_resolv_conf.stat.islnk is defined and etc_resolv_conf.stat.islnk
+    when: ansible_facts.distribution == "Ubuntu" and resolvconf.stat.exists and etc_resolv_conf.stat.islnk is defined and etc_resolv_conf.stat.islnk
     become: true
     ansible.builtin.file:
       src: /run/systemd/resolve/resolv.conf

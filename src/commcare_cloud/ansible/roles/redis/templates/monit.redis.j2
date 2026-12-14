@@ -1,7 +1,7 @@
  check process redis with pidfile {{ redis_pidfile }}
    group database
    group redis
-{% if ansible_service_mgr|default() != "systemd" %}
+{% if ansible_facts.service_mgr|default() != "systemd" %}
    start program = "/etc/init.d/{{ redis_service_name }} start"
    stop program = "/etc/init.d/{{ redis_service_name }} stop"
 {% else %}

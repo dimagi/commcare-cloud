@@ -4,7 +4,7 @@
 # This one-time migration can be removed during or after upgrading Ubuntu.
 - name: Remove git PPA source written by older Ansible
   ansible.builtin.apt_repository:
-    repo: "deb http://ppa.launchpad.net/git-core/ppa/ubuntu {{ ansible_distribution_release }} main"
+    repo: "deb http://ppa.launchpad.net/git-core/ppa/ubuntu {{ ansible_facts.distribution_release }} main"
     state: absent
 
 - name: Add git apt repo
