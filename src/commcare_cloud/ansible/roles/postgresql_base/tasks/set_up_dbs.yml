@@ -109,8 +109,8 @@
   become_user: "{{ db_is_remote and 'ansible' or 'postgres' }}"
   vars:
     ansible_ssh_pipelining: true
-  community.postgresql.postgresql_set:
-    name: "{{ item.1.name }}"
+  community.postgresql.postgresql_alter_system:
+    param: "{{ item.1.name }}"
     value: "{{ item.1.value }}"
     login_db: "{{ item.0.name }}"
     login_port: "{{ postgresql_port }}"
