@@ -1,3 +1,6 @@
+from pathlib import Path
+
+from ansible.parsing.utils.yaml import from_yaml
 from ansible.parsing.yaml.dumper import AnsibleDumper
 from ansible.utils.unsafe_proxy import AnsibleUnsafeText
 
@@ -18,3 +21,10 @@ PreserveUnsafeDumper.add_representer(
     AnsibleUnsafeText,
     represent_unsafe_unicode,
 )
+
+
+def read_yaml_file(path):
+    # ansible-core 2.19+ tags loaded values with an Origin that
+    # requires an absolute path; a relative one raises RuntimeError.
+    path = Path(path).absolute()
+    return from_yaml(path.read_text(encoding='utf-8'), file_name=str(path))
