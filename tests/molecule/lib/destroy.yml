@@ -37,8 +37,12 @@
     - name: Delete fact cache
       # Molecule only prunes the ephemeral directory at the end of a full
       # sequence, so after `--destroy=never` the next run would otherwise reuse
-      # facts gathered from the old container.
+      # facts gathered from the old container. Keep the directory: ansible-core
+      # writes the cache after every task and fails if it is gone, which breaks
+      # any play that follows this one (e.g. deploy_hq's destroy.yml).
       ansible.builtin.file:
-        path: "{{ lookup('config', 'CACHE_PLUGIN_CONNECTION') }}"
+        path: "{{ item }}"
         state: absent
-      when: lookup('config', 'CACHE_PLUGIN_CONNECTION') is truthy
+      loop: "{{ query('fileglob', fact_cache ~ '/*') if fact_cache else [] }}"
+      vars:
+        fact_cache: "{{ lookup('config', 'CACHE_PLUGIN_CONNECTION') }}"
