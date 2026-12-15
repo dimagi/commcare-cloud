@@ -1,0 +1,15 @@
+---
+# Removes keys that apt_key added to /etc/apt/trusted.gpg, which apt trusts
+# for every repository. Pass the full fingerprints in apt_legacy_keys.
+# Does nothing once apt-key itself is gone (apt >= 2.9).
+- name: Remove keys from the legacy apt keyring
+  ansible.builtin.shell: |
+    set -o pipefail
+    if apt-key export {{ item }} 2>/dev/null | grep -q 'BEGIN PGP PUBLIC KEY BLOCK'; then
+      apt-key del {{ item }} && echo removed
+    fi
+  args:
+    executable: /bin/bash
+  loop: "{{ apt_legacy_keys }}"
+  register: apt_legacy_keys_removed
+  changed_when: "'removed' in apt_legacy_keys_removed.stdout"

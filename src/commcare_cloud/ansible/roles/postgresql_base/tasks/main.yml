@@ -1,22 +1,9 @@
 ---
 # roles/postgresql/tasks/main.yml
 
-- name: Add PosgreSQL apt repo
-  ansible.builtin.apt_repository:
-    repo: "{{ postgresql_apt_repo }}"
-    state: present
-  register: add_postgresql_repo
-
-- name: Add PosgreSQL apt key
-  ansible.builtin.apt_key:
-    url: "{{ postgresql_apt_key_url }}"
-    state: present
-
-- name: Update package list  # noqa: no-handler
-  # no-handler: apt cache must update before the install task below; handler would run too late
-  ansible.builtin.apt:
-    update_cache: true
-  when: add_postgresql_repo is changed
+- name: Add PostgreSQL apt repository
+  ansible.builtin.import_role:
+    name: postgresql_apt
 
 - name: generate en_US.UTF-8 locale
   community.general.locale_gen:
