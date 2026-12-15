@@ -65,6 +65,12 @@ def is_masked(path, value):
     return len(value.strip(_STRIP_CHARS)) >= MIN_MASKED_LENGTH
 
 
+def ansible_command(command):
+    """Return the command parts that run `command`, such as
+    "ansible-playbook", through this module"""
+    return (sys.executable, "-m", __name__, command)
+
+
 def main():
     command, *args = sys.argv[1:]
     install()

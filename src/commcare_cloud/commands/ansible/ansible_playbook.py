@@ -20,6 +20,7 @@ from commcare_cloud.commands.command_base import CommandBase, Argument
 from commcare_cloud.environment.main import get_environment
 from commcare_cloud.environment.paths import ANSIBLE_DIR
 from commcare_cloud.parse_help import ANSIBLE_HELP_OPTIONS_PREFIX, add_to_help_text, filtered_help_message
+from commcare_cloud.secret_masking import ansible_command
 from commcare_cloud.textui import puts
 
 
@@ -125,7 +126,7 @@ def run_ansible_playbook(
             playbook_path = os.path.join(ANSIBLE_DIR, '{playbook}'.format(playbook=playbook))
         environment = ansible_context.environment
         cmd_parts = (
-            'ansible-playbook',
+            *ansible_command('ansible-playbook'),
             playbook_path,
             '-i', environment.paths.inventory_source,
             '-e', '@{}'.format(environment.paths.public_yml),
