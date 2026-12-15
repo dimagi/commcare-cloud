@@ -1,21 +1,41 @@
 ---
-- name: Add Nginx apt key
+# One-time migration from apt_repository and apt_key, which ansible-core 2.25
+# removes. Can be removed once every environment has run it.
+- name: Remove nginx apt sources written by apt_repository
   become: true
-  ansible.builtin.apt_key:
-    url: https://nginx.org/keys/nginx_signing.key
-    state: present
-
-- name: Remove nginx mainline repository
-  become: true
-  ansible.builtin.apt_repository:
-    repo: "deb http://nginx.org/packages/mainline/ubuntu/ {{ ansible_facts.distribution_release }} nginx"
+  ansible.builtin.file:
+    path: "/etc/apt/sources.list.d/{{ item }}"
     state: absent
+  loop:
+    - nginx_org_packages_ubuntu.list
+    - nginx_org_packages_mainline_ubuntu.list
+
+- name: Remove nginx keys from the legacy apt keyring
+  become: true
+  ansible.builtin.import_role:
+    name: apt_legacy_keys
+  vars:
+    apt_legacy_keys:
+      - 573BFD6B3D8FBC641079A6ABABF5BD827BD9BF62
+      - 8540A6F18833A80E9C1653A42FD21310B49F6B46
+      - 9E9BE90EACBCDE69FE9B204CBCDCD8A38D88A2B3
 
 - name: Add nginx stable repository
   become: true
-  ansible.builtin.apt_repository:
-    repo: "deb http://nginx.org/packages/ubuntu {{ ansible_facts.distribution_release }} nginx"
-    state: present
+  ansible.builtin.deb822_repository:
+    name: nginx
+    uris: http://nginx.org/packages/ubuntu
+    suites: "{{ ansible_facts.distribution_release }}"
+    components: nginx
+    signed_by: https://nginx.org/keys/nginx_signing.key
+  register: nginx_apt_repo
+
+- name: Update package list  # noqa: no-handler
+  # no-handler: apt cache must update before the install task below; handler would run too late
+  become: true
+  ansible.builtin.apt:
+    update_cache: true
+  when: nginx_apt_repo is changed
 
 - name: Install nginx
   become: true
