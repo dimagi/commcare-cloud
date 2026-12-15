@@ -7,7 +7,7 @@ name = "commcare-cloud"
 version = "0.0.0"
 description = "A tool for managing commcare deploys."
 license = "BSD-3-Clause"
-requires-python = "~=3.12.0"
+requires-python = "~=3.13.0"
 dependencies = [
     # When upgrading ansible-core, also update the collection versions in
     # src/commcare_cloud/ansible/galaxy/requirements.yml, as its comment
