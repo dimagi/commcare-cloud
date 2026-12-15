@@ -1,17 +1,16 @@
 usage: ansible [-h] [--version] [-v] [-b] [--become-method BECOME_METHOD]
-               [--become-user BECOME_USER]
-               [-K | --become-password-file BECOME_PASSWORD_FILE]
-               [-i INVENTORY] [--list-hosts] [-l SUBSET] [--flush-cache]
-               [-P POLL_INTERVAL] [-B SECONDS] [-o] [-t TREE]
-               [--private-key PRIVATE_KEY_FILE] [-u REMOTE_USER]
-               [-c CONNECTION] [-T TIMEOUT]
+               [--become-user BECOME_USER] [-K |
+               --become-password-file BECOME_PASSWORD_FILE] [-i INVENTORY]
+               [--list-hosts] [-l SUBSET] [--flush-cache] [-P POLL_INTERVAL]
+               [-B SECONDS] [-o] [-t TREE] [--private-key PRIVATE_KEY_FILE]
+               [-u REMOTE_USER] [-c CONNECTION] [-T TIMEOUT]
                [--ssh-common-args SSH_COMMON_ARGS]
                [--sftp-extra-args SFTP_EXTRA_ARGS]
                [--scp-extra-args SCP_EXTRA_ARGS]
-               [--ssh-extra-args SSH_EXTRA_ARGS]
-               [-k | --connection-password-file CONNECTION_PASSWORD_FILE] [-C]
-               [-D] [-e EXTRA_VARS] [--vault-id VAULT_IDS]
-               [-J | --vault-password-file VAULT_PASSWORD_FILES] [-f FORKS]
+               [--ssh-extra-args SSH_EXTRA_ARGS] [-k |
+               --connection-password-file CONNECTION_PASSWORD_FILE] [-C] [-D]
+               [-e EXTRA_VARS] [--vault-id VAULT_IDS] [-J |
+               --vault-password-file VAULT_PASSWORD_FILES] [-f FORKS]
                [-M MODULE_PATH] [--playbook-dir BASEDIR]
                [--task-timeout TASK_TIMEOUT] [-a MODULE_ARGS] [-m MODULE_NAME]
                pattern
@@ -22,9 +21,9 @@ positional arguments:
   pattern               host pattern
 
 options:
-  --become-password-file BECOME_PASSWORD_FILE, --become-pass-file BECOME_PASSWORD_FILE
+  --become-password-file, --become-pass-file BECOME_PASSWORD_FILE
                         Become password file
-  --connection-password-file CONNECTION_PASSWORD_FILE, --conn-pass-file CONNECTION_PASSWORD_FILE
+  --connection-password-file, --conn-pass-file CONNECTION_PASSWORD_FILE
                         Connection password file
   --flush-cache         clear the fact cache for every host in inventory
   --list-hosts          outputs a list of matching hosts; does not execute
@@ -39,12 +38,12 @@ options:
                         integer.
   --vault-id VAULT_IDS  the vault identity to use. This argument may be
                         specified multiple times.
-  --vault-password-file VAULT_PASSWORD_FILES, --vault-pass-file VAULT_PASSWORD_FILES
+  --vault-password-file, --vault-pass-file VAULT_PASSWORD_FILES
                         vault password file
   --version             show program's version number, config file location,
                         configured module search path, module location,
                         executable location and exit
-  -B SECONDS, --background SECONDS
+  -B, --background SECONDS
                         run asynchronously, failing after X seconds
                         (default=N/A)
   -C, --check           don't make any changes; instead, try to predict some
@@ -55,35 +54,33 @@ options:
                         ask for vault password
   -K, --ask-become-pass
                         ask for privilege escalation password
-  -M MODULE_PATH, --module-path MODULE_PATH
+  -M, --module-path MODULE_PATH
                         prepend colon-separated path(s) to module library
                         (default={{ ANSIBLE_HOME ~
                         "/plugins/modules:/usr/share/ansible/plugins/modules"
                         }}). This argument may be specified multiple times.
-  -P POLL_INTERVAL, --poll POLL_INTERVAL
+  -P, --poll POLL_INTERVAL
                         set the poll interval if using -B (default=15)
-  -a MODULE_ARGS, --args MODULE_ARGS
+  -a, --args MODULE_ARGS
                         The action's options in space separated k=v format: -a
                         'opt1=val1 opt2=val2' or a json string: -a '{"opt1":
                         "val1", "opt2": "val2"}'
-  -e EXTRA_VARS, --extra-vars EXTRA_VARS
+  -e, --extra-vars EXTRA_VARS
                         set additional variables as key=value or YAML/JSON, if
                         filename prepend with @. This argument may be
                         specified multiple times.
-  -f FORKS, --forks FORKS
-                        specify number of parallel processes to use
+  -f, --forks FORKS     specify number of parallel processes to use
                         (default=50)
   -h, --help            show this help message and exit
-  -i INVENTORY, --inventory INVENTORY, --inventory-file INVENTORY
+  -i, --inventory, --inventory-file INVENTORY
                         specify inventory host path or comma separated host
                         list. This argument may be specified multiple times.
   -k, --ask-pass        ask for connection password
-  -l SUBSET, --limit SUBSET
-                        further limit selected hosts to an additional pattern
-  -m MODULE_NAME, --module-name MODULE_NAME
+  -l, --limit SUBSET    further limit selected hosts to an additional pattern
+  -m, --module-name MODULE_NAME
                         Name of the action to execute (default=command)
   -o, --one-line        condense output
-  -t TREE, --tree TREE  log output to this directory
+  -t, --tree TREE       log output to this directory
   -v, --verbose         Causes Ansible to print more debug messages. Adding
                         multiple -v will increase the verbosity, the builtin
                         plugins currently evaluate up to -vvvvvv. A reasonable
@@ -105,7 +102,7 @@ Privilege Escalation Options:
 Connection Options:
   control as whom and how to connect to hosts
 
-  --private-key PRIVATE_KEY_FILE, --key-file PRIVATE_KEY_FILE
+  --private-key, --key-file PRIVATE_KEY_FILE
                         use this file to authenticate the connection
   --scp-extra-args SCP_EXTRA_ARGS
                         specify extra arguments to pass to scp only (e.g. -l)
@@ -117,12 +114,12 @@ Connection Options:
                         ProxyCommand)
   --ssh-extra-args SSH_EXTRA_ARGS
                         specify extra arguments to pass to ssh only (e.g. -R)
-  -T TIMEOUT, --timeout TIMEOUT
+  -T, --timeout TIMEOUT
                         override the connection timeout in seconds (default
                         depends on connection)
-  -c CONNECTION, --connection CONNECTION
+  -c, --connection CONNECTION
                         connection type to use (default=ssh)
-  -u REMOTE_USER, --user REMOTE_USER
+  -u, --user REMOTE_USER
                         connect as this user (default=None)
 
 Some actions do not make sense in Ad-Hoc (include, meta, etc)
