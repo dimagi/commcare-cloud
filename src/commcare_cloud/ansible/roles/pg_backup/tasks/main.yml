@@ -3,7 +3,7 @@
 
 - name: Add PosgreSQL apt repo
   ansible.builtin.apt_repository:
-    repo: "deb http://apt.postgresql.org/pub/repos/apt/ {{ ansible_lsb.codename }}-pgdg main"
+    repo: "deb http://apt.postgresql.org/pub/repos/apt/ {{ ansible_facts.lsb.codename }}-pgdg main"
     state: present
   register: add_postgresql_repo
   when: "'pg_backup' in group_names"

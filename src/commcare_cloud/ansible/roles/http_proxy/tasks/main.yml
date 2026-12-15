@@ -32,15 +32,15 @@
 - name: No proxy for local IPs
   ansible.builtin.lineinfile:
     dest: "/etc/environment"
-    line: "{{ item.0 }}=\"{{ item.1|regex_replace('\\s','') }}\""
-    regexp: "{{ item.0 }}="
+    line: "{{ item }}=\"{{ http_proxy_no_proxy|regex_replace('\\s','') }}\""
+    regexp: "{{ item }}="
     create: true
     state: present
     mode: '0644'
   become: true
-  with_nested:
-    - ['no_proxy', 'NO_PROXY']
-    - >-
+  loop: ['no_proxy', 'NO_PROXY']
+  vars:
+    http_proxy_no_proxy: >-
       {{ groups['all']|sort|join(',') }},
       127.0.0.1,localhost,
       {{ no_proxy_hosts|default()|join(',') }}{{ ',' if no_proxy_hosts|default() else '' }}

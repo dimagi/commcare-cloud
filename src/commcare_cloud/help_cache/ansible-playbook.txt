@@ -5,13 +5,13 @@ usage: ansible-playbook [-h] [--version] [-v] [--private-key PRIVATE_KEY_FILE]
                         [--scp-extra-args SCP_EXTRA_ARGS]
                         [--ssh-extra-args SSH_EXTRA_ARGS]
                         [-k | --connection-password-file CONNECTION_PASSWORD_FILE]
-                        [--force-handlers] [--flush-cache] [-b]
+                        [--force-handlers] [-b]
                         [--become-method BECOME_METHOD]
                         [--become-user BECOME_USER]
                         [-K | --become-password-file BECOME_PASSWORD_FILE]
                         [-t TAGS] [--skip-tags SKIP_TAGS] [-C] [-D]
                         [-i INVENTORY] [--list-hosts] [-l SUBSET]
-                        [-e EXTRA_VARS] [--vault-id VAULT_IDS]
+                        [--flush-cache] [-e EXTRA_VARS] [--vault-id VAULT_IDS]
                         [-J | --vault-password-file VAULT_PASSWORD_FILES]
                         [-f FORKS] [-M MODULE_PATH] [--syntax-check]
                         [--list-tasks] [--list-tags] [--step]
@@ -72,8 +72,7 @@ options:
   -h, --help            show this help message and exit
   -i INVENTORY, --inventory INVENTORY, --inventory-file INVENTORY
                         specify inventory host path or comma separated host
-                        list. --inventory-file is deprecated. This argument
-                        may be specified multiple times.
+                        list. This argument may be specified multiple times.
   -k, --ask-pass        ask for connection password
   -l SUBSET, --limit SUBSET
                         further limit selected hosts to an additional pattern

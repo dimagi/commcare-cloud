@@ -1,3 +1,4 @@
+ansible_managed: Ansible managed, do not edit directly
 cchq_home: "/home/{{ cchq_user }}"
 www_dir: "{{ cchq_home }}/www"
 www_home: "{{ www_dir }}/{{ deploy_env }}"
@@ -16,9 +17,8 @@ commcarehq_repository: https://github.com/dimagi/commcare-hq.git
 
 prometheus_monitoring_enabled: false
 
-internal_network_interface: "{{ ansible_default_ipv4.interface }}"
-internal_network_interface_fact: "ansible_{{ internal_network_interface }}"
-internal_ipv4: "{{ hostvars[inventory_hostname][internal_network_interface_fact].ipv4 }}"
+internal_network_interface: "{{ ansible_facts.default_ipv4.interface }}"
+internal_ipv4: "{{ ansible_facts[internal_network_interface].ipv4 }}"
 
 shared_dir_gid: 1500  # This GID cannot already be allocated
 shared_dir_name: "shared{{ '_' ~ deploy_env if deploy_env != 'production' else '' }}"
@@ -192,7 +192,7 @@ supervisor_service_files:
   management_commands:
     file_path: "{{ service_home }}/{{ deploy_env }}_supervisor_management_commands.conf"
     template: ../templates/supervisor_management_commands.conf.j2
-    should_exist: "{{ app_processes_config.management_commands.get(inventory_hostname, {}) }}"
+    should_exist: "{{ app_processes_config.management_commands.get(inventory_hostname, {}) | length > 0 }}"
   pillowtop:
     file_path: "{{ service_home }}/{{ deploy_env }}_supervisor_pillowtop.conf"
     template: ../templates/supervisor_pillowtop.conf.j2

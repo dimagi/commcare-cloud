@@ -59,7 +59,7 @@
         fi
       register: network_result
       changed_when: network_result.stdout == 'created'
-      when: scenario_network
+      when: scenario_network | length > 0
 
     # --stop-timeout 0: `podman rm -f` (unlike `docker rm -f`) first waits out
     # the container's stop timeout, 10s by default. The default command's

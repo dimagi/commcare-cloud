@@ -11,7 +11,7 @@
         virtualenv: "{{ virtualenv_home }}"
       environment:
         CCHQ_IS_FRESH_INSTALL: "1"
-      when: CCHQ_IS_FRESH_INSTALL is defined and CCHQ_IS_FRESH_INSTALL
+      when: CCHQ_IS_FRESH_INSTALL | default(false) | bool
     - name: Configure Pl/Proxy cluster
       become: true
       become_user: "{{ cchq_user }}"
@@ -19,4 +19,4 @@
         command: 'configure_pl_proxy_cluster --create_only'
         app_path: "{{ code_home }}"
         virtualenv: "{{ virtualenv_home }}"
-      when: CCHQ_IS_FRESH_INSTALL is defined and CCHQ_IS_FRESH_INSTALL and SEPARATE_FORM_PROCESSING_DBS
+      when: CCHQ_IS_FRESH_INSTALL | default(false) | bool and SEPARATE_FORM_PROCESSING_DBS

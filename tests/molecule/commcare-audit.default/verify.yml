@@ -3,7 +3,7 @@
   hosts: all
   gather_facts: true
   vars:
-    report_dir: "{{ audit_path }}/{{ ansible_hostname }}"
+    report_dir: "{{ audit_path }}/{{ ansible_facts.hostname }}"
   tasks:
   # lookup('file') reads from the controller, where the role writes reports.
   - name: Assert disk usage report has host df output

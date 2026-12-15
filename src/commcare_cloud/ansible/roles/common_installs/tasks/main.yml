@@ -7,7 +7,7 @@
 
 - name: Add PostgreSQL apt repository
   ansible.builtin.apt_repository:
-    repo: "deb http://apt.postgresql.org/pub/repos/apt/ {{ ansible_lsb.codename }}-pgdg main"
+    repo: "deb http://apt.postgresql.org/pub/repos/apt/ {{ ansible_facts.lsb.codename }}-pgdg main"
     state: present
   register: add_postgres_repo
 
@@ -89,7 +89,7 @@
       - acl
       - software-properties-common
       - ufw
-  when: ansible_distribution_version == '22.04'
+  when: ansible_facts.distribution_version == '22.04'
 
 - name: Install uv
   # snap does a system-wide install with automatic updates

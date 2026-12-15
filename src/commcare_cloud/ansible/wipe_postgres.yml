@@ -16,7 +16,7 @@
 
     - name: Check wipe_environment_enabled has been set to True
       ansible.builtin.assert:
-        that: "{{ wipe_environment_enabled|default(False) }} == True"
+        that: wipe_environment_enabled | default(False) | bool
         fail_msg: 'This playbook will delete all data. To continue, set
           "wipe_environment_enabled: True" in public.yml. Take care to unset
           "wipe_environment_enabled" when the environment setup is complete.'
@@ -31,7 +31,7 @@
       community.postgresql.postgresql_db:
         name: "{{ item.name }}"
         state: absent
-        port: "{{ postgresql_port }}"
+        login_port: "{{ postgresql_port }}"
         # This task will fail if `login_host` does not match the host
         # definition in pg_hba.conf. See pg_hba.conf.j2:
         #     IPv4 local connections:

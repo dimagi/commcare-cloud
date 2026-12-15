@@ -417,6 +417,7 @@ authenticate using the pem file (or prompt for root password if there is no pem 
                         Become password file
   --connection-password-file CONNECTION_PASSWORD_FILE, --conn-pass-file CONNECTION_PASSWORD_FILE
                         Connection password file
+  --flush-cache         clear the fact cache for every host in inventory
   --list-hosts          outputs a list of matching hosts; does not execute
                         anything else
   --playbook-dir BASEDIR
@@ -556,6 +557,7 @@ authenticate using the pem file (or prompt for root password if there is no pem 
                         Become password file
   --connection-password-file CONNECTION_PASSWORD_FILE, --conn-pass-file CONNECTION_PASSWORD_FILE
                         Connection password file
+  --flush-cache         clear the fact cache for every host in inventory
   --list-hosts          outputs a list of matching hosts; does not execute
                         anything else
   --playbook-dir BASEDIR

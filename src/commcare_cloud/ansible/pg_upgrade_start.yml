@@ -21,7 +21,7 @@
       -b /usr/lib/postgresql/{{ old_version }}/bin -B /usr/lib/postgresql/{{ new_version }}/bin
       -p {{ old_pg_port }} -P {{ new_pg_port }}
       -d /etc/postgresql/{{ old_version }}/main -D /etc/postgresql/{{ new_version }}/main
-      --jobs {{ ansible_processor_vcpus }} --link
+      --jobs {{ ansible_facts.processor_vcpus }} --link
   vars_files:
     - roles/postgresql_base/defaults/main.yml
   vars_prompt:
@@ -48,7 +48,7 @@
 
     - name: Check PostgreSQL version
       ansible.builtin.assert:
-        that: "{{ new_version }} == {{ target_version }}"
+        that: new_version | string == target_version | string
         msg: "Version must be changed in `postgresql.yml` to {{ new_version }}."
 
     - name: Check upgrade in progress

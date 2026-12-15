@@ -1,4 +1,4 @@
-- when: ansible_distribution_version == '22.04'
+- when: ansible_facts.distribution_version == '22.04'
   block:
   - name: "Set up nvme mapping automatically"
     become: true

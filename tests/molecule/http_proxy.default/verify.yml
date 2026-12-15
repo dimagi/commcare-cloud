@@ -65,5 +65,5 @@
         register: gitconfig_errors
       - ansible.builtin.debug:
           var: gitconfig_errors.stdout_lines
-        when: gitconfig_errors.stdout_lines
-        failed_when: gitconfig_errors.stdout_lines
+        when: gitconfig_errors.stdout_lines | length > 0
+        failed_when: gitconfig_errors.stdout_lines | length > 0

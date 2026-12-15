@@ -17,7 +17,7 @@
       ansible.builtin.lineinfile:
         dest: /etc/postfix/main.cf
         regexp: '^myhostname ='
-        line: "myhostname = {{ ansible_fqdn }}"
+        line: "myhostname = {{ ansible_facts.fqdn }}"
       notify: restart postfix
     - name: "no error for relay transport"
       ansible.builtin.lineinfile:

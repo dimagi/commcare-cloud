@@ -14,4 +14,4 @@ use_monit_for_formplayer: false
 # Default release name for cases like deploy-stack where it is not
 # explicitly set. This is overridden by environment.release_name (from
 # Python via .generated.yml) on formplayer deploy.
-release_name: "{{ ansible_date_time.date }}_{{ ansible_date_time.hour }}.{{ ansible_date_time.minute }}"
+release_name: "{{ ansible_facts.date_time.date }}_{{ ansible_facts.date_time.hour }}.{{ ansible_facts.date_time.minute }}"

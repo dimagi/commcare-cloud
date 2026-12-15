@@ -51,9 +51,9 @@
       ansible_ssh_pipelining: true
     community.postgresql.postgresql_ext:
       name: pg_repack
-      db: "{{ item.database }}"
+      login_db: "{{ item.database }}"
       login_host: "{{ item.host|default('localhost') }}"
-      port: "{{ item.port|default(5432) }}"
+      login_port: "{{ item.port|default(5432) }}"
       login_user: "{{ item.username|default(None) }}"
       login_password: "{{ item.password|default(None) }}"
       version: "{{ pg_repack_version }}"
@@ -68,9 +68,9 @@
 
   - name: Run queries from SQL script
     community.postgresql.postgresql_script:
-      db: "{{ item.database }}"
+      login_db: "{{ item.database }}"
       login_host: "{{ item.host|default('localhost') }}"
-      port: "{{ item.port|default(5432) }}"
+      login_port: "{{ item.port|default(5432) }}"
       login_user: "{{ item.username|default(None) }}"
       login_password: "{{ item.password|default(None) }}"
       path: "{{ sql_file_path.dest }}"

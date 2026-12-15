@@ -26,14 +26,14 @@
     owner: "{{ cchq_user }}"
     group: "{{ cchq_user }}"
     mode: "0600"
-  when: update_config | default(False)
+  when: update_config | default(False) | bool
 
 - name: Mark keep until
   ansible.builtin.file:
     path: "{{ code_source }}/KEEP_UNTIL__{{ keep_until }}"
     mode: "0644"
     state: touch
-  when: keep_until | default(None)
+  when: keep_until | default(None) is truthy
 
 - name: Set manage.py shebang
   # Convenience for running management commands without activating virtualenv.

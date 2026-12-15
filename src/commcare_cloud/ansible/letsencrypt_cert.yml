@@ -91,7 +91,7 @@
         -d {{SITE_HOST}} -d {{ NO_WWW_SITE_HOST }}
         {% if ALTERNATE_HOSTS %} -d {{ ALTERNATE_HOSTS | join(' -d ') }}{% endif %}
         --expand
-      when: NO_WWW_SITE_HOST | default(False)
+      when: NO_WWW_SITE_HOST | default(False) is truthy
 
     - name: Run Certbot command when there is no www host
       ansible.builtin.command: >-

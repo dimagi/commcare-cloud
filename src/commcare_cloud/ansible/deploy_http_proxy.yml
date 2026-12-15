@@ -2,4 +2,4 @@
   hosts: all
   become: true
   roles:
-    - {role: http_proxy, tags: 'http_proxy', when: http_proxy_address|default(false)}
+    - {role: http_proxy, tags: 'http_proxy', when: http_proxy_address | default(false) is truthy}

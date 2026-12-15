@@ -8,7 +8,7 @@
     path: "{{ repo_dest }}/.git"
   register: gitdir
 
-- when: (CCHQ_IS_FRESH_INSTALL is defined and CCHQ_IS_FRESH_INSTALL) or not gitdir.stat.exists
+- when: CCHQ_IS_FRESH_INSTALL | default(false) | bool or not gitdir.stat.exists
   become: true
   become_user: "{{ cchq_user }}"
   block:

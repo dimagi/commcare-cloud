@@ -9,7 +9,7 @@ from io import open
 import yaml
 from ansible.inventory.manager import InventoryManager
 from ansible.parsing.dataloader import DataLoader
-from ansible.parsing.utils.yaml import from_yaml
+from ansible.parsing.yaml.dumper import AnsibleDumper
 from ansible.vars.manager import VariableManager
 from memoized import memoized, memoized_property
 
@@ -29,7 +29,7 @@ from commcare_cloud.environment.schemas.postgresql import PostgresqlConfig
 from commcare_cloud.environment.schemas.proxy import ProxyConfig
 from commcare_cloud.environment.schemas.terraform import TerraformConfig
 from commcare_cloud.environment.users import UsersConfig
-from commcare_cloud.yaml import PreserveUnsafeDumper
+from commcare_cloud.yaml import read_yaml_file
 
 
 class Environment(object):
@@ -103,17 +103,13 @@ class Environment(object):
     def public_vars(self):
         """contents of public.yml, as a dict"""
         try:
-            return self._read_yaml(self.paths.public_yml)
+            return read_yaml_file(self.paths.public_yml)
         except FileNotFoundError:
             return {}
 
     @memoized_property
     def group_vars(self):
-        return self._read_yaml(self.paths.group_vars_all_yml)
-
-    def _read_yaml(self, path):
-        with open(path, encoding='utf-8') as f:
-            return from_yaml(f)
+        return read_yaml_file(self.paths.group_vars_all_yml)
 
     @memoized_property
     def _disallowed_public_variables(self):
@@ -123,14 +119,12 @@ class Environment(object):
 
     @memoized_property
     def meta_config(self):
-        with open(self.paths.meta_yml, encoding='utf-8') as f:
-            meta_json = from_yaml(f)
+        meta_json = read_yaml_file(self.paths.meta_yml)
         return MetaConfig.wrap(meta_json)
 
     @memoized_property
     def postgresql_config(self):
-        with open(self.paths.postgresql_yml, encoding='utf-8') as f:
-            postgresql_json = from_yaml(f)
+        postgresql_json = read_yaml_file(self.paths.postgresql_yml)
         postgresql_config = PostgresqlConfig.wrap(postgresql_json)
         postgresql_config.replace_hosts(self)
         postgresql_config.check()
@@ -139,8 +133,7 @@ class Environment(object):
     @memoized_property
     def elasticsearch_config(self):
         try:
-            with open(self.paths.elasticsearch_yml, encoding='utf-8') as f:
-                elasticsearch_json = from_yaml(f)
+            elasticsearch_json = read_yaml_file(self.paths.elasticsearch_yml)
         except IOError:
             # It's fine to omit this file
             elasticsearch_json = {}
@@ -152,8 +145,7 @@ class Environment(object):
 
     @memoized_property
     def proxy_config(self):
-        with open(self.paths.proxy_yml, encoding='utf-8') as f:
-            proxy_json = from_yaml(f)
+        proxy_json = read_yaml_file(self.paths.proxy_yml)
         proxy_config = ProxyConfig.wrap(proxy_json)
         proxy_config.check()
         return proxy_config
@@ -164,8 +156,7 @@ class Environment(object):
         absent_users = []
         present_users = []
         for user_group_from_yml in user_groups_from_yml:
-            with open(self.paths.get_users_yml(user_group_from_yml), encoding='utf-8') as f:
-                user_group_json = from_yaml(f)
+            user_group_json = read_yaml_file(self.paths.get_users_yml(user_group_from_yml))
             present_users += user_group_json['dev_users']['present']
             absent_users += user_group_json['dev_users']['absent']
         self.check_user_group_absent_present_overlaps(absent_users, present_users)
@@ -175,8 +166,7 @@ class Environment(object):
     @memoized_property
     def terraform_config(self):
         try:
-            with open(self.paths.terraform_yml, encoding='utf-8') as f:
-                config_yml = from_yaml(f)
+            config_yml = read_yaml_file(self.paths.terraform_yml)
         except IOError:
             return None
         config_yml['environment'] = config_yml.get('environment', self.meta_config.env_monitoring_id)
@@ -185,8 +175,7 @@ class Environment(object):
     @memoized_property
     def aws_config(self):
         try:
-            with open(self.paths.aws_yml, encoding='utf-8') as f:
-                config_yml = from_yaml(f)
+            config_yml = read_yaml_file(self.paths.aws_yml)
         except IOError:
             config_yml = {}
         return AwsConfig.wrap(config_yml)
@@ -211,10 +200,8 @@ class Environment(object):
 
         includes environmental-defaults/app-processes.yml as well as <env>/app-processes.yml
         """
-        with open(self.paths.app_processes_yml_default, encoding='utf-8') as f:
-            app_processes_json = from_yaml(f)
-        with open(self.paths.app_processes_yml, encoding='utf-8') as f:
-            app_processes_json.update(from_yaml(f))
+        app_processes_json = read_yaml_file(self.paths.app_processes_yml_default)
+        app_processes_json.update(read_yaml_file(self.paths.app_processes_yml))
 
         raw_app_processes_config = AppProcessesConfig.wrap(app_processes_json)
         raw_app_processes_config.check()
@@ -234,10 +221,8 @@ class Environment(object):
 
         includes environmental-defaults/fab-settings.yml as well as <env>/fab-settings.yml
         """
-        with open(self.paths.fab_settings_yml_default, encoding='utf-8') as f:
-            fab_settings_json = from_yaml(f)
-        with open(self.paths.fab_settings_yml, encoding='utf-8') as f:
-            fab_settings_json.update(from_yaml(f) or {})
+        fab_settings_json = read_yaml_file(self.paths.fab_settings_yml_default)
+        fab_settings_json.update(read_yaml_file(self.paths.fab_settings_yml) or {})
 
         fab_settings_config = FabSettingsConfig.wrap(fab_settings_json)
         return fab_settings_config
@@ -382,7 +367,7 @@ class Environment(object):
 
         generated_variables.update(self.secrets_backend.get_generated_variables())
 
-        data = yaml.dump(generated_variables, Dumper=PreserveUnsafeDumper)
+        data = yaml.dump(generated_variables, Dumper=AnsibleDumper)
         if save:
             with open(self.paths.generated_yml, 'w', encoding='utf-8') as f:
                 f.write(data)

@@ -1,4 +1,3 @@
-import json
 import os.path
 from pathlib import Path
 from unittest.mock import patch
@@ -78,15 +77,12 @@ _module_cache = {}
 
 
 def _module_args_patch(args):
-    # https://github.com/ansible/ansible/blob/devel/test/units/modules/utils.py
-    from ansible.module_utils import basic
-    from ansible.module_utils.common.text.converters import to_bytes
+    from ansible.module_utils.testing import patch_module_args
     if '_ansible_remote_tmp' not in args:
         args['_ansible_remote_tmp'] = '/tmp'
     if '_ansible_keep_remote_files' not in args:
         args['_ansible_keep_remote_files'] = False
-    data = to_bytes(json.dumps({'ANSIBLE_MODULE_ARGS': args}))
-    return patch.object(basic, "_ANSIBLE_ARGS", data)
+    return patch_module_args(args)
 
 
 class Exit(SystemExit):

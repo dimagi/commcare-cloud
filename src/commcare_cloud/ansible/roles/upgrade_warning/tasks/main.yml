@@ -9,7 +9,7 @@
 
 - name: Create groups based on 'distribution_version'
   ansible.builtin.group_by:
-    key: ubuntu_{{ ansible_distribution_version | replace(".", "_") }}
+    key: ubuntu_{{ ansible_facts.distribution_version | replace(".", "_") }}
 
 - name: Create group for non 22.04 hosts
   ansible.builtin.add_host:
@@ -20,8 +20,8 @@
 
 - name: Show 'distribution_version' for non 22.04 hosts
   ansible.builtin.debug:
-    msg: "WARNING: Host {{ inventory_hostname }} is running {{ ansible_distribution }} {{ ansible_distribution_version }}"
-  loop: "{% if 'non_2204_hosts' in group_names %}['{{ inventory_hostname }}']{% else %}[]{% endif %}"
+    msg: "WARNING: Host {{ inventory_hostname }} is running {{ ansible_facts.distribution }} {{ ansible_facts.distribution_version }}"
+  when: "'non_2204_hosts' in group_names"
 
 - name: Show warning if non 22.04 hosts are present
   ansible.builtin.pause:
@@ -45,4 +45,4 @@
       to your command.
 
       Press Enter to acknowledge and continue
-  when: groups.get('non_2204_hosts')
+  when: groups.get('non_2204_hosts') is truthy

@@ -22,4 +22,4 @@
         DD_INSTRUMENTATION_TELEMETRY_ENABLED: false
       gunicorn_workers: >-
         {{ app_processes_config.gunicorn_workers_static_factor
-        + (ansible_processor_vcpus * app_processes_config.gunicorn_workers_factor)|int }}
+        + (ansible_facts.processor_vcpus * app_processes_config.gunicorn_workers_factor)|int }}
