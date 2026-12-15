@@ -6,8 +6,6 @@ import sys
 from collections import OrderedDict
 from textwrap import dedent
 
-from clint.textui import puts
-
 from commcare_cloud.cli_utils import print_command
 from commcare_cloud.colors import color_error
 from commcare_cloud.commands.ansible.downtime import Downtime
@@ -24,6 +22,7 @@ from commcare_cloud.commands.terraform.aws import AwsList, AwsFillInventory, Aws
 from commcare_cloud.commands.terraform.terraform import Terraform
 from commcare_cloud.commands.terraform.terraform_migrate_state import TerraformMigrateState
 from commcare_cloud.commands.validate_environment_settings import ValidateEnvironmentSettings
+from commcare_cloud.textui import puts
 from argparse import ArgumentParser, RawTextHelpFormatter
 
 from .commands.ansible.ansible_playbook import (

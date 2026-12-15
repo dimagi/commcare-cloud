@@ -1,9 +1,8 @@
 import abc
 import inspect
 
-from clint.textui import puts
-
 from commcare_cloud.colors import color_summary
+from commcare_cloud.textui import puts
 
 
 class CommandBase(metaclass=abc.ABCMeta):

@@ -5,7 +5,6 @@ from collections import OrderedDict, defaultdict
 from itertools import groupby
 
 import attr
-from clint.textui import indent, puts
 
 from commcare_cloud.cli_utils import ask
 from commcare_cloud.colors import color_error
@@ -19,6 +18,7 @@ from commcare_cloud.commands.ansible.helpers import (
 )
 from commcare_cloud.commands.ansible.run_module import run_ansible_module
 from commcare_cloud.commands.command_base import Argument, CommandBase
+from commcare_cloud.textui import indent, puts
 
 ACTIONS = ['start', 'stop', 'restart', 'status', 'logs', 'help']
 

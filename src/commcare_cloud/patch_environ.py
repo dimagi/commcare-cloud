@@ -1,7 +1,8 @@
 # coding=utf-8
 import os
 import sys
-from clint.textui import puts
+
+from commcare_cloud.textui import puts
 
 
 def patch_environ():

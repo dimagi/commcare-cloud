@@ -1,9 +1,9 @@
 from collections import Counter, namedtuple
 
 import jsonobject
-from clint.textui import puts, indent
 
 from commcare_cloud.colors import color_warning
+from commcare_cloud.textui import puts, indent
 
 IpAddressProperty = jsonobject.StringProperty
 IpAddressAndPortProperty = jsonobject.StringProperty

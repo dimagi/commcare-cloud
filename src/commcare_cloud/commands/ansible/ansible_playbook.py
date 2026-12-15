@@ -7,8 +7,6 @@ import ansible
 from packaging import version
 from copy import deepcopy
 
-from clint.textui import puts
-
 from commcare_cloud.alias import commcare_cloud
 from commcare_cloud.cli_utils import ask, has_arg, check_branch, print_command, has_local_connection_arg
 from commcare_cloud.user_utils import get_dev_username
@@ -22,6 +20,7 @@ from commcare_cloud.commands.command_base import CommandBase, Argument
 from commcare_cloud.environment.main import get_environment
 from commcare_cloud.environment.paths import ANSIBLE_DIR
 from commcare_cloud.parse_help import ANSIBLE_HELP_OPTIONS_PREFIX, add_to_help_text, filtered_help_message
+from commcare_cloud.textui import puts
 
 
 class AnsiblePlaybook(CommandBase):

@@ -16,7 +16,6 @@ from commcare_cloud.commands.ansible.ansible_playbook import _AnsiblePlaybookAli
 from commcare_cloud.commands.deploy.commcare import get_deployed_version
 import shutil
 import yaml
-from clint.textui import indent, puts
 from couchdb_cluster_admin.utils import (
     Config,
     get_db_list,
@@ -44,6 +43,7 @@ from commcare_cloud.commands.inventory_lookup.inventory_lookup import (
 from commcare_cloud.environment.exceptions import EnvironmentException
 from commcare_cloud.environment.main import get_environment
 from commcare_cloud.environment.schemas.app_processes import get_machine_alias
+from commcare_cloud.textui import indent, puts
 
 from .couch_utils import (
     get_cluster_shard_details,

@@ -6,7 +6,6 @@ from io import open
 
 import jinja2
 import yaml
-from clint.textui import indent, puts
 from datadog import api, initialize
 from jinja2 import DictLoader
 from jsonobject.api import JsonObject
@@ -27,6 +26,7 @@ from commcare_cloud.environment.main import get_environment
 from commcare_cloud.manage_commcare_cloud.yaml_representers import (
     LiteralUnicode,
 )
+from commcare_cloud.textui import indent, puts
 
 ESCAL_MSG = 'escalation_message'
 

@@ -5,11 +5,10 @@ import subprocess
 import sys
 from inspect import isfunction
 
-from clint.textui import puts
-
 from commcare_cloud.cli_utils import print_command, ask
 from commcare_cloud.commands.command_base import Argument, CommandBase
 from commcare_cloud.environment.main import get_environment
+from commcare_cloud.textui import puts
 from commcare_cloud.user_utils import get_ssh_username
 from ..ansible.helpers import get_default_ssh_options_as_cmd_parts
 from ..terraform.aws import aws_sign_in, is_aws_env, is_ec2_instance_in_account, \

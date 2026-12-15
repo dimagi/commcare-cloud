@@ -4,7 +4,6 @@ import shlex
 import subprocess
 from os.path import basename, dirname
 
-from clint.textui import puts
 from commcare_cloud.cli_utils import ask, print_command
 from commcare_cloud.colors import color_notice, color_error
 from commcare_cloud.commands import shared_args
@@ -15,6 +14,7 @@ from commcare_cloud.commands.ansible.helpers import (
     get_user_arg, run_action_with_check_mode)
 from commcare_cloud.commands.command_base import CommandBase, Argument
 from commcare_cloud.parse_help import ANSIBLE_HELP_OPTIONS_PREFIX, add_to_help_text, filtered_help_message
+from commcare_cloud.textui import puts
 
 NON_POSITIONAL_ARGUMENTS = (
     Argument('-b', '--become', action='store_true', help=(

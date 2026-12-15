@@ -3,7 +3,6 @@ import json
 import os
 import tempfile
 
-from clint.textui import puts
 from couchdb_cluster_admin.doc_models import ShardAllocationDoc
 from couchdb_cluster_admin.utils import (
     get_db_list,
@@ -16,6 +15,7 @@ from commcare_cloud.commands.ansible.helpers import run_action_with_check_mode
 from commcare_cloud.commands.ansible.ops_tool import get_couch_config
 from commcare_cloud.commands.command_base import Argument, CommandBase, CommandError
 from commcare_cloud.environment.main import get_environment
+from commcare_cloud.textui import puts
 
 ALLOWED_ENVS = ('backup-production',)
 

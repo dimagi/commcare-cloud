@@ -4,7 +4,6 @@ import time
 from datetime import datetime
 
 import datadog
-from clint.textui import puts, indent
 from memoized import memoized
 
 from commcare_cloud.cli_utils import ask, ask_option
@@ -13,6 +12,7 @@ from commcare_cloud.commands.ansible.helpers import AnsibleContext
 from commcare_cloud.commands.ansible.run_module import run_ansible_module
 from commcare_cloud.commands.ansible.service import COMMCARE_INVENTORY_GROUPS
 from commcare_cloud.commands.command_base import CommandBase, Argument
+from commcare_cloud.textui import puts, indent
 
 
 class Downtime(CommandBase):
