@@ -1,32 +1,11 @@
-- name: Remove old datadog apt keys
-  ansible.builtin.apt_key:
-    id: "{{ item }}"
-    state: absent
-  with_list:
-    - 5F1E256061D813B125E156E8E6266D4AC0962C7D
-    - D75CEA17048B9ACBF186794B32637D44F14F620E
-    - A2923DFF56EDA6E76E55E492D3A80E30382E94DE
-
-# ansible apt_key doesn't do any action on expired keys
-- name: Check for expired datadog apt keys
-  ansible.builtin.command: apt-key export {{ item }}
-  register: expired_datadog_apt_keys
-  changed_when: false
-  failed_when: false
-  with_list:
-    - A2923DFF56EDA6E76E55E492D3A80E30382E94DE
-    - D75CEA17048B9ACBF186794B32637D44F14F620E
-    - 5F1E256061D813B125E156E8E6266D4AC0962C7D
-
-- name: Remove expired datadog apt key manually
-  ansible.builtin.command: apt-key del {{ item.item }}
-  loop: "{{ expired_datadog_apt_keys.results }}"
-  when: item.stdout | trim | length > 0
-
-- name: Remove old datadog apt repository
-  ansible.builtin.apt_repository:
-    repo: 'deb http://apt.datadoghq.com/ stable main'
-    state: absent
+- name: Remove old datadog keys from the legacy apt keyring
+  ansible.builtin.import_role:
+    name: apt_legacy_keys
+  vars:
+    apt_legacy_keys:
+      - 5F1E256061D813B125E156E8E6266D4AC0962C7D
+      - D75CEA17048B9ACBF186794B32637D44F14F620E
+      - A2923DFF56EDA6E76E55E492D3A80E30382E94DE
 
 # the GPG keys were not getting cleaned up by the apt_key module, so we need to do it manually
 - name: Remove all old datadog key files
@@ -37,11 +16,16 @@
     - /etc/apt/keyrings/DATADOG_APT_KEY_382E94DE.gpg
     - /etc/apt/keyrings/DATADOG_APT_KEY_F14F620E.gpg
 
-# the repository configuration was not getting cleaned up by the apt_repository module, so we need to do it manually
+# apt_datadoghq_com.list is the old repo. datadog-agent.list is the current
+# repo, written by apt_repository, which ansible-core 2.25 removes; that can
+# be removed from this list once every environment has run it.
 - name: Remove old datadog repository configuration
   ansible.builtin.file:
-    path: /etc/apt/sources.list.d/apt_datadoghq_com.list
+    path: "/etc/apt/sources.list.d/{{ item }}"
     state: absent
+  loop:
+    - apt_datadoghq_com.list
+    - datadog-agent.list
 
 
 - name: Add new datadog apt key
@@ -53,10 +37,19 @@
     mode: '0644'
 
 - name: Add new datadog apt repository
-  ansible.builtin.apt_repository:
-    repo: "deb [signed-by=/etc/apt/keyrings/DATADOG_APT_KEY_C0962C7D.gpg] http://apt.datadoghq.com/ stable 7"
-    filename: datadog-agent  # must be distinct from apt_datadoghq_com.list used by old repo
-    state: present
+  ansible.builtin.deb822_repository:
+    name: datadog-agent
+    uris: http://apt.datadoghq.com/
+    suites: stable
+    components: "7"
+    signed_by: /etc/apt/keyrings/DATADOG_APT_KEY_C0962C7D.gpg
+  register: datadog_apt_repo
+
+- name: Update package list  # noqa: no-handler
+  # no-handler: apt cache must update before the install task below; handler would run too late
+  ansible.builtin.apt:
+    update_cache: true
+  when: datadog_apt_repo is changed
 
 - name: Install datadog agent
   ansible.builtin.apt:
