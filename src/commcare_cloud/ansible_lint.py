@@ -8,7 +8,6 @@ the ansible directory::
     ansible-lint-cloud                    # check against .ansible-lint-ignore
     ansible-lint-cloud --generate-ignore  # regenerate .ansible-lint-ignore
 """
-import importlib
 import os
 import sys
 
@@ -52,12 +51,6 @@ def main():
     os.environ["PATH"] = os.pathsep.join([bin_dir, os.environ.get("PATH", "")])
     os.chdir(REPO_ROOT)
 
-    # ansible-lint loads its rule modules with `import_module(<file stem>)`
-    # after appending the rules directory to sys.path. The `args` package
-    # (a clint dependency) is earlier on sys.path, so `import args` gets it
-    # instead of the args rule, and ansible-lint crashes. Pre-load the rule
-    # module under that name.
-    sys.modules["args"] = importlib.import_module("ansiblelint.rules.args")
     from ansiblelint.__main__ import _run_cli_entrypoint
     from ansiblelint.cli import get_cli_parser
 
