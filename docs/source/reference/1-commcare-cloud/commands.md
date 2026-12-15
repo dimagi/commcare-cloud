@@ -413,9 +413,9 @@ authenticate using the pem file (or prompt for root password if there is no pem 
 
 ##### The ansible options below are available as well
 ```
-  --become-password-file BECOME_PASSWORD_FILE, --become-pass-file BECOME_PASSWORD_FILE
+  --become-password-file, --become-pass-file BECOME_PASSWORD_FILE
                         Become password file
-  --connection-password-file CONNECTION_PASSWORD_FILE, --conn-pass-file CONNECTION_PASSWORD_FILE
+  --connection-password-file, --conn-pass-file CONNECTION_PASSWORD_FILE
                         Connection password file
   --flush-cache         clear the fact cache for every host in inventory
   --list-hosts          outputs a list of matching hosts; does not execute
@@ -433,30 +433,28 @@ authenticate using the pem file (or prompt for root password if there is no pem 
   --version             show program's version number, config file location,
                         configured module search path, module location,
                         executable location and exit
-  -B SECONDS, --background SECONDS
+  -B, --background SECONDS
                         run asynchronously, failing after X seconds
                         (default=N/A)
   -K, --ask-become-pass
                         ask for privilege escalation password
-  -M MODULE_PATH, --module-path MODULE_PATH
+  -M, --module-path MODULE_PATH
                         prepend colon-separated path(s) to module library
                         (default={{ '{{' }} ANSIBLE_HOME ~
                         "/plugins/modules:/usr/share/ansible/plugins/modules"
                         }}). This argument may be specified multiple times.
-  -P POLL_INTERVAL, --poll POLL_INTERVAL
+  -P, --poll POLL_INTERVAL
                         set the poll interval if using -B (default=15)
-  -e EXTRA_VARS, --extra-vars EXTRA_VARS
+  -e, --extra-vars EXTRA_VARS
                         set additional variables as key=value or YAML/JSON, if
                         filename prepend with @. This argument may be
                         specified multiple times.
-  -f FORKS, --forks FORKS
-                        specify number of parallel processes to use
+  -f, --forks FORKS     specify number of parallel processes to use
                         (default=50)
   -k, --ask-pass        ask for connection password
-  -l SUBSET, --limit SUBSET
-                        further limit selected hosts to an additional pattern
+  -l, --limit SUBSET    further limit selected hosts to an additional pattern
   -o, --one-line        condense output
-  -t TREE, --tree TREE  log output to this directory
+  -t, --tree TREE       log output to this directory
   -v, --verbose         Causes Ansible to print more debug messages. Adding
                         multiple -v will increase the verbosity, the builtin
                         plugins currently evaluate up to -vvvvvv. A reasonable
@@ -478,7 +476,7 @@ authenticate using the pem file (or prompt for root password if there is no pem 
 ```
   control as whom and how to connect to hosts
 
-  --private-key PRIVATE_KEY_FILE, --key-file PRIVATE_KEY_FILE
+  --private-key, --key-file PRIVATE_KEY_FILE
                         use this file to authenticate the connection
   --scp-extra-args SCP_EXTRA_ARGS
                         specify extra arguments to pass to scp only (e.g. -l)
@@ -490,12 +488,12 @@ authenticate using the pem file (or prompt for root password if there is no pem 
                         ProxyCommand)
   --ssh-extra-args SSH_EXTRA_ARGS
                         specify extra arguments to pass to ssh only (e.g. -R)
-  -T TIMEOUT, --timeout TIMEOUT
+  -T, --timeout TIMEOUT
                         override the connection timeout in seconds (default
                         depends on connection)
-  -c CONNECTION, --connection CONNECTION
+  -c, --connection CONNECTION
                         connection type to use (default=ssh)
-  -u REMOTE_USER, --user REMOTE_USER
+  -u, --user REMOTE_USER
                         connect as this user (default=None)
 
 Some actions do not make sense in Ad-Hoc (include, meta, etc)
@@ -553,9 +551,9 @@ authenticate using the pem file (or prompt for root password if there is no pem 
 
 ##### The ansible options below are available as well
 ```
-  --become-password-file BECOME_PASSWORD_FILE, --become-pass-file BECOME_PASSWORD_FILE
+  --become-password-file, --become-pass-file BECOME_PASSWORD_FILE
                         Become password file
-  --connection-password-file CONNECTION_PASSWORD_FILE, --conn-pass-file CONNECTION_PASSWORD_FILE
+  --connection-password-file, --conn-pass-file CONNECTION_PASSWORD_FILE
                         Connection password file
   --flush-cache         clear the fact cache for every host in inventory
   --list-hosts          outputs a list of matching hosts; does not execute
@@ -573,30 +571,28 @@ authenticate using the pem file (or prompt for root password if there is no pem 
   --version             show program's version number, config file location,
                         configured module search path, module location,
                         executable location and exit
-  -B SECONDS, --background SECONDS
+  -B, --background SECONDS
                         run asynchronously, failing after X seconds
                         (default=N/A)
   -K, --ask-become-pass
                         ask for privilege escalation password
-  -M MODULE_PATH, --module-path MODULE_PATH
+  -M, --module-path MODULE_PATH
                         prepend colon-separated path(s) to module library
                         (default={{ '{{' }} ANSIBLE_HOME ~
                         "/plugins/modules:/usr/share/ansible/plugins/modules"
                         }}). This argument may be specified multiple times.
-  -P POLL_INTERVAL, --poll POLL_INTERVAL
+  -P, --poll POLL_INTERVAL
                         set the poll interval if using -B (default=15)
-  -e EXTRA_VARS, --extra-vars EXTRA_VARS
+  -e, --extra-vars EXTRA_VARS
                         set additional variables as key=value or YAML/JSON, if
                         filename prepend with @. This argument may be
                         specified multiple times.
-  -f FORKS, --forks FORKS
-                        specify number of parallel processes to use
+  -f, --forks FORKS     specify number of parallel processes to use
                         (default=50)
   -k, --ask-pass        ask for connection password
-  -l SUBSET, --limit SUBSET
-                        further limit selected hosts to an additional pattern
+  -l, --limit SUBSET    further limit selected hosts to an additional pattern
   -o, --one-line        condense output
-  -t TREE, --tree TREE  log output to this directory
+  -t, --tree TREE       log output to this directory
   -v, --verbose         Causes Ansible to print more debug messages. Adding
                         multiple -v will increase the verbosity, the builtin
                         plugins currently evaluate up to -vvvvvv. A reasonable
@@ -618,7 +614,7 @@ authenticate using the pem file (or prompt for root password if there is no pem 
 ```
   control as whom and how to connect to hosts
 
-  --private-key PRIVATE_KEY_FILE, --key-file PRIVATE_KEY_FILE
+  --private-key, --key-file PRIVATE_KEY_FILE
                         use this file to authenticate the connection
   --scp-extra-args SCP_EXTRA_ARGS
                         specify extra arguments to pass to scp only (e.g. -l)
@@ -630,12 +626,12 @@ authenticate using the pem file (or prompt for root password if there is no pem 
                         ProxyCommand)
   --ssh-extra-args SSH_EXTRA_ARGS
                         specify extra arguments to pass to ssh only (e.g. -R)
-  -T TIMEOUT, --timeout TIMEOUT
+  -T, --timeout TIMEOUT
                         override the connection timeout in seconds (default
                         depends on connection)
-  -c CONNECTION, --connection CONNECTION
+  -c, --connection CONNECTION
                         connection type to use (default=ssh)
-  -u REMOTE_USER, --user REMOTE_USER
+  -u, --user REMOTE_USER
                         connect as this user (default=None)
 
 Some actions do not make sense in Ad-Hoc (include, meta, etc)
@@ -795,11 +791,11 @@ commcare-cloud <env> export-sentry-events -k API_KEY -i ISSUE_ID [--full] [--cur
 
 ##### Options
 
-###### `-k API_KEY, --api-key API_KEY`
+###### `-k, --api-key API_KEY`
 
 Sentry API Key
 
-###### `-i ISSUE_ID, --issue-id ISSUE_ID`
+###### `-i, --issue-id ISSUE_ID`
 
 Sentry project ID
 
@@ -943,9 +939,9 @@ authenticate using the pem file (or prompt for root password if there is no pem 
 
 ##### The ansible-playbook options below are available as well
 ```
-  --become-password-file BECOME_PASSWORD_FILE, --become-pass-file BECOME_PASSWORD_FILE
+  --become-password-file, --become-pass-file BECOME_PASSWORD_FILE
                         Become password file
-  --connection-password-file CONNECTION_PASSWORD_FILE, --conn-pass-file CONNECTION_PASSWORD_FILE
+  --connection-password-file, --conn-pass-file CONNECTION_PASSWORD_FILE
                         Connection password file
   --flush-cache         clear the fact cache for every host in inventory
   --force-handlers      run handlers even if a task fails
@@ -968,20 +964,19 @@ authenticate using the pem file (or prompt for root password if there is no pem 
                         executable location and exit
   -K, --ask-become-pass
                         ask for privilege escalation password
-  -M MODULE_PATH, --module-path MODULE_PATH
+  -M, --module-path MODULE_PATH
                         prepend colon-separated path(s) to module library
                         (default={{ '{{' }} ANSIBLE_HOME ~
                         "/plugins/modules:/usr/share/ansible/plugins/modules"
                         }}). This argument may be specified multiple times.
-  -e EXTRA_VARS, --extra-vars EXTRA_VARS
+  -e, --extra-vars EXTRA_VARS
                         set additional variables as key=value or YAML/JSON, if
                         filename prepend with @. This argument may be
                         specified multiple times.
-  -f FORKS, --forks FORKS
-                        specify number of parallel processes to use
+  -f, --forks FORKS     specify number of parallel processes to use
                         (default=50)
   -k, --ask-pass        ask for connection password
-  -t TAGS, --tags TAGS  only run plays and tasks tagged with these values.
+  -t, --tags TAGS       only run plays and tasks tagged with these values.
                         This argument may be specified multiple times.
   -v, --verbose         Causes Ansible to print more debug messages. Adding
                         multiple -v will increase the verbosity, the builtin
@@ -995,7 +990,7 @@ authenticate using the pem file (or prompt for root password if there is no pem 
 ```
   control as whom and how to connect to hosts
 
-  --private-key PRIVATE_KEY_FILE, --key-file PRIVATE_KEY_FILE
+  --private-key, --key-file PRIVATE_KEY_FILE
                         use this file to authenticate the connection
   --scp-extra-args SCP_EXTRA_ARGS
                         specify extra arguments to pass to scp only (e.g. -l)
@@ -1007,12 +1002,12 @@ authenticate using the pem file (or prompt for root password if there is no pem 
                         ProxyCommand)
   --ssh-extra-args SSH_EXTRA_ARGS
                         specify extra arguments to pass to ssh only (e.g. -R)
-  -T TIMEOUT, --timeout TIMEOUT
+  -T, --timeout TIMEOUT
                         override the connection timeout in seconds (default
                         depends on connection)
-  -c CONNECTION, --connection CONNECTION
+  -c, --connection CONNECTION
                         connection type to use (default=ssh)
-  -u REMOTE_USER, --user REMOTE_USER
+  -u, --user REMOTE_USER
                         connect as this user (default=None)
 
 ```
@@ -1232,7 +1227,7 @@ Set up a private release for running management commands.
 This option implies --limit=django_manage. Use --limit=all
 to set up a private release on all applicable hosts.
 
-###### `-l SUBSET, --limit SUBSET`
+###### `-l, --limit SUBSET`
 
 Limit selected hosts.
 
@@ -1301,11 +1296,11 @@ commcare-cloud <env> clean-releases [-k N] [-x [EXCLUDE ...]]
 
 ##### Options
 
-###### `-k N, --keep N`
+###### `-k, --keep N`
 
 The number of releases to retain. Default: 3
 
-###### `-x [EXCLUDE ...], --exclude [EXCLUDE ...]`
+###### `-x, --exclude [EXCLUDE ...]`
 
 Extra release names to exclude from cleanup, in addition to
 the automatic exclusions such as the current release.
@@ -1339,8 +1334,7 @@ Manage services.
 
 ```
 commcare-cloud <env> service [--only PROCESS_PATTERN]
-                             {celery,commcare,couchdb2,elasticsearch,elasticsearch-classic,formplayer,kafka,nginx,pillowtop,postgresql,redis,webworker}
-                             [{celery,commcare,couchdb2,elasticsearch,elasticsearch-classic,formplayer,kafka,nginx,pillowtop,postgresql,redis,webworker} ...]
+                             {celery,commcare,couchdb2,elasticsearch,elasticsearch-classic,formplayer,kafka,nginx,pillowtop,postgresql,redis,webworker} [{celery,commcare,couchdb2,elasticsearch,elasticsearch-classic,formplayer,kafka,nginx,pillowtop,postgresql,redis,webworker} ...]
                              {start,stop,restart,status,logs,help}
 ```
 
@@ -1471,11 +1465,11 @@ in the history, and so that during it service alerts are silenced.
 
 ##### Options
 
-###### `-m MESSAGE, --message MESSAGE`
+###### `-m, --message MESSAGE`
 
 Optional message to set on Datadog.
 
-###### `-d DURATION, --duration DURATION`
+###### `-d, --duration DURATION`
 
 Max duration in hours for the Datadog downtime after which it will be auto-cancelled.
 This is a safeguard against downtime remaining active and preventing future

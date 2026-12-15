@@ -3,19 +3,18 @@ usage: ansible-playbook [-h] [--version] [-v] [--private-key PRIVATE_KEY_FILE]
                         [--ssh-common-args SSH_COMMON_ARGS]
                         [--sftp-extra-args SFTP_EXTRA_ARGS]
                         [--scp-extra-args SCP_EXTRA_ARGS]
-                        [--ssh-extra-args SSH_EXTRA_ARGS]
-                        [-k | --connection-password-file CONNECTION_PASSWORD_FILE]
+                        [--ssh-extra-args SSH_EXTRA_ARGS] [-k |
+                        --connection-password-file CONNECTION_PASSWORD_FILE]
                         [--force-handlers] [-b]
                         [--become-method BECOME_METHOD]
-                        [--become-user BECOME_USER]
-                        [-K | --become-password-file BECOME_PASSWORD_FILE]
-                        [-t TAGS] [--skip-tags SKIP_TAGS] [-C] [-D]
-                        [-i INVENTORY] [--list-hosts] [-l SUBSET]
-                        [--flush-cache] [-e EXTRA_VARS] [--vault-id VAULT_IDS]
-                        [-J | --vault-password-file VAULT_PASSWORD_FILES]
-                        [-f FORKS] [-M MODULE_PATH] [--syntax-check]
-                        [--list-tasks] [--list-tags] [--step]
-                        [--start-at-task START_AT_TASK]
+                        [--become-user BECOME_USER] [-K |
+                        --become-password-file BECOME_PASSWORD_FILE] [-t TAGS]
+                        [--skip-tags SKIP_TAGS] [-C] [-D] [-i INVENTORY]
+                        [--list-hosts] [-l SUBSET] [--flush-cache]
+                        [-e EXTRA_VARS] [--vault-id VAULT_IDS] [-J |
+                        --vault-password-file VAULT_PASSWORD_FILES] [-f FORKS]
+                        [-M MODULE_PATH] [--syntax-check] [--list-tasks]
+                        [--list-tags] [--step] [--start-at-task START_AT_TASK]
                         playbook [playbook ...]
 
 Runs Ansible playbooks, executing the defined tasks on the targeted hosts.
@@ -24,9 +23,9 @@ positional arguments:
   playbook              Playbook(s)
 
 options:
-  --become-password-file BECOME_PASSWORD_FILE, --become-pass-file BECOME_PASSWORD_FILE
+  --become-password-file, --become-pass-file BECOME_PASSWORD_FILE
                         Become password file
-  --connection-password-file CONNECTION_PASSWORD_FILE, --conn-pass-file CONNECTION_PASSWORD_FILE
+  --connection-password-file, --conn-pass-file CONNECTION_PASSWORD_FILE
                         Connection password file
   --flush-cache         clear the fact cache for every host in inventory
   --force-handlers      run handlers even if a task fails
@@ -44,7 +43,7 @@ options:
                         execute it
   --vault-id VAULT_IDS  the vault identity to use. This argument may be
                         specified multiple times.
-  --vault-password-file VAULT_PASSWORD_FILES, --vault-pass-file VAULT_PASSWORD_FILES
+  --vault-password-file, --vault-pass-file VAULT_PASSWORD_FILES
                         vault password file
   --version             show program's version number, config file location,
                         configured module search path, module location,
@@ -57,26 +56,24 @@ options:
                         ask for vault password
   -K, --ask-become-pass
                         ask for privilege escalation password
-  -M MODULE_PATH, --module-path MODULE_PATH
+  -M, --module-path MODULE_PATH
                         prepend colon-separated path(s) to module library
                         (default={{ ANSIBLE_HOME ~
                         "/plugins/modules:/usr/share/ansible/plugins/modules"
                         }}). This argument may be specified multiple times.
-  -e EXTRA_VARS, --extra-vars EXTRA_VARS
+  -e, --extra-vars EXTRA_VARS
                         set additional variables as key=value or YAML/JSON, if
                         filename prepend with @. This argument may be
                         specified multiple times.
-  -f FORKS, --forks FORKS
-                        specify number of parallel processes to use
+  -f, --forks FORKS     specify number of parallel processes to use
                         (default=50)
   -h, --help            show this help message and exit
-  -i INVENTORY, --inventory INVENTORY, --inventory-file INVENTORY
+  -i, --inventory, --inventory-file INVENTORY
                         specify inventory host path or comma separated host
                         list. This argument may be specified multiple times.
   -k, --ask-pass        ask for connection password
-  -l SUBSET, --limit SUBSET
-                        further limit selected hosts to an additional pattern
-  -t TAGS, --tags TAGS  only run plays and tasks tagged with these values.
+  -l, --limit SUBSET    further limit selected hosts to an additional pattern
+  -t, --tags TAGS       only run plays and tasks tagged with these values.
                         This argument may be specified multiple times.
   -v, --verbose         Causes Ansible to print more debug messages. Adding
                         multiple -v will increase the verbosity, the builtin
@@ -88,7 +85,7 @@ options:
 Connection Options:
   control as whom and how to connect to hosts
 
-  --private-key PRIVATE_KEY_FILE, --key-file PRIVATE_KEY_FILE
+  --private-key, --key-file PRIVATE_KEY_FILE
                         use this file to authenticate the connection
   --scp-extra-args SCP_EXTRA_ARGS
                         specify extra arguments to pass to scp only (e.g. -l)
@@ -100,12 +97,12 @@ Connection Options:
                         ProxyCommand)
   --ssh-extra-args SSH_EXTRA_ARGS
                         specify extra arguments to pass to ssh only (e.g. -R)
-  -T TIMEOUT, --timeout TIMEOUT
+  -T, --timeout TIMEOUT
                         override the connection timeout in seconds (default
                         depends on connection)
-  -c CONNECTION, --connection CONNECTION
+  -c, --connection CONNECTION
                         connection type to use (default=ssh)
-  -u REMOTE_USER, --user REMOTE_USER
+  -u, --user REMOTE_USER
                         connect as this user (default=None)
 
 Privilege Escalation Options:
