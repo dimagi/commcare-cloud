@@ -6,31 +6,54 @@
     name: gnupg2
     state: present
 
-- name: Download OpenJDK PGP key (works with Bionic behind a proxy)
-  when: not ansible_check_mode
+# One-time migration from apt_repository and apt_key, which ansible-core 2.25
+# removes. Can be removed once every environment has run it.
+- name: Remove OpenJDK PPA files written for apt_repository and apt_key
   become: true
-  ansible.builtin.get_url:
-    dest: /usr/local/src/java_openjdk.asc
-    mode: "0644"
-    url: "{{ sansible_java_apt_keyserver }}/pks/lookup?op=get&search=0x{{ sansible_java_apt_key_id }}"
-  retries: 2
-  delay: 10
-  register: sansible_java_pgp_result
-  until: sansible_java_pgp_result is succeeded
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/apt/sources.list.d/ppa_launchpad_net_openjdk_r_ppa_ubuntu.list
+    - /usr/local/src/java_openjdk.asc
 
-- name: Ensures OpenJDK PGP key is known
+- name: Remove OpenJDK PPA key from the legacy apt keyring
   become: true
-  ansible.builtin.apt_key:
-    file: /usr/local/src/java_openjdk.asc
-    id: "{{ sansible_java_apt_key_id }}"
-    state: present
+  ansible.builtin.import_role:
+    name: apt_legacy_keys
+  vars:
+    apt_legacy_keys:
+      - DA1A4A13543B466853BAF164EB9B1D8886F44E2A
+
+# Fingerprint F7C313DB11F1ED148BB5117C08B3810CB7017B89. Downloading it with
+# signed_by isn't idempotent: keyserver.ubuntu.com orders the armor headers
+# differently between requests.
+- name: Add OpenJDK PPA key
+  become: true
+  ansible.builtin.copy:
+    src: openjdk-r-ppa.asc
+    dest: /etc/apt/keyrings/
+    owner: root
+    group: root
+    mode: '0644'
 
 - name: Add OpenJDK repo
   become: true
-  ansible.builtin.apt_repository:
-    repo: "{{ sansible_java_apt_repo }}"
-    state: present
+  ansible.builtin.deb822_repository:
+    name: openjdk-r-ppa
+    uris: "{{ sansible_java_apt_repo.uris }}"
+    suites: "{{ sansible_java_apt_repo.suites }}"
+    components: "{{ sansible_java_apt_repo.components | default(omit) }}"
+    signed_by: /etc/apt/keyrings/openjdk-r-ppa.asc
+    trusted: "{{ sansible_java_apt_repo.trusted | default(omit) }}"
+  register: sansible_java_apt_repo_result
+
+- name: Update package list  # noqa: no-handler
+  # no-handler: apt cache must update before the install task below; handler would run too late
+  become: true
+  ansible.builtin.apt:
     update_cache: true
+  when: sansible_java_apt_repo_result is changed
 
 - name: "Install OpenJDK Java {{ sansible_java_version }}"
   become: true

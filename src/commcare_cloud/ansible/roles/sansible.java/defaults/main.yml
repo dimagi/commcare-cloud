@@ -1,7 +1,8 @@
 ---
 
-sansible_java_apt_key_id: EB9B1D8886F44E2A
-sansible_java_apt_keyserver: http://eu.pool.sks-keyservers.net
-sansible_java_apt_repo: "deb http://ppa.launchpad.net/openjdk-r/ppa/ubuntu {{ ansible_facts.distribution_release | lower }} main"
+sansible_java_apt_repo:
+  uris: https://ppa.launchpadcontent.net/openjdk-r/ppa/ubuntu
+  suites: "{{ ansible_facts.distribution_release | lower }}"
+  components: main
 sansible_java_set_as_default: true
 sansible_java_version: 7
