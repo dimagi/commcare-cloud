@@ -19,8 +19,11 @@ from importlib.metadata import entry_points
 
 # Leaf keys of values that are not secret
 UNMASKED_KEYS = frozenset({
+    "BOOKKEEPER_CONTACT_EMAILS",
     "COUCH_USERNAME",
     "MAXMIND_ACCOUNT_ID",
+    "OFFBOARDING_PLATFORMS",
+    "OFFBOARDING_PROTECTED_EMAILS",
     "SENTRY_PROJECT_ID",
     "SUPERVISOR_HTTP_USERNAME",
     # POSTGRES_USERS
@@ -120,8 +123,9 @@ def _do_not_register(value):
 def register_secret_value(path, value):
     """Register the parts of a secret that `is_masked()` says to mask
 
-    `value` is the content of an encrypted vars file, and `path` is the
-    path to it, as described in `is_masked()`. Does nothing on ansible-core
+    `value` is the content of an encrypted vars file, or a secret from
+    another source such as the cchq_aws_secret lookup. `path` is the path
+    to it, as described in `is_masked()`. Does nothing on ansible-core
     without secret masking (before 2.22).
     """
     try:
