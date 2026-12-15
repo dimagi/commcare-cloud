@@ -3,8 +3,6 @@ import shlex
 import textwrap
 from io import open
 
-from clint.textui import puts
-
 from commcare_cloud.cli_utils import ask
 from commcare_cloud.colors import color_code, color_notice, color_summary
 from commcare_cloud.commands.command_base import CommandBase
@@ -13,6 +11,7 @@ from commcare_cloud.environment.paths import (
     PACKAGE_BASE,
     get_virtualenv_bin_path,
 )
+from commcare_cloud.textui import puts
 
 
 class Configure(CommandBase):

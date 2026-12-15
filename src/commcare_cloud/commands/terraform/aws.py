@@ -13,13 +13,13 @@ import boto3
 import jinja2
 import requests
 import yaml
-from clint.textui import puts
 from memoized import memoized
 from simplejson import JSONDecodeError
 
 from commcare_cloud.cli_utils import print_command
 from commcare_cloud.colors import color_notice, color_success
 from commcare_cloud.commands.command_base import Argument, CommandBase
+from commcare_cloud.textui import puts
 from commcare_cloud.user_utils import get_default_username, \
     print_help_message_about_the_commcare_cloud_default_username_env_var
 from commcare_cloud.environment.main import get_environment

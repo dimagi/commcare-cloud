@@ -4,11 +4,10 @@ import os
 import shlex
 from collections import namedtuple, defaultdict
 
-from clint.textui import puts
-
 from commcare_cloud.cli_utils import has_arg, ask
 from commcare_cloud.colors import color_error, color_success
 from commcare_cloud.environment.paths import ANSIBLE_DIR, ANSIBLE_ROLES_PATH, ANSIBLE_COLLECTIONS_PATH
+from commcare_cloud.textui import puts
 
 DEPRECATED_ANSIBLE_ARGS = []
 

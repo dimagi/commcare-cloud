@@ -1,7 +1,6 @@
-from clint.textui import puts
-
 from commcare_cloud.colors import color_notice
 from commcare_cloud.commands.command_base import CommandBase
+from commcare_cloud.textui import puts
 
 
 class Install(CommandBase):

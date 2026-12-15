@@ -4,9 +4,8 @@ import subprocess
 import sys
 from io import open
 
-from clint.textui import puts
-
 from commcare_cloud.colors import color_code, color_error
+from commcare_cloud.textui import puts
 
 from .environment.paths import ANSIBLE_DIR
 

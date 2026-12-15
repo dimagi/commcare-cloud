@@ -1,27 +1,28 @@
 # coding=utf-8
-from clint.textui import colored
+from ansible.utils.color import stringc
 
 
-def colored_none(string, *args, **kwargs):
-    return string
+def color(name):
+    def colorize(text, bold=False):
+        # ansible's "bright" colors use the bold attribute
+        return stringc(text, f"bright {name}" if bold else name)
+    return colorize
 
 
-color_code = colored.cyan  # for underlying bash commands that are being run
-color_error = colored.red  # for errors, things that have gone wrong (irrecoverably)
-color_highlight = colored.yellow  # for highlighting the thing the user is most likely to use
-color_notice = colored.yellow  # for notices, "PSAs", or important FYIs to the user
-color_prompt = colored_none  # for prompts requiring a user response
-color_success = colored.green  # for success messages
-color_summary = colored.blue  # for useful summarizing output in a sea of verbose output
-color_warning = colored.magenta  # for warnings about things likely to be problematic
-color_link = colored.blue  # for hyperlinks
+color_code = color("cyan")  # for underlying bash commands that are being run
+color_error = color("red")  # for errors, things that have gone wrong (irrecoverably)
+color_highlight = color("yellow")  # for highlighting the thing the user is most likely to use
+color_notice = color("yellow")  # for notices, "PSAs", or important FYIs to the user
+color_success = color("green")  # for success messages
+color_summary = color("blue")  # for useful summarizing output in a sea of verbose output
+color_warning = color("magenta")  # for warnings about things likely to be problematic
+color_link = color("blue")  # for hyperlinks
 
 # for diffs
-color_added = colored.green
-color_removed = colored.red
-color_unchanged = colored.cyan
-color_changed = colored.yellow
-
+color_added = color("green")
+color_removed = color("red")
+color_unchanged = color("cyan")
+color_changed = color("yellow")
 
 # For future reference here are the ansible colors
 #

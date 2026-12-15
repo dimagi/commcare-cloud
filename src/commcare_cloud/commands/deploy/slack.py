@@ -4,10 +4,10 @@ from datetime import datetime
 import random
 import requests
 import re
-from clint.textui import puts
 from requests import RequestException
 
 from commcare_cloud.colors import color_warning
+from commcare_cloud.textui import puts
 
 
 class Emoji(Enum):

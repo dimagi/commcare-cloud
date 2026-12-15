@@ -6,7 +6,6 @@ from contextlib import contextmanager
 from io import open
 
 import yaml
-from clint.textui import indent, puts
 from couchdb_cluster_admin.describe import print_shard_table
 from couchdb_cluster_admin.doc_models import ShardAllocationDoc
 from couchdb_cluster_admin.file_plan import (
@@ -57,6 +56,7 @@ from commcare_cloud.commands.migrations.copy_files import (
     teardown_auth,
 )
 from commcare_cloud.commands.utils import render_template
+from commcare_cloud.textui import indent, puts
 
 TEMPLATE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates')
 PLAY_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plays')

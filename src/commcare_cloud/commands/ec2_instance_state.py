@@ -1,7 +1,5 @@
 import json
 
-from clint.textui import puts
-
 from commcare_cloud.commands import shared_args
 from commcare_cloud.commands.ansible.ansible_playbook import (
     run_ansible_playbook,
@@ -13,6 +11,7 @@ from commcare_cloud.commands.command_base import (
     CommandError,
 )
 from commcare_cloud.commands.terraform.aws import is_aws_env
+from commcare_cloud.textui import puts
 
 ACTIONS = ['describe', 'start', 'stop', 'stop_and_start']
 

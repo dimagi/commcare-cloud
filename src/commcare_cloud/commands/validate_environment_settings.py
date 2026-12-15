@@ -1,8 +1,7 @@
 # coding: utf-8
-from clint.textui import puts
-
 from commcare_cloud.colors import color_error, color_success
 from commcare_cloud.environment.main import get_environment
+from commcare_cloud.textui import puts
 from .command_base import CommandBase
 
 

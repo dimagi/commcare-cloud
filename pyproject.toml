@@ -16,7 +16,6 @@ dependencies = [
     "ansible-inventory==0.6.4",
     "attrs",
     "boto3",
-    "clint",
     "commcare-cloud-galaxy",
     "couchdb-cluster-admin",
     "cryptography",

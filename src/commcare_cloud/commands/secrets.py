@@ -3,13 +3,13 @@ import json
 import sys
 
 import yaml
-from clint.textui import puts
 
 from commcare_cloud.colors import color_error
 from commcare_cloud.commands.command_base import CommandBase, Argument
 from commcare_cloud.environment.main import get_environment
 from commcare_cloud.environment.secrets.backends import all_secrets_backends_by_name
 from commcare_cloud.environment.secrets.secrets_schema import get_known_secret_specs
+from commcare_cloud.textui import puts
 
 
 class Secrets(CommandBase):
