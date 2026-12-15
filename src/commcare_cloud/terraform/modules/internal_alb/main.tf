@@ -6,7 +6,7 @@ resource "aws_lb" "this" {
   security_groups    = var.security_groups
   idle_timeout       = 1200
 
-  enable_deletion_protection = true
+  enable_deletion_protection = var.environment == "bk-production" ? false : true
 
   tags = {
     Environment = var.environment
