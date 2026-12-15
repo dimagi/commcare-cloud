@@ -3,4 +3,5 @@
   ansible.builtin.apt:
     name:
       - htop
+      - python3-debian  # required by deb822_repository
     state: present
