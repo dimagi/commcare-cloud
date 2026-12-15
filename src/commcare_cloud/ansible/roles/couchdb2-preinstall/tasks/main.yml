@@ -27,12 +27,27 @@
     group: root
     mode: '0644'
 
+# One-time migration from apt_repository, which ansible-core 2.25 removes.
+# Can be removed once every environment has run it.
+- name: Remove couchdb apt source written by apt_repository
+  ansible.builtin.file:
+    path: /etc/apt/sources.list.d/apache_jfrog_io_artifactory_couchdb_deb.list
+    state: absent
+
 - name: Add couchdb apt repository
-  ansible.builtin.apt_repository:
-    repo: >-
-      deb [signed-by=/etc/apt/keyrings/390EF70BB1EA12B2773962950EE62FB37A00258D.gpg]
-      https://apache.jfrog.io/artifactory/couchdb-deb/ {{ ansible_facts.distribution_release }} main
-    state: present
+  ansible.builtin.deb822_repository:
+    name: couchdb
+    uris: https://apache.jfrog.io/artifactory/couchdb-deb/
+    suites: "{{ ansible_facts.distribution_release }}"
+    components: main
+    signed_by: /etc/apt/keyrings/390EF70BB1EA12B2773962950EE62FB37A00258D.gpg
+  register: couchdb_apt_repo
+
+- name: Update package list  # noqa: no-handler
+  # no-handler: apt cache must update before the install task below; handler would run too late
+  ansible.builtin.apt:
+    update_cache: true
+  when: couchdb_apt_repo is changed
 
 - name: pre-seed couchdb conf
   ansible.builtin.debconf:
