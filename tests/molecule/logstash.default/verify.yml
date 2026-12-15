@@ -35,9 +35,21 @@
         "/usr/lib/jvm/java-8-openjdk-$(dpkg --print-architecture)/jre/bin/java"
       changed_when: false
 
-    - name: Assert the Elastic key is trusted
-      ansible.builtin.shell: apt-key export 46095ACC8548582C1A2699A9D27D666CD88E42B4 2>/dev/null | grep -q 'BEGIN PGP PUBLIC KEY BLOCK'
+    - name: Assert the Elastic repo is signed by the Elastic key
+      ansible.builtin.shell: >
+        grep -qx 'Signed-By: /etc/apt/keyrings/elastic-7.x.asc' /etc/apt/sources.list.d/elastic-7.x.sources
+        && grep -q 'BEGIN PGP PUBLIC KEY BLOCK' /etc/apt/keyrings/elastic-7.x.asc
       changed_when: false
+
+    - name: Assert the apt_repository source is gone
+      ansible.builtin.command: test ! -e /etc/apt/sources.list.d/artifacts_elastic_co_packages_7_x_apt.list
+      changed_when: false
+
+    - name: Assert the Elastic key is gone from the legacy apt keyring
+      ansible.builtin.command: apt-key export 46095ACC8548582C1A2699A9D27D666CD88E42B4
+      register: legacy_elastic_key
+      changed_when: false
+      failed_when: "'BEGIN PGP PUBLIC KEY BLOCK' in legacy_elastic_key.stdout"
 
     - name: Assert logstash user has logstash as its primary group
       ansible.builtin.shell: test "$(id -gn logstash)" = logstash

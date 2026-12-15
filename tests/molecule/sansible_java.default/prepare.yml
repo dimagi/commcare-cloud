@@ -26,6 +26,12 @@
       ansible.builtin.apt:
         update_cache: true
 
+    # bootstrap-machine installs it on real hosts.
+    - name: Install python3-debian for deb822_repository
+      ansible.builtin.apt:
+        name: python3-debian
+        state: present
+
     - name: Stub the keyserver, PPA and packages
       when: lookup('env', real_install_env) != '1'
       block:

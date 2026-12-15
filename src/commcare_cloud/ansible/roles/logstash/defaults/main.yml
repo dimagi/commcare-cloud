@@ -1,7 +1,5 @@
 ---
 
-logstash_apt_key_url: https://artifacts.elastic.co/GPG-KEY-elasticsearch
-logstash_apt_repo: "deb https://artifacts.elastic.co/packages/{{ logstash_family }}/apt stable main"
 logstash_family: "7.x"
 logstash_group: logstash
 logstash_java_apt_keyserver: https://keyserver.ubuntu.com
