@@ -23,17 +23,12 @@
     mode: "0750"
     state: directory
 
-- name: Add Elastic gpg key
+- name: Add Elastic apt repository
   become: true
-  ansible.builtin.apt_key:
-    url: "{{ logstash_apt_key_url }}"
-    state: present
-
-- name: Install Logstash repo
-  become: true
-  ansible.builtin.apt_repository:
-    repo: "{{ logstash_apt_repo }}"
-    state: present
+  ansible.builtin.import_role:
+    name: elastic_apt
+  vars:
+    elastic_apt_version: "{{ logstash_family }}"
 
 - name: Install Logstash
   become: true

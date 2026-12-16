@@ -1,20 +1,21 @@
 ---
-# set_fact takes precedence over role defaults, but not over role params,
-# so set logstash_java_apt_keyserver, which logstash passes to sansible.java
-# as a role param.
-- name: Use the fake keyserver and repos from prepare.yml
+- name: Use the fake repos from prepare.yml
   hosts: all
   gather_facts: false
   tasks:
-    - name: Point sansible.java, logstash and filebeat at the fakes
+    - name: Point sansible.java and the Elastic repo at the fakes
       when: lookup('env', 'MOLECULE_LOGSTASH_REAL_INSTALL') != '1'
       ansible.builtin.set_fact:
-        logstash_java_apt_keyserver: file:///var/tmp/fake-keyserver
-        sansible_java_apt_repo: deb [trusted=yes] file:/var/tmp/fake-ppa ./
-        logstash_apt_key_url: http://127.0.0.1:8080/GPG-KEY-elasticsearch
-        logstash_apt_repo: deb [trusted=yes] http://127.0.0.1:8080 ./
-        filebeat_apt_key_url: http://127.0.0.1:8080/GPG-KEY-elasticsearch
-        filebeat_apt_repo: deb [trusted=yes] http://127.0.0.1:8080 ./
+        # The fake repos are flat and unsigned.
+        sansible_java_apt_repo:
+          uris: file:/var/tmp/fake-ppa
+          suites: ./
+          trusted: true
+        elastic_apt_repo:
+          uris: http://127.0.0.1:8080
+          suites: ./
+          signed_by: http://127.0.0.1:8080/GPG-KEY-elasticsearch
+          trusted: true
 
 - name: Deploy logstash and filebeat
   ansible.builtin.import_playbook: ../../../src/commcare_cloud/ansible/deploy_logstash.yml

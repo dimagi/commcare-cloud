@@ -4,19 +4,16 @@
   vars:
     # Scenarios that import this playbook can set their own env var.
     real_install_env: MOLECULE_SANSIBLE_JAVA_REAL_INSTALL
-    key_id: EB9B1D8886F44E2A
     ppa_dir: /var/tmp/fake-ppa
     pkg_trees: /var/tmp/fake-packages
   tasks:
-    # The role installs gnupg2, downloads the OpenJDK PPA key from a
-    # keyserver, adds the PPA (which updates the apt cache), and installs
-    # openjdk-8-jdk and ca-certificates-java. By default, serve the real key
-    # from a local file and fake packages from a local apt repo, so the role
-    # itself needs no network. converge.yml points the role at the local key
-    # and repo.
+    # The role installs gnupg2, adds the PPA and its key, updates the apt
+    # cache, and installs openjdk-8-jdk and ca-certificates-java. By default,
+    # serve fake packages from a local apt repo, so the role itself needs no
+    # network. converge.yml points the role at the local repo.
     #
     # To occasionally manually check that the role works with the real
-    # keyserver, PPA and packages (NOT FOR ROUTINE/CI USE):
+    # PPA and packages (NOT FOR ROUTINE/CI USE):
     #
     #   MOLECULE_SANSIBLE_JAVA_REAL_INSTALL=1 ./tests/molecule/run.sh sansible_java default
     #
@@ -26,27 +23,40 @@
       ansible.builtin.apt:
         update_cache: true
 
-    - name: Stub the keyserver, PPA and packages
+    # bootstrap-machine installs python3-debian, which deb822_repository
+    # needs, on real hosts. gnupg2 is for apt-key.
+    - name: Install python3-debian and gnupg2
+      ansible.builtin.apt:
+        name:
+          - python3-debian
+          - gnupg2
+        state: present
+
+    # What apt_repository and apt_key left on existing hosts, which the role
+    # removes.
+    - name: Seed the files written for apt_repository and apt_key
+      ansible.builtin.copy:
+        dest: "{{ item }}"
+        mode: "0644"
+        content: "# placeholder\n"
+      loop:
+        - /etc/apt/sources.list.d/ppa_launchpad_net_openjdk_r_ppa_ubuntu.list
+        - /usr/local/src/java_openjdk.asc
+
+    # openjdk-r-ppa.asc is the PPA's old key, which apt_key added.
+    - name: Seed the OpenJDK PPA key in the legacy apt keyring
+      ansible.builtin.command: apt-key add -
+      args:
+        stdin: "{{ lookup('ansible.builtin.file', 'openjdk-r-ppa.asc') }}"
+      changed_when: true
+
+    - name: Stub the PPA and packages
       when: lookup('env', real_install_env) != '1'
       block:
         - name: Get DEB architecture
           ansible.builtin.command: dpkg --print-architecture
           register: deb_arch
           changed_when: false
-
-        - name: Create fake keyserver directory
-          ansible.builtin.file:
-            path: /var/tmp/fake-keyserver/pks
-            state: directory
-            mode: "0755"
-
-        # get_url reads a file:// URL's query string as part of the file
-        # name, so this is the path the role's keyserver URL resolves to.
-        - name: Add the OpenJDK PPA key to the fake keyserver
-          ansible.builtin.copy:
-            src: openjdk-r-ppa.asc
-            dest: "/var/tmp/fake-keyserver/pks/lookup?op=get&search=0x{{ key_id }}"
-            mode: "0644"
 
         - name: Create fake package trees
           ansible.builtin.file:
@@ -131,15 +141,12 @@
             - openjdk-8-jdk
             - ca-certificates-java
 
-        # Install the real packages the role needs from the archive before
-        # disabling it: gnupg2 brings gpg-agent, which the role's apt-key
-        # add needs, and ca-certificates (a dependency of the real
+        # Install the real package the role needs from the archive before
+        # disabling it: ca-certificates (a dependency of the real
         # ca-certificates-java) provides update-ca-certificates.
-        - name: Install gnupg2 and ca-certificates
+        - name: Install ca-certificates
           ansible.builtin.apt:
-            name:
-              - gnupg2
-              - ca-certificates
+            name: ca-certificates
             state: present
 
         - name: Index the fake PPA

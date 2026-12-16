@@ -1,16 +1,43 @@
-# ansible-core 2.11 wrote the PPA with the old ppa.launchpad.net URL. Newer
-# versions add the ppa.launchpadcontent.net URL alongside it instead of
-# replacing it, so the PPA is configured twice.
-# This one-time migration can be removed during or after upgrading Ubuntu.
-- name: Remove git PPA source written by older Ansible
-  ansible.builtin.apt_repository:
-    repo: "deb http://ppa.launchpad.net/git-core/ppa/ubuntu {{ ansible_facts.distribution_release }} main"
+# One-time migration from apt_repository and apt_key, which ansible-core 2.25
+# removes. Can be removed once every environment has run it.
+# ansible-core 2.11 wrote the PPA with the old ppa.launchpad.net URL, which
+# may be in either file.
+- name: Remove git PPA sources written by apt_repository
+  ansible.builtin.file:
+    path: "/etc/apt/sources.list.d/{{ item }}"
     state: absent
+  loop:
+    - "ppa_git_core_ppa_{{ ansible_facts.distribution_release }}.list"
+    - ppa_launchpad_net_git_core_ppa_ubuntu.list
+
+# The PPA signs with both keys; apt_repository added whichever Launchpad
+# listed at the time.
+- name: Remove git PPA keys from the legacy apt keyring
+  ansible.builtin.import_role:
+    name: apt_legacy_keys
+  vars:
+    apt_legacy_keys:
+      - F911AB184317630C59970973E363C90F8F1B6217
+      - E1DD270288B4E6030699E45FA1715D88E1DF1F24
+
+# Fingerprint F911AB184317630C59970973E363C90F8F1B6217. Downloading it with
+# signed_by isn't idempotent: keyserver.ubuntu.com orders the armor headers
+# differently between requests.
+- name: Add git apt key
+  ansible.builtin.copy:
+    src: git-core-ppa.asc
+    dest: /etc/apt/keyrings/
+    owner: root
+    group: root
+    mode: '0644'
 
 - name: Add git apt repo
-  ansible.builtin.apt_repository:
-    repo: ppa:git-core/ppa
-    state: present
+  ansible.builtin.deb822_repository:
+    name: git-core-ppa
+    uris: https://ppa.launchpadcontent.net/git-core/ppa/ubuntu
+    suites: "{{ ansible_facts.distribution_release }}"
+    components: main
+    signed_by: /etc/apt/keyrings/git-core-ppa.asc
   register: add_git_repo
 
 - name: Update package list  # noqa: no-handler

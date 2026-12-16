@@ -14,9 +14,24 @@
         /usr/lib/jvm/java-8-openjdk-{{ deb_arch.stdout }}/jre/bin/java
       changed_when: false
 
-    - name: Assert the OpenJDK PPA key is trusted
-      ansible.builtin.shell: apt-key export EB9B1D8886F44E2A 2>/dev/null | grep -q 'BEGIN PGP PUBLIC KEY BLOCK'
+    - name: Assert the OpenJDK PPA has a key
+      ansible.builtin.shell: >
+        key=$(sed -n 's/^Signed-By: //p' /etc/apt/sources.list.d/openjdk-r-ppa.sources)
+        && grep -q 'BEGIN PGP PUBLIC KEY BLOCK' "$key"
       changed_when: false
+
+    - name: Assert the files written for apt_repository and apt_key are gone
+      ansible.builtin.command: test ! -e {{ item }}
+      changed_when: false
+      loop:
+        - /etc/apt/sources.list.d/ppa_launchpad_net_openjdk_r_ppa_ubuntu.list
+        - /usr/local/src/java_openjdk.asc
+
+    - name: Assert the OpenJDK PPA key is gone from the legacy apt keyring
+      ansible.builtin.command: apt-key export DA1A4A13543B466853BAF164EB9B1D8886F44E2A
+      register: legacy_openjdk_key
+      changed_when: false
+      failed_when: "'BEGIN PGP PUBLIC KEY BLOCK' in legacy_openjdk_key.stdout"
 
     - name: Assert the Java CA keystore exists
       ansible.builtin.command: test -f /etc/ssl/certs/java/cacerts

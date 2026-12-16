@@ -26,6 +26,30 @@
       ansible.builtin.shell: test "$(stat -c %a /etc/datadog-agent/datadog.yaml)" = 640
       changed_when: false
 
+    - name: Assert the datadog repo is signed by the vendored key
+      ansible.builtin.command: >
+        grep -qx 'Signed-By: /etc/apt/keyrings/DATADOG_APT_KEY_C0962C7D.gpg'
+        /etc/apt/sources.list.d/datadog-agent.sources
+      changed_when: false
+
+    - name: Assert old datadog sources are gone
+      ansible.builtin.command: test ! -e /etc/apt/sources.list.d/{{ item }}
+      changed_when: false
+      loop:
+        - apt_datadoghq_com.list
+        - datadog-agent.list
+
+    # A2923DFF is expired, which apt_key ignored.
+    - name: Assert old datadog keys are gone from the legacy apt keyring
+      ansible.builtin.command: apt-key export {{ item }}
+      register: legacy_datadog_key
+      changed_when: false
+      failed_when: "'BEGIN PGP PUBLIC KEY BLOCK' in legacy_datadog_key.stdout"
+      loop:
+        - 5F1E256061D813B125E156E8E6266D4AC0962C7D
+        - D75CEA17048B9ACBF186794B32637D44F14F620E
+        - A2923DFF56EDA6E76E55E492D3A80E30382E94DE
+
     - name: Assert disk integration config rendered
       ansible.builtin.command: test -f /etc/datadog-agent/conf.d/disk.d/conf.yaml
       changed_when: false

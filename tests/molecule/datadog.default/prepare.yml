@@ -2,10 +2,13 @@
 - name: Prepare
   hosts: all
   tasks:
-    - name: Ensure gnupg is present
-      # would be nice to get this included in the base image, but until then...
+    # gnupg for apt-key; bootstrap-machine installs python3-debian, which
+    # deb822_repository needs, on real hosts.
+    - name: Ensure gnupg and python3-debian are present
       ansible.builtin.apt:
-        name: gnupg
+        name:
+          - gnupg
+          - python3-debian
         state: present
         update_cache: true
 
@@ -18,12 +21,19 @@
         - "{{ playbook_dir }}/../../../src/commcare_cloud/ansible/roles/datadog/files/DATADOG_APT_KEY_F14F620E.gpg"
 
     - name: Import vendored legacy datadog keys
-      ansible.builtin.apt_key:
-        file: "/tmp/{{ item | basename }}"
-        state: present
+      ansible.builtin.command: apt-key add /tmp/{{ item | basename }}
+      changed_when: true
       loop:
         - "{{ playbook_dir }}/../../../src/commcare_cloud/ansible/roles/datadog/files/DATADOG_APT_KEY_C0962C7D.gpg"
         - "{{ playbook_dir }}/../../../src/commcare_cloud/ansible/roles/datadog/files/DATADOG_APT_KEY_F14F620E.gpg"
+
+    # gpg needs a home directory for its lock files and the dirmngr socket
+    # that --recv-keys uses. apt-key add uses a temporary one instead.
+    - name: Create the gpg home directory
+      ansible.builtin.file:
+        path: ~/.gnupg
+        state: directory
+        mode: "0700"
 
     - name: Seed one expired legacy datadog apt key
       ansible.builtin.command: >
@@ -47,6 +57,7 @@
         - /etc/apt/keyrings/DATADOG_APT_KEY_382E94DE.gpg
         - /etc/apt/keyrings/DATADOG_APT_KEY_F14F620E.gpg
         - /etc/apt/sources.list.d/apt_datadoghq_com.list
+        - /etc/apt/sources.list.d/datadog-agent.list
         - /etc/apt/trusted.gpg.d/datadog-archive-keyring.gpg
 
     # The role installs the datadog-agent package from apt.datadoghq.com. Serve

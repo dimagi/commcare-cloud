@@ -1,0 +1,33 @@
+---
+# Used by common_installs, postgresql_base and pg_backup. apt fails if two
+# sources for the same suite have different Signed-By values, so the repo is
+# defined only here.
+
+# One-time migration from apt_repository and apt_key, which ansible-core 2.25
+# removes. Can be removed once every environment has run it.
+- name: Remove PostgreSQL apt source written by apt_repository
+  ansible.builtin.file:
+    path: /etc/apt/sources.list.d/apt_postgresql_org_pub_repos_apt.list
+    state: absent
+
+- name: Remove PostgreSQL key from the legacy apt keyring
+  ansible.builtin.import_role:
+    name: apt_legacy_keys
+  vars:
+    apt_legacy_keys:
+      - B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
+
+- name: Add PostgreSQL apt repository
+  ansible.builtin.deb822_repository:
+    name: postgresql
+    uris: http://apt.postgresql.org/pub/repos/apt/
+    suites: "{{ ansible_facts.lsb.codename }}-pgdg"
+    components: main
+    signed_by: https://www.postgresql.org/media/keys/ACCC4CF8.asc
+  register: postgresql_apt_repo
+
+- name: Update package list  # noqa: no-handler
+  # no-handler: apt cache must update before the caller installs packages; handler would run too late
+  ansible.builtin.apt:
+    update_cache: true
+  when: postgresql_apt_repo is changed

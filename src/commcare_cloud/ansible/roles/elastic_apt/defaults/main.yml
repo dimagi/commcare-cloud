@@ -1,0 +1,7 @@
+---
+# elastic_apt_version is required, e.g. 7.x
+elastic_apt_repo:
+  uris: "https://artifacts.elastic.co/packages/{{ elastic_apt_version }}/apt"
+  suites: stable
+  components: main
+  signed_by: https://artifacts.elastic.co/GPG-KEY-elasticsearch

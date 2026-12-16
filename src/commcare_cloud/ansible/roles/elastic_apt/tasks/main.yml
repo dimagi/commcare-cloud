@@ -1,0 +1,34 @@
+---
+# Used by filebeat and logstash, which run on the same hosts. apt fails if two
+# sources for the same suite have different Signed-By values, so the repo is
+# defined only here.
+
+# One-time migration from apt_repository and apt_key, which ansible-core 2.25
+# removes. Can be removed once every environment has run it.
+- name: Remove Elastic apt source written by apt_repository
+  ansible.builtin.file:
+    path: "/etc/apt/sources.list.d/artifacts_elastic_co_packages_{{ elastic_apt_version | regex_replace('[^a-zA-Z0-9]', '_') }}_apt.list"
+    state: absent
+
+- name: Remove Elastic key from the legacy apt keyring
+  ansible.builtin.import_role:
+    name: apt_legacy_keys
+  vars:
+    apt_legacy_keys:
+      - 46095ACC8548582C1A2699A9D27D666CD88E42B4
+
+- name: Add Elastic apt repository
+  ansible.builtin.deb822_repository:
+    name: "elastic-{{ elastic_apt_version }}"
+    uris: "{{ elastic_apt_repo.uris }}"
+    suites: "{{ elastic_apt_repo.suites }}"
+    components: "{{ elastic_apt_repo.components | default(omit) }}"
+    signed_by: "{{ elastic_apt_repo.signed_by }}"
+    trusted: "{{ elastic_apt_repo.trusted | default(omit) }}"
+  register: elastic_apt_repo_result
+
+- name: Update package list  # noqa: no-handler
+  # no-handler: apt cache must update before the caller installs packages; handler would run too late
+  ansible.builtin.apt:
+    update_cache: true
+  when: elastic_apt_repo_result is changed
