@@ -316,8 +316,7 @@ module "logshipping" {
   environment = var.environment
   source = "./modules/logshipping"
   account_id = {{ account_id|tojson }}
-  # Only the short-lived backup env may delete a non-empty log bucket on destroy
-  force_destroy = {{ (environment == "bk-production")|tojson }}
+  force_destroy = {{ allow_destroy|tojson }}
 }
 
 {% if release_bucket %}

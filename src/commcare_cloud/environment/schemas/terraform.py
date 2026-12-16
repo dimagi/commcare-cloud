@@ -45,6 +45,8 @@ class TerraformConfig(jsonobject.JsonObject):
     ec2_auto_recovery = jsonobject.ListProperty(lambda: Ec2AutoRecovery, default=None)
     terraform_imports = jsonobject.ListProperty(lambda: TerraformImportsConfig, default=list)
     skip_ebs_snapshots = jsonobject.StringProperty(default="no")
+    # Allows the terraform destroy command to delete non-empty resources
+    allow_destroy = jsonobject.BooleanProperty(default=False)
 
     @classmethod
     def wrap(cls, data):
