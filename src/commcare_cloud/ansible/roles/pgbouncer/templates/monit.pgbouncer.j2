@@ -1,6 +1,7 @@
+{% set pgbouncer_units = range(1, pgbouncer_processes + 1) | map('string') | map('regex_replace', '^', 'pgbouncer-multiprocess@') | join(' ') %}
  check process pgbouncer matching "pgbouncer"
    group database
    group pgbouncer
-   start program = "/bin/systemctl start pgbouncer-multiprocess@*"
-   stop program = "/bin/systemctl stop pgbouncer-multiprocess@*"
+   start program = "/bin/systemctl start {{ pgbouncer_units }}"
+   stop program = "/bin/systemctl stop {{ pgbouncer_units }}"
    if failed host {{ inventory_hostname }} port {{ pgbouncer_port }} then restart
