@@ -20,7 +20,9 @@
   ansible.builtin.service:
     name: monit
     state: started
-    enabled: false
+    # ecryptfs hosts start monit with after-reboot, once the encrypted
+    # drive is mounted
+    enabled: "{{ root_encryption_mode != 'ecryptfs' }}"
   tags:
     - monit
     - after-reboot
