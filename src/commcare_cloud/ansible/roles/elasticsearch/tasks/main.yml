@@ -15,7 +15,6 @@
   ansible.builtin.user:
     name: elasticsearch
     createhome: false
-    password: "no"
     state: present
 
 - name: "Tune vm.max_map_count"

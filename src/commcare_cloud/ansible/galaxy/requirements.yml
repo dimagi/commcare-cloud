@@ -12,7 +12,7 @@ roles:
     src: https://github.com/DavidWittman/ansible-redis.git
     version: 1.2.12
 collections:
-  # Versions bundled with ansible 14 / ansible-core 2.21.
+  # Versions bundled with ansible 15 / ansible-core 2.22.
   #
   # When bumping ansible-core in pyproject.toml, update these to the versions in
   # the latest release of the matching ansible major version (ansible major =
@@ -21,14 +21,14 @@ collections:
   # A collection that ansible doesn't bundle needs its own pin and review.
   # Update the collections in tests/molecule/requirements.yml the same way.
   - name: amazon.aws
-    version: 11.5.1
+    version: 12.1.0
   - name: ansible.posix
     version: 2.2.2
   - name: ansible.utils
     version: 6.1.1
   - name: community.general
-    version: 13.5.2
+    version: 14.1.0
   - name: community.library_inventory_filtering_v1  # community.general dependency
     version: 1.1.5
   - name: community.postgresql
-    version: 4.2.2
+    version: 5.1.3

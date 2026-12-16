@@ -8,6 +8,8 @@ from io import open
 from ansible_collections.amazon.aws.plugins.lookup import secretsmanager_secret
 from cryptography.fernet import Fernet, InvalidToken
 
+from commcare_cloud.secret_masking import register_secret_value
+
 __metaclass__ = type
 
 
@@ -54,7 +56,11 @@ class LookupModule(secretsmanager_secret.LookupModule):
             # This line makes this plugin not a drop-in replacement for secretsmanager_secret.
             # Doing the json decoding here (and thus assuming that the secrets are all json encoded)
             # is less elegant than doing it outside this plugin, but greatly simplified the error handling.
-            return [json.loads(item) for item in value]
+            values = [json.loads(item) for item in value]
+            secret_name = term.rsplit('/', 1)[-1]
+            for item in values:
+                register_secret_value((secret_name,), item)
+            return values
 
     def get_cache(self, term, inventory_dir):
         start_time = time.time()

@@ -115,3 +115,42 @@ def test_error_is_cached_and_raised():
     with pytest.raises(RuntimeError, match="access denied"):
         lookup("commcare-staging/COUCH")
     assert upstream_run().call_count == 1
+
+
+@inventory_dir
+@upstream_run
+def test_secret_values_are_registered_for_masking():
+    pytest.importorskip("ansible.module_utils.secrets")
+    upstream_run().return_value = [
+        '{"commcare": {"username": "commcarehq", "password": "Xq7rT9mLp2Vb8nKc"}}'
+    ]
+
+    with patch("ansible.module_utils.secrets.register_secret") as register:
+        lookup("commcare-staging/POSTGRES_USERS")
+
+    assert register.call_args_list == [(("Xq7rT9mLp2Vb8nKc",),)]
+
+
+@inventory_dir
+@upstream_run
+def test_short_secret_values_are_registered_by_key():
+    pytest.importorskip("ansible.module_utils.secrets")
+    upstream_run().side_effect = [['"abc"'], ['"def"']]
+
+    with patch("ansible.module_utils.secrets.register_secret") as register:
+        lookup("commcare-staging/ansible_sudo_pass")
+        lookup("commcare-staging/GTM_ID")
+
+    assert register.call_args_list == [(("abc",),)]
+
+
+@inventory_dir
+@upstream_run
+def test_values_in_unmasked_lists_are_not_registered():
+    pytest.importorskip("ansible.module_utils.secrets")
+    upstream_run().return_value = ['["github", "dropbox"]']
+
+    with patch("ansible.module_utils.secrets.register_secret") as register:
+        lookup("commcare-staging/OFFBOARDING_PLATFORMS")
+
+    assert register.call_args_list == []

@@ -74,7 +74,6 @@
   ansible.builtin.user:
     name: "{{ nginx_user }}"
     createhome: false
-    password: "no"
     state: present
     groups: "{{ cchq_user }}"
 

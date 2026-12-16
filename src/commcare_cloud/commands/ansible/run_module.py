@@ -14,6 +14,7 @@ from commcare_cloud.commands.ansible.helpers import (
     get_user_arg, run_action_with_check_mode)
 from commcare_cloud.commands.command_base import CommandBase, Argument
 from commcare_cloud.parse_help import ANSIBLE_HELP_OPTIONS_PREFIX, add_to_help_text, filtered_help_message
+from commcare_cloud.secret_masking import ansible_command
 from commcare_cloud.textui import puts
 
 NON_POSITIONAL_ARGUMENTS = (
@@ -111,7 +112,7 @@ def run_ansible_module(ansible_context, inventory_group, module, module_args,
 
     environment = ansible_context.environment
     cmd_parts = (
-        'ansible', inventory_group,
+        *ansible_command('ansible'), inventory_group,
         '-m', module,
         '-i', environment.paths.inventory_source,
         '-a', module_args,
