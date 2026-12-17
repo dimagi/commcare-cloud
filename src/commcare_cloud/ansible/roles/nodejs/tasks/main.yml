@@ -4,6 +4,10 @@
     patterns:
       - "deb_nodesource_com_node_16_x.list"
       - "deb_nodesource_com_node_20_x.list"
+      # The setup script wrote this until January 2026. It names the same
+      # repository as nodesource.sources with a different key, which makes
+      # apt update fail.
+      - "nodesource.list"
     file_type: file
   register: nodesource_lists
   become: true
