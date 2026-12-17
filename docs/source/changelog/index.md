@@ -7,6 +7,12 @@ need to be applied on your environment to keep it up to date.
 
 ### Changelog
 
+#### **2026-12-17** [Upgrade CouchDB to 3.5.3](0104-couchdb-upgrade-3.5.3.md)
+The default CouchDB version is now 3.5.3. Upgrade your CouchDB nodes from
+3.5.0 to 3.5.3 with a rolling upgrade, one node at a time.
+
+
+---
 #### **2026-12-10** [Remove UserCacheInvalidatePillow](0103-remove-user-cache-invalidate-pillow.md)
 The `UserCacheInvalidatePillow` pillow is being removed from CommCare HQ
 because nothing depends on it anymore. Remove it from your
