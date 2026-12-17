@@ -11,6 +11,12 @@ the `ansible` package (decided in
 [SAAS-20657](https://dimagi.atlassian.net/browse/SAAS-20657); see Notes →
 Open questions).
 
+Status (2026-12-16): `master` is on **ansible-core 2.22** on **Python 3.13**
+([#7094](https://github.com/dimagi/commcare-cloud/pull/7094),
+[#7090](https://github.com/dimagi/commcare-cloud/pull/7090)). Every ticket in
+the epic is closed. #18 is optional and was not done; the role follow-ups
+under [Remaining work](#remaining-work) are left for future work.
+
 Scale: 53 roles, 63 playbooks, ~307 YAML files, plus custom modules/plugins,
 with thin automated coverage today. CI (`.tests/tests.sh`) `--syntax-check`s
 `deploy_stack.yml` (the ~18 playbooks it imports) and *executes* only the
@@ -22,9 +28,9 @@ parse-checked but never run, and standalone playbooks outside `deploy_stack.yml`
 biggest risk, so the test tickets come first.
 
 Sequence: build a test safety net first, then step through versions, fixing
-what each bump breaks. The interpreter moves in two hops: **3.10 → 3.12** (#28,
-done), then **3.12 → 3.14** (#31) on core 2.21, before core 2.22 (#34), which
-needs Python 3.13 or later.
+what each bump breaks. The interpreter moved in two hops: **3.10 → 3.12** (#28),
+then **3.12 → 3.13** (#31) on core 2.21, before core 2.22 (#34), which needs
+Python 3.13 or later.
 
 ### Highest-risk changes (v5–v14)
 
@@ -306,8 +312,8 @@ Status: `ipaddr` resolves as `ansible.utils.ipaddr`, and `netaddr` is declared.
 With ansible-core, an unpinned collection's module fails lint and
 syntax-check. A scan of filters, tests and lookups, which resolve only at run
 time, found one leftover: `lookup('dig', ...)` by its short name (7 uses),
-which core redirects to `community.general.dig`. A small PR makes it FQCN;
-the ticket closes when that merges.
+which core redirects to `community.general.dig`. Done: no short-name `dig`
+lookups remain on `master`.
 
 #### 14. Standalone-role maintenance audit; drop orphaned roles
 Use the Appendix B matrix as the baseline: for each *role* in `requirements.yml`
@@ -367,6 +373,9 @@ Acceptance: no `with_*` keys remain; for each touched role, its Molecule
 scenario is green if it has one, otherwise Vagrant `deploy-stack` is green
 (Appendix C).
 Depends: interleave with 10–11, 17.
+Status: not done, no ticket. 110 `with_*` keys remain in 41 files (72 of them
+`with_items`). core 2.22 still accepts `with_*`, so this didn't block any bump;
+it's optional cleanup.
 
 #### 19. Normalize shorthand, boolean, and string-boolean conditionals
 - Convert `action:`/`debug: msg=` to mapping form
@@ -380,12 +389,19 @@ ansible upgrade 9.1.0/9.2.0") are the `include:` → `include_tasks:` +
 module-shorthand rewrites — **close both here**. Their `include_tasks` portion
 also satisfies the mechanical work noted in #18.
 Acceptance: lint clean; no `when:` relies on implicit string→bool.
+Status: done in [SAAS-20677](https://dimagi.atlassian.net/browse/SAAS-20677)
+(#7088), no ticket of its own. The `| bool` and explicit-test fixes came with
+core 2.19 failing non-boolean conditionals. The `action:` and `yes` matches
+left on `master` are in templates and a README, not tasks.
 
 #### 20. Move arithmetic/concatenation inside Jinja (Ansible 6/core 2.13)
 Arithmetic and concatenation are no longer allowed *outside* a Jinja template.
 `'[1] + {{ [2] }}'` → `'{{ [1] + [2] }}'`. Grep `}}` adjacent to operators.
 Acceptance: lint clean. Hard to fully detect on 4.10, so re-verify at 4→10.
 Depends: 9.
+Status: no ticket and no separate pass. The bumps to core 2.17, 2.21 and 2.22
+merged with CI green, so nothing that lint, syntax-check or Molecule runs
+still has this problem.
 
 #### 21. Harden conditional templating — highest-risk (the v8 + v12 arc)
 - **v8/CVE-2023-5764** (core 2.15): embedded-template conditionals fail "unsafe"
@@ -398,6 +414,8 @@ Build the candidate list from a repo-wide grep of `when:` / `failed_when:` /
 `changed_when:` / `assert`.
 Acceptance: triaged on 4.10; full verification only on core 2.15 & 2.19 (see #29).
 Depends: 9.
+Status: done in [SAAS-20677](https://dimagi.atlassian.net/browse/SAAS-20677)
+(#7088), no ticket of its own.
 
 #### 22. Fix ansible.cfg Galaxy URL
 `old-galaxy.ansible.com` → `galaxy.ansible.com`.
@@ -413,16 +431,18 @@ Fix, done in #26)
 Acceptance: import/run on target core; `test_csv_inventory.py` passes.
 Progress: #26 switches `cchq_aws_secret.py` from `aws_secret` to
 `secretsmanager_secret` and sets `#!/usr/bin/python` on the `library/`
-modules. Remaining: the `module_utils._text` import in `csv.py` and the two
-`logging.warn` calls in `cchq_aws_secret.py`. Python 3.13 removed
-`logging.warn`, so this blocks #31 (and the 3.14 option in #28).
+modules. The `module_utils._text` import in `csv.py` and the two
+`logging.warn` calls in `cchq_aws_secret.py` were fixed in
+[SAAS-20656](https://dimagi.atlassian.net/browse/SAAS-20656). Done.
 
 #### 24. Audit in-code `ansible.*` imports + version gate
 Review CLI imports (`InventoryManager`, `DataLoader`, `VariableManager`,
 vault/dumper helpers) for API drift; raise `min_ansible_version` (currently
 `2.10.0`) on each step.
 Acceptance: CLI imports succeed per target core; gate matches shipped version.
-Progress: #26 raises `min_ansible_version` to `2.17.0`.
+Status: done, no ticket of its own. `min_ansible_version` went up with each
+bump and is `2.22.0` after
+[SAAS-20679](https://dimagi.atlassian.net/browse/SAAS-20679).
 
 #### 25. Audit Ansible 13/core-2.20 behavior changes
 Prefer `ansible_facts.*` over bare `ansible_*` facts (`INJECT_FACTS_AS_VARS`
@@ -430,6 +450,10 @@ flips to `False` in 2.24); the `failed_when` suppressed-error key is now
 `failed_when_suppressed_exception`. `include_vars`: `extensions`/`ignore_files`
 must be lists, not strings.
 Acceptance: CLI imports succeed on each target core; verified at 12→14 (#30).
+Status: done in [SAAS-20677](https://dimagi.atlassian.net/browse/SAAS-20677)
+(#7088), no ticket of its own: tasks use `ansible_facts`. The
+`DavidWittman.redis` role still uses top-level facts; see
+[Remaining work](#remaining-work).
 
 ### Version bumps — sequential, after a full test pass
 
@@ -457,8 +481,8 @@ Acceptance: core 2.17 installs; `deploy_hq.yml` syntax-check green; full suite
 Fallback: bisect via 6/8 if failures are hard to localize.
 Depends: 17, 22, and fixes the bump branch surfaces.
 Ticket: [SAAS-20615](https://dimagi.atlassian.net/browse/SAAS-20615)
-Status: in review ([#7047](https://github.com/dimagi/commcare-cloud/pull/7047),
-CI green). Fixes landed on `master` first:
+Status: done ([#7047](https://github.com/dimagi/commcare-cloud/pull/7047)).
+Fixes landed on `master` first:
 [#7027](https://github.com/dimagi/commcare-cloud/pull/7027) and
 [#7026](https://github.com/dimagi/commcare-cloud/pull/7026) (vendor the
 `sansible` roles that used bare `include:`, removed in core 2.16),
@@ -497,14 +521,15 @@ Acceptance: full suite green on Python 3.14 or 3.12 / Ansible 10.
 Depends: 26 (with 27 green).
 Ticket: [SAAS-20656](https://dimagi.atlassian.net/browse/SAAS-20656). It also
 does the rest of #23. Ansible 10 supports controller Python only up to 3.12,
-so the 3.14 option above doesn't apply.
+so the 3.14 option above doesn't apply. Done.
 
 #### 29. Ansible 10 → 12 (core 2.17→2.19)
 With ansible-core (SAAS-20657), #29 and #30 are one ticket: core 2.17 → 2.21,
 with the collections updated to the versions the latest Ansible 14 release
 bundles (see the comment in `galaxy/requirements.yml`). Land 2.19 as its own
 PR if the templating breakage is large.
-Ticket: [SAAS-20677](https://dimagi.atlassian.net/browse/SAAS-20677) (with #30)
+Ticket: [SAAS-20677](https://dimagi.atlassian.net/browse/SAAS-20677) (with #30),
+done ([#7088](https://github.com/dimagi/commcare-cloud/pull/7088))
 
 Isolates the v12 templating overhaul, where #21 gets exercised and most breakage
 is expected. Re-pin collections.
@@ -519,7 +544,8 @@ collection re-pin. Runs on the #28 interpreter (3.12, or 3.14 if the #28
 optional was taken).
 Acceptance: full suite green on 14.
 Depends: 29, 25.
-Ticket: [SAAS-20677](https://dimagi.atlassian.net/browse/SAAS-20677) (with #29)
+Ticket: [SAAS-20677](https://dimagi.atlassian.net/browse/SAAS-20677) (with #29),
+done ([#7088](https://github.com/dimagi/commcare-cloud/pull/7088))
 
 #### 31. Controller Python 3.12 → 3.14
 Runs on core 2.21, before #34. Core 2.20+ are the first to officially support
@@ -529,7 +555,9 @@ fall back to 3.13 if necessary. Check how control machines get the new
 interpreter, and whether `init.sh` or uv handles it without manual steps.
 Acceptance: full suite green.
 Depends: 30.
-Ticket: [SAAS-20678](https://dimagi.atlassian.net/browse/SAAS-20678)
+Ticket: [SAAS-20678](https://dimagi.atlassian.net/browse/SAAS-20678), done on
+Python 3.13 instead of 3.14
+([#7090](https://github.com/dimagi/commcare-cloud/pull/7090)).
 
 #### 34. ansible-core 2.21 → 2.22
 Core 2.22 needs Python 3.13+ on the controller and is supported until about
@@ -546,7 +574,10 @@ Acceptance: full suite green; Vagrant `deploy-stack` and `cchq development
 deploy` with a dev vault that includes short values; the deploy records an
 unmasked SHA.
 Depends: 31.
-Ticket: [SAAS-20679](https://dimagi.atlassian.net/browse/SAAS-20679)
+Ticket: [SAAS-20679](https://dimagi.atlassian.net/browse/SAAS-20679), done
+([#7094](https://github.com/dimagi/commcare-cloud/pull/7094)). A launcher
+skips non-secret vault values when registering them for masking, and
+`aws-secrets` values are now masked too.
 
 ### Validation & rollout
 
@@ -555,11 +586,30 @@ End-to-end `deploy-stack` on Vagrant and the `tests/cloud/` Docker harness
 against the final stack; idempotence pass.
 Acceptance: clean monolith install + re-converge with zero unexpected changes.
 Depends: 34, 8.
+Status: done as acceptance for
+[SAAS-20679](https://dimagi.atlassian.net/browse/SAAS-20679).
 
 #### 33. Docs
 New minimum Python, upgrade outcome, Molecule/Vagrant workflows, changelog.
 Acceptance: a new contributor can run the ansible test suite from docs alone.
 Depends: 32.
+Status: done, no ticket. Docs were updated with each change. No changelog
+entry is needed for the new Python: `uv sync` installs it.
+
+### Remaining work
+
+Follow-ups found during the bumps, left for future work:
+
+- **`DavidWittman.redis` top-level facts.** The role (1.2.12, its newest
+  release) reads `ansible_os_family`, `ansible_service_mgr` and
+  `ansible_processor_cores`, which stop working when `INJECT_FACTS_AS_VARS`
+  defaults to `False` in core 2.24. Upgrade, fork or replace it before then.
+- **Sentry role.** `roles/sentry/tasks/clickhouse.yml` is the last use of
+  `apt_key` / `apt_repository`, which core 2.25 removes. The role looks
+  unused (no environment has a `sentry` group, and its ClickHouse repo
+  returns 404), so remove it rather than convert it.
+- **`tmpreaper` and `ansible-logrotate`** (#15, #16) are still pinned to
+  abandoned Galaxy roles. They passed every bump, so they were left alone.
 
 ---
 
@@ -643,7 +693,7 @@ against GitHub archived flag + last push, June 2026):
 | `tmpreaper` (`ANXS/tmpreaper`) | ANXS/tmpreaper | **DEAD** | **2017-07** | trivial role — vendor or replace (#15) |
 | `ansible-logrotate` | nickhammond/ansible-logrotate | **DEAD** | **2018-10** (v0.0.5) | trivial role — vendor or replace (#16) |
 | `dimagi.commcare_logstash` | dimagi/commcare-logstash | Dimagi | 2022-01 (0.9.5) | vendored into `roles/logstash` (#7032) |
-| `community.general` | (collection) | active | pinned 7.4.0 | pin dropped in #26 (#7047, in review); Ansible 10.7.0 bundles 9.5.2 |
+| `community.general` | (collection) | active | pinned 7.4.0 | pinned 14.1.0 in `galaxy/requirements.yml`, the version Ansible 15 bundles (SAAS-20657, SAAS-20679) |
 
 ## Appendix C: Module coverage and test priority
 
@@ -881,7 +931,8 @@ Not worth a scenario:
       `ansible.utils` (`ipaddr`).
     - Python: each core drops its oldest controller Python (2.22 needs 3.13+),
       so expect a Python step about every other core upgrade.
-    - The target is now core 2.22 on Python 3.14 (#29–31, #34).
+    - The target is now core 2.22 on Python 3.14 (#29–31, #34). Reached on
+      Python 3.13.
     - Collection pins are updated by hand with each core upgrade, to the
       versions the matching `ansible` release bundles (major = core minor −
       7). The comment in `galaxy/requirements.yml` describes how.
