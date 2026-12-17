@@ -13,16 +13,24 @@ context: |
 details: |
   CouchDB 3.5.3 is a patch release in the 3.5 series, so 3.5.0 nodes can be
   upgraded to it directly, and the cluster keeps serving requests with mixed
-  versions while the rolling upgrade is in progress. Dimagi-managed
-  environments have already been upgraded.
+  versions while the rolling upgrade is in progress.
 
   If your environment is older than 3.5.0, first follow the
   [CouchDB 3.5.0 upgrade](./0098-couchdb-upgrade.md) changelog.
 
+  Do not upgrade every node at once. Running `deploy_couchdb2.yml` without
+  `--limit` restarts CouchDB on all nodes together, and CommCare HQ cannot
+  read from or write to CouchDB until they are back up. On a multi-node
+  cluster, we strongly recommend the rolling upgrade below, which keeps the
+  cluster available throughout.
+
   If your `public.yml` does not set `couchdb_version`, it now defaults to
-  3.5.3, and the next run of `deploy_couchdb2.yml` will upgrade CouchDB on
-  every node it targets at once. Follow the steps below instead. To stay on
-  3.5.0 until you are ready, set `couchdb_version: "3.5.0"` in `public.yml`.
+  3.5.3, so the next run of `deploy_couchdb2.yml` will upgrade every node it
+  targets at once. To stay on 3.5.0 until you are ready to follow the steps
+  below, set `couchdb_version: "3.5.0"` in `public.yml`.
+
+  On a single-node cluster, such as a monolith, CouchDB is unavailable during
+  the upgrade whatever you do, so the steps below give a shorter path for it.
 
 update_steps: |
   Run all commands from your control machine.
@@ -68,15 +76,56 @@ update_steps: |
      password=$(cchq ${env} secrets view COUCH_PASSWORD)
      ```
 
+  ### Single-node clusters
+
+  If you have only one CouchDB node, skip "Upgrade each node" and do this
+  instead. CouchDB is unavailable from step 2 until step 5.
+
+  1. Stop the pillows that read from CouchDB:
+
+     ```sh
+     cchq ${env} service pillowtop stop --only=AppDbChangeFeedPillow,DomainDbKafkaPillow,UserGroupsDbKafkaPillow,CacheInvalidatePillow
+     ```
+
+  2. Stop monit and CouchDB:
+
+     ```sh
+     cchq ${env} run-shell-command couchdb2 'systemctl stop monit && systemctl stop couchdb' -b
+     ```
+
+  3. Take a snapshot of the node's data volume (mounted at `/opt/data`), and
+     wait for it to complete. You need it to roll back if the upgrade fails.
+
+  4. Deploy the new version:
+
+     ```sh
+     cchq ${env} ap deploy_couchdb2.yml
+     ```
+
+  5. Make sure CouchDB and monit are running. This should print `active`
+     twice:
+
+     ```sh
+     cchq ${env} run-shell-command couchdb2 'systemctl start monit; systemctl is-active couchdb monit' -b
+     ```
+
+  6. Start the pillows again:
+
+     ```sh
+     cchq ${env} service pillowtop start --only=AppDbChangeFeedPillow,DomainDbKafkaPillow,UserGroupsDbKafkaPillow,CacheInvalidatePillow
+     ```
+
+  Then go to "Verify".
+
   ### Upgrade each node
 
-  Repeat steps 1 to 14 for each CouchDB node, one at a time. Do not start
-  the next node until the current one has finished step 14.
+  On a cluster with more than one CouchDB node, repeat steps 1 to 14 for
+  each CouchDB node, one at a time. Do not start the next node until the
+  current one has finished step 14.
 
   1. Set the node variables. `couch_coordinator` is the IP of any other
-     CouchDB node; on a single-node cluster, use the same IP as
-     `node_to_upgrade`. If you use a different CouchDB port, replace `15984`
-     in the commands below.
+     CouchDB node. If you use a different CouchDB port, replace `15984` in
+     the commands below.
 
      ```sh
      node_to_upgrade="<IP_OF_NODE>"
