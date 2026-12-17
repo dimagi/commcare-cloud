@@ -7,7 +7,9 @@
   become: true
   ansible.builtin.file:
     path: "{{ item.1.path }}"
-    owner: "{{ cchq_user }}"
+    # nginx chowns its cache directories to the worker user when it starts
+    # or reloads, so any other owner would change back on every run
+    owner: "{{ nginx_user }}"
     group: "{{ cchq_user }}"
     mode: "0755"
     state: directory
