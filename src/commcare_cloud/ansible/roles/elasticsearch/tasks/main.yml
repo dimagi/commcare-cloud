@@ -1,10 +1,3 @@
-- name: "Check if Cluster Name is updated for Elasticsearch V7"
-  ansible.builtin.assert:
-    that:
-      - "'es7_' in elasticsearch_cluster_name"
-    fail_msg: "Elasticsearch V7 cluster name should start with es7_ prefix"
-  when: elasticsearch_version is version('7.0.0', '>=')
-
 - name: Downloads Directory
   ansible.builtin.file:
     path: "/home/{{ cchq_user }}/downloads/"
@@ -40,7 +33,7 @@
     mode: "0644"
   when: elasticsearch_version is version('6.0.0', '>=') and elasticsearch_version is version('7.0.0', '<')
 
-- name: Download Elasticsearch 7
+- name: Download Elasticsearch 7+
   become: true
   ansible.builtin.get_url:
     url: "https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-{{ elasticsearch_version }}-linux-x86_64.tar.gz"
@@ -96,6 +89,7 @@
     group: elasticsearch
     mode: '0644'
   register: copy_elasticsearch_logging_result
+  when: elasticsearch_version is version('8.0.0', '<')
   tags:
     - es_conf
 
@@ -107,7 +101,51 @@
     owner: elasticsearch
     group: elasticsearch
     mode: '0644'
-  register: copy_elasticsearch_logging_result
+  register: copy_elasticsearch_jvm_result
+  when: elasticsearch_version is version('8.0.0', '<')
+  tags:
+    - es_conf
+
+# ES 8+ ships logging and JVM defaults that match its bundled JDK; only the heap is ours.
+- name: Copy the distribution's logging and JVM config (ES 8+)
+  become: true
+  ansible.builtin.copy:
+    src: "{{ elasticsearch_home }}/config/{{ item }}"
+    dest: "{{ elasticsearch_conf_dir }}/{{ item }}"
+    remote_src: true
+    owner: elasticsearch
+    group: elasticsearch
+    mode: '0644'
+  loop:
+    - log4j2.properties
+    - jvm.options
+  register: copy_elasticsearch_dist_config_result
+  when: elasticsearch_version is version('8.0.0', '>=')
+  tags:
+    - es_conf
+
+- name: Create jvm.options.d (ES 8+)
+  become: true
+  ansible.builtin.file:
+    path: "{{ elasticsearch_conf_dir }}/jvm.options.d"
+    state: directory
+    owner: elasticsearch
+    group: elasticsearch
+    mode: '0755'
+  when: elasticsearch_version is version('8.0.0', '>=')
+  tags:
+    - es_conf
+
+- name: Copy Elasticsearch heap options (ES 8+)
+  become: true
+  ansible.builtin.template:
+    src: config/heap.options.j2
+    dest: "{{ elasticsearch_conf_dir }}/jvm.options.d/heap.options"
+    owner: elasticsearch
+    group: elasticsearch
+    mode: '0644'
+  register: copy_elasticsearch_heap_result
+  when: elasticsearch_version is version('8.0.0', '>=')
   tags:
     - es_conf
 
@@ -115,6 +153,7 @@
   become: true
   ansible.builtin.pip:
     name: "elasticsearch>={{ elasticsearch_version.split('.')[0] }}.0.0,<{{ elasticsearch_version.split('.')[0] | int + 1 }}.0.0"
+  when: elasticsearch_cluster_group == 'elasticsearch' and elasticsearch_version is version('8.0.0', '<')
 
 - name: Check for installed plugins
   ansible.builtin.command: "{{ elasticsearch_home }}/bin/elasticsearch-plugin list"
@@ -122,14 +161,14 @@
 
 - name: Install elasticsearch phonetic plugin
   become: true
-  ansible.builtin.command: "{{ elasticsearch_home }}/bin/elasticsearch-plugin install analysis-phonetic"
+  ansible.builtin.command: "{{ elasticsearch_home }}/bin/elasticsearch-plugin install --batch analysis-phonetic"
   when: (installed_plugins.stdout is defined) and ('analysis-phonetic' not in installed_plugins.stdout) and es_plugins_phonetic_enabled
 
 - name: Copy Elasticsearch Systemd Conf
   become: true
   ansible.builtin.template:
     src: systemd/elasticsearch.service.j2
-    dest: /etc/systemd/system/elasticsearch.service
+    dest: "/etc/systemd/system/{{ elasticsearch_service_name }}.service"
     mode: '0644'
   register: copy_elasticsearch_systemd_result
   tags:
@@ -141,7 +180,7 @@
   ansible.builtin.systemd:
     state: "{{ 'restarted' if elasticsearch_restart_on_config_change | bool else omit }}"
     daemon-reload: true
-    name: elasticsearch
+    name: "{{ elasticsearch_service_name }}"
   when: copy_elasticsearch_systemd_result.changed
   tags:
     - es_conf
@@ -171,7 +210,7 @@
 - name: Start Elasticsearch
   become: true
   ansible.builtin.service:
-    name: elasticsearch
+    name: "{{ elasticsearch_service_name }}"
     state: started
     enabled: true
   register: result
@@ -182,11 +221,16 @@
   # no-handler: restart is ordered within this play, not a deferred handler
   become: true
   ansible.builtin.service:
-    name: elasticsearch
+    name: "{{ elasticsearch_service_name }}"
     state: restarted
   when:
     - elasticsearch_restart_on_config_change | bool
-    - copy_elasticsearch_conf_result.changed or copy_elasticsearch_logging_result.changed
+    - >-
+      copy_elasticsearch_conf_result.changed
+      or copy_elasticsearch_logging_result.changed
+      or copy_elasticsearch_jvm_result.changed
+      or copy_elasticsearch_dist_config_result.changed
+      or copy_elasticsearch_heap_result.changed
   tags:
     - es_restart
 
@@ -196,40 +240,43 @@
     msg: >-
       Elasticsearch config changed and was not restarted. To apply it,
       do a rolling restart on the cluster with
-      `commcare-cloud {{ deploy_env }} service elasticsearch restart`.
+      `commcare-cloud {{ deploy_env }} service {{ elasticsearch_service_name | replace('_', '-') }} restart`.
   when:
     - not elasticsearch_restart_on_config_change | bool
     - >-
       copy_elasticsearch_conf_result.changed
       or copy_elasticsearch_logging_result.changed
+      or copy_elasticsearch_jvm_result.changed
+      or copy_elasticsearch_dist_config_result.changed
+      or copy_elasticsearch_heap_result.changed
       or copy_elasticsearch_systemd_result.changed
 
 - name: Check that Elasticsearch is up after 20 seconds
   ansible.builtin.wait_for:
-    host: "{{ groups.elasticsearch.0 }}"
-    port: 9200
+    host: "{{ groups[elasticsearch_cluster_group].0 }}"
+    port: "{{ elasticsearch_http_port }}"
     delay: 20
 
 - name: Create initial snapshot
   ansible.builtin.uri:
-    url: 'http://{{ groups.elasticsearch.0 }}:9200/_snapshot/{{ es_repository_name }}'
+    url: 'http://{{ groups[elasticsearch_cluster_group].0 }}:{{ elasticsearch_http_port }}/_snapshot/{{ es_repository_name }}'
     method: PUT
     body: ' {"type": "s3", "settings": {"bucket": "{{ es_snapshot_bucket }}", "compress": "true",
       "server_side_encryption": "true", "endpoint": "{{ aws_endpoint }}" }}'
-  when: backup_es_s3 and inventory_hostname == groups.elasticsearch.0
+  when: backup_es_s3 and inventory_hostname == groups[elasticsearch_cluster_group].0 and elasticsearch_cluster_group == 'elasticsearch'
   tags:
     - cron
     - backups
 
 - name: Create initial snapshot
   ansible.builtin.uri:
-    url: 'http://{{ groups.elasticsearch.0 }}:9200/_snapshot/{{ es_repository_name }}'
+    url: 'http://{{ groups[elasticsearch_cluster_group].0 }}:{{ elasticsearch_http_port }}/_snapshot/{{ es_repository_name }}'
     method: PUT
     body: ' {"type": "swift", "settings": {"swift_url": "{{ swift_url }}",
       "swift_container": "{{ swift_container }}",
       "swift_username": "{{ secrets.es_swift_username }}",
       "swift_password": "{{ secrets.es_swift_password }}" }}'
-  when: backup_es_swift and inventory_hostname == groups.elasticsearch.0
+  when: backup_es_swift and inventory_hostname == groups[elasticsearch_cluster_group].0 and elasticsearch_cluster_group == 'elasticsearch'
   tags:
     - cron
     - backups
@@ -263,7 +310,7 @@
   with_items:
     - create_es_snapshot.py.j2
     - check_snapshot_status.py.j2
-  when: (es_local_repo or backup_es_s3 or backup_es_swift) and inventory_hostname == groups.elasticsearch.0
+  when: (es_local_repo or backup_es_s3 or backup_es_swift) and inventory_hostname == groups[elasticsearch_cluster_group].0 and elasticsearch_cluster_group == 'elasticsearch'
   tags:
     - cron
     - backups
@@ -277,7 +324,7 @@
     minute: 0
     user: root
     cron_file: create_es_snapshot
-  when: (es_local_repo or backup_es_s3 or backup_es_swift) and inventory_hostname == groups.elasticsearch.0
+  when: (es_local_repo or backup_es_s3 or backup_es_swift) and inventory_hostname == groups[elasticsearch_cluster_group].0 and elasticsearch_cluster_group == 'elasticsearch'
   tags:
     - cron
     - backups
@@ -286,7 +333,7 @@
   become: true
   ansible.builtin.template:
     src: "monit.elasticsearch.j2"
-    dest: "/etc/monit/conf.d/elasticsearch"
+    dest: "/etc/monit/conf.d/{{ elasticsearch_service_name }}"
     group: root
     owner: root
     mode: "0640"
@@ -301,7 +348,7 @@
     owner: root
     mode: "0700"
     backup: true
-  when: elasticsearch_delete_old_logs|bool
+  when: elasticsearch_delete_old_logs|bool and elasticsearch_cluster_group == 'elasticsearch'
   tags:
     - cron
 
@@ -315,5 +362,6 @@
     user: root
     cron_file: delete_older_es_logs
     state: '{{ "present" if elasticsearch_delete_old_logs else "absent" }}'
+  when: elasticsearch_cluster_group == 'elasticsearch'
   tags:
     - cron

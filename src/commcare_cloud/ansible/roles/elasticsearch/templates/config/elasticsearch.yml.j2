@@ -13,10 +13,16 @@ node.name: "{{ elasticsearch_node_name }}"
 node.attr.zone: "{{ elasticsearch_node_zone }}"
 {% endif %}
 
+{% if elasticsearch_version is version('8.0.0', '<') %}
 # disable multiple nodes starting from the same installation location
 node.max_local_storage_nodes: 1
+{% endif %}
 
+{% if elasticsearch_version is version('7.0.0', '<') %}
 transport.tcp.port: {{ elasticsearch_tcp_port }}
+{% else %}
+transport.port: {{ elasticsearch_tcp_port }}
+{% endif %}
 
 http.port: {{ elasticsearch_http_port }}
 
@@ -31,7 +37,7 @@ path.logs: {{ elasticsearch_data_dir }}/logs
 # MASTER ELIGIBLE nodes that must be reachable before a master may be elected
 # Best practice is to set it to M/2 + 1 where M is the number of master-eligible nodes,
 # but (todo) we DO NOT follow best practice.
-discovery.zen.minimum_master_nodes: {{ [2, groups.elasticsearch|map('extract', hostvars, 'elasticsearch_master_value')|select()|list | length] | min }}
+discovery.zen.minimum_master_nodes: {{ [2, groups[elasticsearch_cluster_group]|map('extract', hostvars, 'elasticsearch_master_value')|select()|list | length] | min }}
 
 {% if elasticsearch_version is version('5.0.0', '>=') %}
 discovery.zen.ping_timeout: 90s
@@ -44,7 +50,7 @@ discovery.zen.ping.unicast.hosts: [
 {% if elasticsearch_version is version('7.0.0', '>=') %}
 discovery.seed_hosts: [
 {% endif %}
-{% for endpoint in groups.elasticsearch | sort %}
+{% for endpoint in groups[elasticsearch_cluster_group] | sort %}
   {% if endpoint|ansible.utils.ipaddr %}
     "{{ endpoint }}:{{ elasticsearch_tcp_port }}",
   {% else %}
@@ -64,7 +70,7 @@ indices.fielddata.cache.size:  {{ elasticsearch_fielddata_cache_size }}
 {% endif %}
 
 
-{% if backup_es_s3 and AMAZON_S3_ACCESS_KEY %}
+{% if backup_es_s3 and AMAZON_S3_ACCESS_KEY and elasticsearch_version is version('7.0.0', '<') %}
 cloud:
   aws:
     access_key: "{{ AMAZON_S3_ACCESS_KEY }}"
@@ -87,9 +93,12 @@ path.repo: ["{{ elasticsearch_data_dir }}/snapshot"]
 
 
 
-{% if elasticsearch_version is version('7.0.0', '>=') %}
+{% set es_single_node = elasticsearch_version is version('7.0.0', '>=') and groups[elasticsearch_cluster_group] | length == 1 %}
+{% if es_single_node %}
+discovery.type: single-node
+{% elif elasticsearch_version is version('7.0.0', '>=') %}
 cluster.initial_master_nodes:
-{% for item in groups.elasticsearch | sort %}
+{% for item in groups[elasticsearch_cluster_group] | sort %}
 {% if hostvars[item].elasticsearch_master is defined|default(False) %}
 {% if item|ansible.utils.ipaddr %}
     - "{{ item }}"
@@ -104,7 +113,7 @@ cluster.initial_master_nodes:
 {% if elasticsearch_version is version('7.0.0', '<') %}
 # see also discovery.zen.minimum_master_nodes above for how a master gets elected
 {# only include master eligibility if it is set on at least one node in the cluster #}
-{% if groups.elasticsearch|map('extract', hostvars, 'elasticsearch_master_value')|select()|list %}
+{% if groups[elasticsearch_cluster_group]|map('extract', hostvars, 'elasticsearch_master_value')|select()|list %}
 node.master: {{ elasticsearch_master|default('false') }}
 {% else %}
 # node.master: true
@@ -113,16 +122,28 @@ node.master: {{ elasticsearch_master|default('false') }}
 node.data: {{ elasticsearch_data|default('true') }}
 {% endif %}
 
-{% if elasticsearch_version is version('7.0.0', '>=')%}
-{% if elasticsearch_data|default(True) and elasticsearch_master|default(False) %}
+{% if elasticsearch_version is version('7.0.0', '>=') and not es_single_node %}
+{% if elasticsearch_data|default(True)|bool and elasticsearch_master|default(False)|bool %}
 node.roles: [ master, data ]
-{% elif elasticsearch_master|default(False) %}
+{% elif elasticsearch_master|default(False)|bool %}
 node.roles: [ master ]
-{% elif elasticsearch_data|default(True) %}
+{% elif elasticsearch_data|default(True)|bool %}
 node.roles: [ data ]
+{% else %}
+node.roles: [ ]
 {% endif %}
 {% endif %}
 
-{% if elasticsearch_version is version('7.0.0', '>=') and remote_es2_host is defined %}
+{% if elasticsearch_version is version('7.0.0', '>=') and elasticsearch_reindex_remote_whitelist %}
+reindex.remote.whitelist: {{ elasticsearch_reindex_remote_whitelist | join(',') | to_json }}
+{% elif elasticsearch_version is version('7.0.0', '>=') and remote_es2_host is defined %}
 reindex.remote.whitelist: {{remote_es2_host}}
+{% endif %}
+
+{% if elasticsearch_version is version('8.0.0', '>=') %}
+# HQ talks to Elasticsearch over plain HTTP inside the private network, as with ES6
+xpack.security.enabled: false
+# features HQ does not use
+xpack.ml.enabled: false
+ingest.geoip.downloader.enabled: false
 {% endif %}

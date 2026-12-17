@@ -7,7 +7,10 @@ elasticsearch_download_sha256: 424af91f838f9e5f13e0292f97cbd6333535450291a621d76
 elasticsearch_home: "/opt/elasticsearch-{{ elasticsearch_version }}"
 elasticsearch_conf_dir: "/etc/elasticsearch-{{ elasticsearch_version }}"
 elasticsearch_data_dir: "{{ encrypted_root }}/elasticsearch-{{ elasticsearch_version }}"
-elasticsearch_restart_on_config_change: "{{ groups.elasticsearch | length == 1 }}"
+# Inventory group holding this cluster's nodes. The role is applied a second time with
+# "elasticsearch_next" for a cluster running next to the current one (major version upgrades).
+elasticsearch_cluster_group: elasticsearch
+elasticsearch_restart_on_config_change: "{{ groups[elasticsearch_cluster_group] | length == 1 }}"
 elasticsearch_tcp_port: 9300
 elasticsearch_http_port: 9200
 # es_snapshot_bucket: "dimagi-{{ deploy_env }}-es-snapshots"
@@ -18,5 +21,7 @@ elasticsearch_node_name: "{{ hostname }}"
 elasticsearch_delete_old_logs: false
 elasticsearch_log_retention_days: 3
 es_plugins_phonetic_enabled: true
+# host:port entries this cluster may reindex from (reindex.remote.whitelist)
+elasticsearch_reindex_remote_whitelist: []
 # Set to False to disable the JVM's hardware-accelerated Base64 routines (see https://dimagi.atlassian.net/browse/SAAS-20621)
 elasticsearch_base64_intrinsics_enabled: true
