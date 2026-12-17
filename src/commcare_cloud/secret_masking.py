@@ -26,7 +26,8 @@ UNMASKED_KEYS = frozenset({
     "OFFBOARDING_PROTECTED_EMAILS",
     "SENTRY_PROJECT_ID",
     "SUPERVISOR_HTTP_USERNAME",
-    # POSTGRES_USERS
+
+    # POSTGRES_USERS keys
     "objs",
     "privs",
     "role_attr_flags",
