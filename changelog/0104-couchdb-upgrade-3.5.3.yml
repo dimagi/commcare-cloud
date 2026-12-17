@@ -29,8 +29,8 @@ details: |
   targets at once. To stay on 3.5.0 until you are ready to follow the steps
   below, set `couchdb_version: "3.5.0"` in `public.yml`.
 
-  On a single-node cluster, such as a monolith, CouchDB is unavailable during
-  the upgrade whatever you do, so the steps below give a shorter path for it.
+  On a single-node cluster, such as a monolith, CouchDB will be unavailable during
+  the upgrade regardless of the approach, so steps below provide a more direct path to upgrade.
 
 update_steps: |
   Run all commands from your control machine.
