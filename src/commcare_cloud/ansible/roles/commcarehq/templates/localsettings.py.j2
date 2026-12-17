@@ -451,14 +451,25 @@ CACHES = {
     'redis': redis_cache,
 }
 
+{% set es_next_is_default = elasticsearch_next is defined and groups.elasticsearch_next | default([]) and elasticsearch_next.hq_role | default('secondary') == 'default' %}
+{% if es_next_is_default %}
+####### the next Elasticsearch cluster is HQ's default cluster (changelog 0104, finalize) #####
+ELASTICSEARCH_HOSTS = [
+    {% for es_host in groups.es_next_coordinator | default(groups.elasticsearch_next) -%}
+        '{{ es_host }}',
+    {% endfor -%}
+]
+ELASTICSEARCH_PORT = {{ elasticsearch_next.http_port | default(9200) }}
+{% else %}
 ELASTICSEARCH_HOSTS = [
     {% for es_host in groups.es_coordinator|default(groups.elasticsearch) -%}
         '{{ es_host }}',
     {% endfor -%}
 ]
 ELASTICSEARCH_PORT = {{ ELASTICSEARCH_PORT }}
+{% endif %}
 
-{% if elasticsearch_next is defined and groups.elasticsearch_next | default([]) %}
+{% if elasticsearch_next is defined and groups.elasticsearch_next | default([]) and not es_next_is_default %}
 ####### second Elasticsearch cluster (major version upgrade, changelog 0104) #####
 ELASTICSEARCH_SECONDARY_CLUSTER = {
     "HOSTS": [
@@ -475,7 +486,9 @@ ES_REINDEX_REMOTE_HOST = 'http://{{ groups.elasticsearch | sort | first }}:{{ EL
 {% endif %}
 
 ####### setting Elasticsearch major version #####
-{% if 'ELASTICSEARCH_MAJOR_VERSION' in localsettings %}
+{% if es_next_is_default %}
+ELASTICSEARCH_MAJOR_VERSION = {{ elasticsearch_next.version.split('.')[0] }}
+{% elif 'ELASTICSEARCH_MAJOR_VERSION' in localsettings %}
 ELASTICSEARCH_MAJOR_VERSION = {{ localsettings.ELASTICSEARCH_MAJOR_VERSION }}
 {% else %}
 ELASTICSEARCH_MAJOR_VERSION = 6
