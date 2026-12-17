@@ -56,7 +56,7 @@ restart.
 3. Stop the pillows that read CouchDB change feeds:
 
    ```sh
-   cchq $env service pillowtop stop --only=AppDbChangeFeedPillow,DefaultChangeFeedPillow,DomainDbKafkaPillow,UserGroupsDbKafkaPillow
+   cchq $env service pillowtop stop --only=AppDbChangeFeedPillow,DomainDbKafkaPillow,UserGroupsDbKafkaPillow
    ```
 
 #### For each node, one at a time
@@ -157,7 +157,7 @@ restart.
 1. Start the pillows:
 
    ```sh
-   cchq $env service pillowtop start --only=AppDbChangeFeedPillow,DefaultChangeFeedPillow,DomainDbKafkaPillow,UserGroupsDbKafkaPillow
+   cchq $env service pillowtop start --only=AppDbChangeFeedPillow,DomainDbKafkaPillow,UserGroupsDbKafkaPillow
    ```
 
 2. Check that services are working:
