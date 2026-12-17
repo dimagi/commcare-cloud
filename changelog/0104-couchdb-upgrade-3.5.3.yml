@@ -18,11 +18,11 @@ details: |
   If your environment is older than 3.5.0, first follow the
   [CouchDB 3.5.0 upgrade](./0098-couchdb-upgrade.md) changelog.
 
-  Do not upgrade every node at once. Running `deploy_couchdb2.yml` without
-  `--limit` restarts CouchDB on all nodes together, and CommCare HQ cannot
-  read from or write to CouchDB until they are back up. On a multi-node
-  cluster, we strongly recommend the rolling upgrade below, which keeps the
-  cluster available throughout.
+  On a multi-node cluster, do not upgrade every node at once. Running
+  `deploy_couchdb2.yml` without `--limit` restarts CouchDB on all nodes
+  together, and CommCare HQ cannot read from or write to CouchDB until they
+  are back up. We strongly recommend the rolling upgrade below, which keeps
+  the cluster available throughout.
 
   If your `public.yml` does not set `couchdb_version`, it now defaults to
   3.5.3, so the next run of `deploy_couchdb2.yml` will upgrade every node it
