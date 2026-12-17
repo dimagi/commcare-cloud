@@ -55,6 +55,8 @@
     src: "/home/{{ cchq_user }}/downloads/elasticsearch-{{ elasticsearch_version }}.tar.gz"
     dest: /opt/
     copy: false
+    owner: elasticsearch
+    group: elasticsearch
   ignore_errors: '{{ ansible_check_mode }}'
 
 - name: Chown Elasticsearch
@@ -119,6 +121,7 @@
 - name: Check for installed plugins
   ansible.builtin.command: "{{ elasticsearch_home }}/bin/elasticsearch-plugin list"
   register: installed_plugins
+  changed_when: false
 
 - name: Install elasticsearch phonetic plugin
   become: true
