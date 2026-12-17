@@ -3,6 +3,7 @@
   hosts:
     - redis
     - elasticsearch
+    - elasticsearch_next
     - formplayer
     - django_manage
   become: true
@@ -23,6 +24,28 @@
   become: true
   roles:
     - {role: elasticsearch, tags: 'elasticsearch'}
+
+# A second cluster running next to the current one, for major version upgrades
+# (see changelog 0104). Configured by the `elasticsearch_next` dict in public.yml.
+# Values are passed as role params so they win over the current cluster's group vars
+# on hosts that are in both groups.
+- name: Elasticsearch (next cluster)
+  hosts: elasticsearch_next
+  become: true
+  roles:
+    - role: elasticsearch
+      tags: 'elasticsearch_next'
+      when: elasticsearch_next is defined
+      elasticsearch_cluster_group: elasticsearch_next
+      elasticsearch_version: "{{ elasticsearch_next.version }}"
+      elasticsearch_download_sha256: "{{ elasticsearch_next.download_sha256 }}"
+      elasticsearch_cluster_name: "{{ elasticsearch_next.cluster_name }}"
+      elasticsearch_http_port: "{{ elasticsearch_next.http_port | default(9200) }}"
+      elasticsearch_tcp_port: "{{ elasticsearch_next.tcp_port | default(9300) }}"
+      elasticsearch_service_name: "{{ elasticsearch_next.service_name | default('elasticsearch_next') }}"
+      elasticsearch_memory: "{{ elasticsearch_next.memory }}"
+      elasticsearch_reindex_remote_whitelist: >-
+        {{ groups.elasticsearch | map('regex_replace', '$', ':' ~ ELASTICSEARCH_PORT) | list }}
 
 - import_playbook: deploy_kafka.yml
   tags:

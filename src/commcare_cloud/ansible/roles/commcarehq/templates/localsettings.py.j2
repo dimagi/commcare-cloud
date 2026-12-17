@@ -458,6 +458,22 @@ ELASTICSEARCH_HOSTS = [
 ]
 ELASTICSEARCH_PORT = {{ ELASTICSEARCH_PORT }}
 
+{% if elasticsearch_next is defined and groups.elasticsearch_next | default([]) %}
+####### second Elasticsearch cluster (major version upgrade, changelog 0104) #####
+ELASTICSEARCH_SECONDARY_CLUSTER = {
+    "HOSTS": [
+    {% for es_host in groups.es_next_coordinator | default(groups.elasticsearch_next) -%}
+        '{{ es_host }}',
+    {% endfor -%}
+    ],
+    "PORT": {{ elasticsearch_next.http_port | default(9200) }},
+    "MAJOR_VERSION": {{ elasticsearch_next.version.split('.')[0] }},
+}
+# The current cluster's address as the next cluster's nodes see it; it must match an
+# entry of their reindex.remote.whitelist (rendered from the same inventory group).
+ES_REINDEX_REMOTE_HOST = 'http://{{ groups.elasticsearch | sort | first }}:{{ ELASTICSEARCH_PORT }}'
+{% endif %}
+
 ####### setting Elasticsearch major version #####
 {% if 'ELASTICSEARCH_MAJOR_VERSION' in localsettings %}
 ELASTICSEARCH_MAJOR_VERSION = {{ localsettings.ELASTICSEARCH_MAJOR_VERSION }}
@@ -1051,6 +1067,15 @@ ES_CASE_SEARCH_INDEX_MULTIPLEXED = {{ localsettings.ES_CASE_SEARCH_INDEX_MULTIPL
 {% if localsettings.ES_CASE_SEARCH_INDEX_SWAPPED is defined %}
 ES_CASE_SEARCH_INDEX_SWAPPED = {{ localsettings.ES_CASE_SEARCH_INDEX_SWAPPED }}
 {% endif %}
+
+{% for sub_index in ['CASE_SEARCH_BHA', 'CASE_SEARCH_PHILLY_UBR', 'CASE_SEARCH_CC_PERF'] %}
+{% for flag in ['MULTIPLEXED', 'SWAPPED'] %}
+{% set key = 'ES_' ~ sub_index ~ '_INDEX_' ~ flag %}
+{% if localsettings[key] is defined %}
+{{ key }} = {{ localsettings[key] }}
+{% endif %}
+{% endfor %}
+{% endfor %}
 
 
 {% if localsettings.ES_CASES_INDEX_MULTIPLEXED is defined %}
