@@ -9,15 +9,6 @@
     - ansible.builtin.import_tasks: roles/ecryptfs/tasks/tmp.yml
       tags: ecryptfs
 
-- name: Celery cron jobs for HQ
-  hosts:
-    - celery
-  become: true
-  roles:
-    - role: tmpreaper
-      tags: ['commcarehq', 'celery_hq', 'tmpreaper', 'cron']
-      tmpreaper_time: '2d'
-
 - name: Temporary task to remove old service directory
   become: true
   become_user: "{{ cchq_user }}"
