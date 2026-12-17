@@ -316,6 +316,7 @@ module "logshipping" {
   environment = var.environment
   source = "./modules/logshipping"
   account_id = {{ account_id|tojson }}
+  force_destroy = {{ allow_destroy|tojson }}
 }
 
 {% if release_bucket %}
