@@ -1,0 +1,21 @@
+---
+# Settings this role actually uses, resolved per cluster.
+#
+# The role is applied to the current cluster (group "elasticsearch") and, during a major
+# version upgrade, to a second one (group "elasticsearch_next", described by the
+# `elasticsearch_next` dict in public.yml). commcare-cloud passes public.yml as extra vars,
+# which override role params, so the next cluster can't be configured by passing
+# elasticsearch_version etc. as role params. These internal names are never set in
+# public.yml, so nothing overrides them.
+_es_is_next: "{{ elasticsearch_cluster_group == 'elasticsearch_next' }}"
+_es_next: "{{ (elasticsearch_next | default({})) if _es_is_next else {} }}"
+_es_version: "{{ _es_next.version if _es_is_next else elasticsearch_version }}"
+_es_download_sha256: "{{ _es_next.download_sha256 if _es_is_next else elasticsearch_download_sha256 }}"
+_es_cluster_name: "{{ _es_next.cluster_name if _es_is_next else elasticsearch_cluster_name }}"
+_es_memory: "{{ _es_next.memory if _es_is_next else elasticsearch_memory }}"
+_es_http_port: "{{ _es_next.http_port | default(9200) if _es_is_next else elasticsearch_http_port }}"
+_es_tcp_port: "{{ _es_next.tcp_port | default(9300) if _es_is_next else elasticsearch_tcp_port }}"
+_es_service_name: "{{ _es_next.service_name | default('elasticsearch_next') if _es_is_next else elasticsearch_service_name }}"
+_es_home: "{{ ('/opt/elasticsearch-' ~ _es_version) if _es_is_next else elasticsearch_home }}"
+_es_conf_dir: "{{ ('/etc/elasticsearch-' ~ _es_version) if _es_is_next else elasticsearch_conf_dir }}"
+_es_data_dir: "{{ (encrypted_root ~ '/elasticsearch-' ~ _es_version) if _es_is_next else elasticsearch_data_dir }}"

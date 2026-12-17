@@ -27,25 +27,25 @@
 - name: Download Elasticsearch 6
   become: true
   ansible.builtin.get_url:
-    url: https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-{{ elasticsearch_version }}.tar.gz
-    dest: "/home/{{ cchq_user }}/downloads/elasticsearch-{{ elasticsearch_version }}.tar.gz"
-    checksum: "sha256:{{ elasticsearch_download_sha256 }}"
+    url: https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-{{ _es_version }}.tar.gz
+    dest: "/home/{{ cchq_user }}/downloads/elasticsearch-{{ _es_version }}.tar.gz"
+    checksum: "sha256:{{ _es_download_sha256 }}"
     mode: "0644"
-  when: elasticsearch_version is version('6.0.0', '>=') and elasticsearch_version is version('7.0.0', '<')
+  when: _es_version is version('6.0.0', '>=') and _es_version is version('7.0.0', '<')
 
 - name: Download Elasticsearch 7+
   become: true
   ansible.builtin.get_url:
-    url: "https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-{{ elasticsearch_version }}-linux-x86_64.tar.gz"
-    dest: "/home/{{ cchq_user }}/downloads/elasticsearch-{{ elasticsearch_version }}.tar.gz"
-    checksum: "sha256:{{ elasticsearch_download_sha256 }}"
+    url: "https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-{{ _es_version }}-linux-x86_64.tar.gz"
+    dest: "/home/{{ cchq_user }}/downloads/elasticsearch-{{ _es_version }}.tar.gz"
+    checksum: "sha256:{{ _es_download_sha256 }}"
     mode: "0644"
-  when: elasticsearch_version is version('7.0.0', '>=')
+  when: _es_version is version('7.0.0', '>=')
 
 - name: Unarchive Elasticsearch
   become: true
   ansible.builtin.unarchive:
-    src: "/home/{{ cchq_user }}/downloads/elasticsearch-{{ elasticsearch_version }}.tar.gz"
+    src: "/home/{{ cchq_user }}/downloads/elasticsearch-{{ _es_version }}.tar.gz"
     dest: /opt/
     copy: false
   ignore_errors: '{{ ansible_check_mode }}'
@@ -57,12 +57,12 @@
     owner: elasticsearch
     group: elasticsearch
     recurse: true
-    path: "{{ elasticsearch_home }}"
+    path: "{{ _es_home }}"
 
 - name: Create /etc/elasticsearch
   become: true
   ansible.builtin.file:
-    path: "{{ elasticsearch_conf_dir }}"
+    path: "{{ _es_conf_dir }}"
     state: directory
     owner: elasticsearch
     group: elasticsearch
@@ -72,7 +72,7 @@
   become: true
   ansible.builtin.template:
     src: config/elasticsearch.yml.j2
-    dest: "{{ elasticsearch_conf_dir }}/elasticsearch.yml"
+    dest: "{{ _es_conf_dir }}/elasticsearch.yml"
     owner: elasticsearch
     group: elasticsearch
     mode: '0644'
@@ -84,12 +84,12 @@
   become: true
   ansible.builtin.copy:
     src: log4j2.properties
-    dest: "{{ elasticsearch_conf_dir }}/log4j2.properties"
+    dest: "{{ _es_conf_dir }}/log4j2.properties"
     owner: elasticsearch
     group: elasticsearch
     mode: '0644'
   register: copy_elasticsearch_logging_result
-  when: elasticsearch_version is version('8.0.0', '<')
+  when: _es_version is version('8.0.0', '<')
   tags:
     - es_conf
 
@@ -97,12 +97,12 @@
   become: true
   ansible.builtin.template:
     src: config/jvm.options.j2
-    dest: "{{ elasticsearch_conf_dir }}/jvm.options"
+    dest: "{{ _es_conf_dir }}/jvm.options"
     owner: elasticsearch
     group: elasticsearch
     mode: '0644'
   register: copy_elasticsearch_jvm_result
-  when: elasticsearch_version is version('8.0.0', '<')
+  when: _es_version is version('8.0.0', '<')
   tags:
     - es_conf
 
@@ -110,8 +110,8 @@
 - name: Copy the distribution's logging and JVM config (ES 8+)
   become: true
   ansible.builtin.copy:
-    src: "{{ elasticsearch_home }}/config/{{ item }}"
-    dest: "{{ elasticsearch_conf_dir }}/{{ item }}"
+    src: "{{ _es_home }}/config/{{ item }}"
+    dest: "{{ _es_conf_dir }}/{{ item }}"
     remote_src: true
     owner: elasticsearch
     group: elasticsearch
@@ -120,19 +120,19 @@
     - log4j2.properties
     - jvm.options
   register: copy_elasticsearch_dist_config_result
-  when: elasticsearch_version is version('8.0.0', '>=')
+  when: _es_version is version('8.0.0', '>=')
   tags:
     - es_conf
 
 - name: Create jvm.options.d (ES 8+)
   become: true
   ansible.builtin.file:
-    path: "{{ elasticsearch_conf_dir }}/jvm.options.d"
+    path: "{{ _es_conf_dir }}/jvm.options.d"
     state: directory
     owner: elasticsearch
     group: elasticsearch
     mode: '0755'
-  when: elasticsearch_version is version('8.0.0', '>=')
+  when: _es_version is version('8.0.0', '>=')
   tags:
     - es_conf
 
@@ -140,35 +140,35 @@
   become: true
   ansible.builtin.template:
     src: config/heap.options.j2
-    dest: "{{ elasticsearch_conf_dir }}/jvm.options.d/heap.options"
+    dest: "{{ _es_conf_dir }}/jvm.options.d/heap.options"
     owner: elasticsearch
     group: elasticsearch
     mode: '0644'
   register: copy_elasticsearch_heap_result
-  when: elasticsearch_version is version('8.0.0', '>=')
+  when: _es_version is version('8.0.0', '>=')
   tags:
     - es_conf
 
 - name: Install elasticsearch python client
   become: true
   ansible.builtin.pip:
-    name: "elasticsearch>={{ elasticsearch_version.split('.')[0] }}.0.0,<{{ elasticsearch_version.split('.')[0] | int + 1 }}.0.0"
-  when: elasticsearch_cluster_group == 'elasticsearch' and elasticsearch_version is version('8.0.0', '<')
+    name: "elasticsearch>={{ _es_version.split('.')[0] }}.0.0,<{{ _es_version.split('.')[0] | int + 1 }}.0.0"
+  when: elasticsearch_cluster_group == 'elasticsearch' and _es_version is version('8.0.0', '<')
 
 - name: Check for installed plugins
-  ansible.builtin.command: "{{ elasticsearch_home }}/bin/elasticsearch-plugin list"
+  ansible.builtin.command: "{{ _es_home }}/bin/elasticsearch-plugin list"
   register: installed_plugins
 
 - name: Install elasticsearch phonetic plugin
   become: true
-  ansible.builtin.command: "{{ elasticsearch_home }}/bin/elasticsearch-plugin install --batch analysis-phonetic"
+  ansible.builtin.command: "{{ _es_home }}/bin/elasticsearch-plugin install --batch analysis-phonetic"
   when: (installed_plugins.stdout is defined) and ('analysis-phonetic' not in installed_plugins.stdout) and es_plugins_phonetic_enabled
 
 - name: Copy Elasticsearch Systemd Conf
   become: true
   ansible.builtin.template:
     src: systemd/elasticsearch.service.j2
-    dest: "/etc/systemd/system/{{ elasticsearch_service_name }}.service"
+    dest: "/etc/systemd/system/{{ _es_service_name }}.service"
     mode: '0644'
   register: copy_elasticsearch_systemd_result
   tags:
@@ -180,7 +180,7 @@
   ansible.builtin.systemd:
     state: "{{ 'restarted' if elasticsearch_restart_on_config_change | bool else omit }}"
     daemon-reload: true
-    name: "{{ elasticsearch_service_name }}"
+    name: "{{ _es_service_name }}"
   when: copy_elasticsearch_systemd_result.changed
   tags:
     - es_conf
@@ -190,11 +190,11 @@
     path: "{{ item }}"
   register: dir_stat
   with_items:
-    - "{{ elasticsearch_data_dir }}"
-    - "{{ elasticsearch_data_dir }}/data"
-    - "{{ elasticsearch_data_dir }}/logs"
-    - "{{ elasticsearch_data_dir }}/tmp"
-    - "{{ elasticsearch_home }}/tmp"
+    - "{{ _es_data_dir }}"
+    - "{{ _es_data_dir }}/data"
+    - "{{ _es_data_dir }}/logs"
+    - "{{ _es_data_dir }}/tmp"
+    - "{{ _es_home }}/tmp"
 
 - name: Create Elasticsearch data directories if they do not exist
   become: true
@@ -210,7 +210,7 @@
 - name: Start Elasticsearch
   become: true
   ansible.builtin.service:
-    name: "{{ elasticsearch_service_name }}"
+    name: "{{ _es_service_name }}"
     state: started
     enabled: true
   register: result
@@ -221,7 +221,7 @@
   # no-handler: restart is ordered within this play, not a deferred handler
   become: true
   ansible.builtin.service:
-    name: "{{ elasticsearch_service_name }}"
+    name: "{{ _es_service_name }}"
     state: restarted
   when:
     - elasticsearch_restart_on_config_change | bool
@@ -240,7 +240,7 @@
     msg: >-
       Elasticsearch config changed and was not restarted. To apply it,
       do a rolling restart on the cluster with
-      `commcare-cloud {{ deploy_env }} service {{ elasticsearch_service_name | replace('_', '-') }} restart`.
+      `commcare-cloud {{ deploy_env }} service {{ _es_service_name | replace('_', '-') }} restart`.
   when:
     - not elasticsearch_restart_on_config_change | bool
     - >-
@@ -254,12 +254,12 @@
 - name: Check that Elasticsearch is up after 20 seconds
   ansible.builtin.wait_for:
     host: "{{ groups[elasticsearch_cluster_group].0 }}"
-    port: "{{ elasticsearch_http_port }}"
+    port: "{{ _es_http_port }}"
     delay: 20
 
 - name: Create initial snapshot
   ansible.builtin.uri:
-    url: 'http://{{ groups[elasticsearch_cluster_group].0 }}:{{ elasticsearch_http_port }}/_snapshot/{{ es_repository_name }}'
+    url: 'http://{{ groups[elasticsearch_cluster_group].0 }}:{{ _es_http_port }}/_snapshot/{{ es_repository_name }}'
     method: PUT
     body: ' {"type": "s3", "settings": {"bucket": "{{ es_snapshot_bucket }}", "compress": "true",
       "server_side_encryption": "true", "endpoint": "{{ aws_endpoint }}" }}'
@@ -270,7 +270,7 @@
 
 - name: Create initial snapshot
   ansible.builtin.uri:
-    url: 'http://{{ groups[elasticsearch_cluster_group].0 }}:{{ elasticsearch_http_port }}/_snapshot/{{ es_repository_name }}'
+    url: 'http://{{ groups[elasticsearch_cluster_group].0 }}:{{ _es_http_port }}/_snapshot/{{ es_repository_name }}'
     method: PUT
     body: ' {"type": "swift", "settings": {"swift_url": "{{ swift_url }}",
       "swift_container": "{{ swift_container }}",
@@ -283,7 +283,7 @@
 
 - name: Register Local Repository
   ansible.builtin.file:
-    dest: "{{ elasticsearch_data_dir }}/snapshot/"
+    dest: "{{ _es_data_dir }}/snapshot/"
     state: directory
     owner: elasticsearch
     group: elasticsearch
@@ -333,7 +333,7 @@
   become: true
   ansible.builtin.template:
     src: "monit.elasticsearch.j2"
-    dest: "/etc/monit/conf.d/{{ elasticsearch_service_name }}"
+    dest: "/etc/monit/conf.d/{{ _es_service_name }}"
     group: root
     owner: root
     mode: "0640"

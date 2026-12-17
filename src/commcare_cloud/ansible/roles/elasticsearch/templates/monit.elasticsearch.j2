@@ -1,6 +1,6 @@
-check file {{ elasticsearch_service_name }} with path {{ elasticsearch_data_dir }}/logs/{{ elasticsearch_cluster_name }}.log
+check file {{ _es_service_name }} with path {{ _es_data_dir }}/logs/{{ _es_cluster_name }}.log
    group database
    group elasticsearch
-   start program = "/bin/systemctl start {{ elasticsearch_service_name }}"
-   stop program = "/bin/systemctl stop {{ elasticsearch_service_name }}"
+   start program = "/bin/systemctl start {{ _es_service_name }}"
+   stop program = "/bin/systemctl stop {{ _es_service_name }}"
    if content = "java.lang.OutOfMemoryError" then restart

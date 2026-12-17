@@ -1,4 +1,4 @@
 # {{ ansible_managed }}
--Xms{{ elasticsearch_memory }}
--Xmx{{ elasticsearch_memory }}
--XX:HeapDumpPath={{ elasticsearch_data_dir }}/logs/heapdump.hprof
+-Xms{{ _es_memory }}
+-Xmx{{ _es_memory }}
+-XX:HeapDumpPath={{ _es_data_dir }}/logs/heapdump.hprof
