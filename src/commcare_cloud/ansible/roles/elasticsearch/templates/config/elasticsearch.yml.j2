@@ -139,8 +139,8 @@ reindex.remote.whitelist: {{ elasticsearch_reindex_remote_whitelist | join(',') 
 {% elif elasticsearch_version is version('7.0.0', '>=') and remote_es2_host is defined %}
 reindex.remote.whitelist: {{remote_es2_host}}
 {% endif %}
-
 {% if elasticsearch_version is version('8.0.0', '>=') %}
+
 # HQ talks to Elasticsearch over plain HTTP inside the private network, as with ES6
 xpack.security.enabled: false
 # features HQ does not use
