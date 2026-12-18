@@ -2,5 +2,5 @@ check file {{ _es_service_name }} with path {{ _es_data_dir }}/logs/{{ _es_clust
    group database
    group elasticsearch
    start program = "/bin/systemctl start {{ _es_service_name }}"
-   stop program = "/usr/bin/pkill -f {{ _es_service_name }};/bin/sleep 5;/bin/systemctl stop {{ _es_service_name }}"
+   stop program = "/bin/systemctl stop {{ _es_service_name }}"
    if content = "java.lang.OutOfMemoryError" then restart
