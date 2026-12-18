@@ -7,6 +7,34 @@ need to be applied on your environment to keep it up to date.
 
 ### Changelog
 
+#### **2026-12-18** [Finish the Elasticsearch 9 upgrade](0106-finish-elasticsearch-9-upgrade.md)
+After [Upgrade to Elasticsearch 9](./0105-upgrade-to-elasticsearch-9.md),
+Elasticsearch 9 still runs as the temporary `elasticsearch_next` cluster,
+and Elasticsearch 6 is still installed. This change makes Elasticsearch 9
+the environment's only cluster, on the standard `elasticsearch` service and
+ports, and removes Elasticsearch 6.
+
+It is required on every environment, before the deadline announced on the
+forum.
+
+
+---
+#### **2026-12-18** [Upgrade to Elasticsearch 9](0105-upgrade-to-elasticsearch-9.md)
+CommCare HQ is moving from Elasticsearch 6.8, which is no longer supported,
+to Elasticsearch 9. Elasticsearch can't open indexes created two major
+versions back, so the upgrade runs a new Elasticsearch 9 cluster next to the
+current one, copies the data across while HQ writes to both, and then
+switches HQ over. Search and reports keep working throughout.
+
+This change is required on every environment. Finish it, and then the
+required follow-up
+[Finish the Elasticsearch 9 upgrade](./0106-finish-elasticsearch-9-upgrade.md),
+before the deadline announced on the forum. After the deadline,
+`deploy-stack` and `update-config` refuse to run on an environment that
+hasn't finished both.
+
+
+---
 #### **2026-12-17** [Upgrade CouchDB to 3.5.3](0104-couchdb-upgrade-3.5.3.md)
 The default CouchDB version is now 3.5.3. Upgrade your CouchDB nodes from
 3.5.0 to 3.5.3 with a rolling upgrade, one node at a time.
