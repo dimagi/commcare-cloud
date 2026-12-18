@@ -1,0 +1,50 @@
+# Ansible managed, do not edit directly
+
+# For information on supported formats and syntax for the config file, see
+# <http://elasticsearch.org/guide/en/elasticsearch/reference/current/setup-configuration.html>
+
+cluster.name: "mono-es"
+
+node.name: "es0"
+
+
+
+transport.port: 9300
+
+http.port: 9200
+
+http.cors.enabled: true
+http.cors.allow-origin: "null"
+http.max_content_length: 200mb
+path.data: /opt/data/elasticsearch-9.5.7/data
+path.logs: /opt/data/elasticsearch-9.5.7/logs
+
+
+discovery.seed_hosts: [
+      "10.0.0.5:9300",
+  ]
+
+network.host: "10.0.0.5"
+
+
+
+
+# Only auto create elastic search internal indices
+
+
+
+
+discovery.type: single-node
+
+
+
+
+
+# HQ talks to Elasticsearch over plain HTTP inside the private network, as with ES6
+xpack.security.enabled: false
+# HQ creates its indexes with explicit mappings. A write to a missing index must fail, not
+# create one with guessed mappings. System indexes and data streams are not affected.
+action.auto_create_index: false
+# features HQ does not use
+xpack.ml.enabled: false
+ingest.geoip.downloader.enabled: false

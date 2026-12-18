@@ -1,0 +1,12 @@
+# public.yml, plus the generated variables commcare-cloud passes with it
+deploy_env: test
+env_monitoring_id: test
+elasticsearch_endpoint: '{{ groups.elasticsearch.0 }}'
+elasticsearch_cluster_name: 'prodtestes'
+elasticsearch_version: 9.5.7
+elasticsearch_download_sha256: 15d72edc079f0aa53a2e52db1ee8ad5e03a3b5369abe443e402dae8799decdf7
+elasticsearch_fielddata_cache_size: "40%"
+elasticsearch_delete_old_logs: True
+nadir_hour: 16
+backup_es_s3: False
+es_local_repo: True

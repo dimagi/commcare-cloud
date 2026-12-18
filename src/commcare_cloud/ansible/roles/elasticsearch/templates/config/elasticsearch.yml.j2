@@ -13,10 +13,16 @@ node.name: "{{ elasticsearch_node_name }}"
 node.attr.zone: "{{ elasticsearch_node_zone }}"
 {% endif %}
 
+{% if _es_version is version('8.0.0', '<') %}
 # disable multiple nodes starting from the same installation location
 node.max_local_storage_nodes: 1
+{% endif %}
 
+{% if _es_version is version('7.0.0', '<') %}
 transport.tcp.port: {{ _es_tcp_port }}
+{% else %}
+transport.port: {{ _es_tcp_port }}
+{% endif %}
 
 http.port: {{ _es_http_port }}
 
@@ -64,7 +70,7 @@ indices.fielddata.cache.size:  {{ elasticsearch_fielddata_cache_size }}
 {% endif %}
 
 
-{% if backup_es_s3 and AMAZON_S3_ACCESS_KEY %}
+{% if backup_es_s3 and AMAZON_S3_ACCESS_KEY and _es_version is version('7.0.0', '<') %}
 cloud:
   aws:
     access_key: "{{ AMAZON_S3_ACCESS_KEY }}"
@@ -87,10 +93,13 @@ path.repo: ["{{ _es_data_dir }}/snapshot"]
 
 
 
-{% if _es_version is version('7.0.0', '>=') %}
+{% set es_single_node = _es_version is version('7.0.0', '>=') and groups[elasticsearch_cluster_group] | length == 1 %}
+{% if es_single_node %}
+discovery.type: single-node
+{% elif _es_version is version('7.0.0', '>=') %}
 cluster.initial_master_nodes:
 {% for item in groups[elasticsearch_cluster_group] | sort %}
-{% if hostvars[item].elasticsearch_master is defined|default(False) %}
+{% if hostvars[item].elasticsearch_master|default(False)|bool %}
 {% if item|ansible.utils.ipaddr %}
     - "{{ item }}"
 {% else %}
@@ -113,16 +122,29 @@ node.master: {{ elasticsearch_master|default('false') }}
 node.data: {{ elasticsearch_data|default('true') }}
 {% endif %}
 
-{% if _es_version is version('7.0.0', '>=')%}
-{% if elasticsearch_data|default(True) and elasticsearch_master|default(False) %}
+{% if _es_version is version('7.0.0', '>=') and not es_single_node %}
+{% if elasticsearch_data|default(True)|bool and elasticsearch_master|default(False)|bool %}
 node.roles: [ master, data ]
-{% elif elasticsearch_master|default(False) %}
+{% elif elasticsearch_master|default(False)|bool %}
 node.roles: [ master ]
-{% elif elasticsearch_data|default(True) %}
+{% elif elasticsearch_data|default(True)|bool %}
 node.roles: [ data ]
+{% else %}
+node.roles: [ ]
 {% endif %}
 {% endif %}
 
-{% if _es_version is version('7.0.0', '>=') and remote_es2_host is defined %}
-reindex.remote.whitelist: {{remote_es2_host}}
+{% if _es_version is version('7.0.0', '>=') and elasticsearch_reindex_remote_whitelist %}
+reindex.remote.whitelist: {{ elasticsearch_reindex_remote_whitelist | join(',') | to_json }}
+{% endif %}
+{% if _es_version is version('8.0.0', '>=') %}
+
+# HQ talks to Elasticsearch over plain HTTP inside the private network, as with ES6
+xpack.security.enabled: false
+# HQ creates its indexes with explicit mappings. A write to a missing index must fail, not
+# create one with guessed mappings. System indexes and data streams are not affected.
+action.auto_create_index: false
+# features HQ does not use
+xpack.ml.enabled: false
+ingest.geoip.downloader.enabled: false
 {% endif %}

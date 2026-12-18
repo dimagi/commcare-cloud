@@ -1,0 +1,9 @@
+# public.yml, plus the generated variables commcare-cloud passes with it
+deploy_env: mono
+env_monitoring_id: mono
+elasticsearch_endpoint: '{{ groups.elasticsearch.0 }}'
+elasticsearch_memory: '2048m'
+elasticsearch_cluster_name: 'mono-es'
+elasticsearch_version: 9.5.7
+elasticsearch_download_sha256: 15d72edc079f0aa53a2e52db1ee8ad5e03a3b5369abe443e402dae8799decdf7
+backup_es_s3: False
