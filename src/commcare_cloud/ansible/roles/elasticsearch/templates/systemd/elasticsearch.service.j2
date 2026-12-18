@@ -8,13 +8,13 @@ After=network-online.target
 Type=simple
 Environment=ES_HOME={{ _es_home }}
 Environment=ES_PATH_CONF={{ _es_conf_dir}}
-{% if _es_version == '6.8.23'%}
+{% if _es_version is version('6.8.23', '==') %}
 Environment=JAVA_HOME={{ java_17_home_path }}
 {% endif %}
-{% if _es_version <= '5.6.16'%}
+{% if _es_version is version('5.6.16', '<=') %}
 Environment=CONF_DIR={{ _es_conf_dir}}
 {% endif %}
-{% if _es_version == '5.6.16'%}
+{% if _es_version is version('5.6.16', '==') %}
 Environment=ES_JVM_OPTIONS={{ _es_conf_dir}}/jvm.options
 {% endif %}
 WorkingDirectory={{ _es_home }}
@@ -22,7 +22,7 @@ WorkingDirectory={{ _es_home }}
 User=elasticsearch
 Group=elasticsearch
 
-ExecStart={{ _es_home }}/bin/elasticsearch  {% if _es_version == '5.6.16'%} -Epath.conf=${CONF_DIR} {% endif %}
+ExecStart={{ _es_home }}/bin/elasticsearch  {% if _es_version is version('5.6.16', '==') %} -Epath.conf=${CONF_DIR} {% endif %}
 
 Restart=always
 RestartSec=10
