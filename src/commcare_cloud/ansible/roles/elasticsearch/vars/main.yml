@@ -20,3 +20,12 @@ _es_data_dir: "{{ elasticsearch_data_dir }}"
 # service, so two clusters on one host don't overwrite each other's.
 _es_file_suffix: "{{ '' if _es_service_name == 'elasticsearch' else '_' ~ _es_service_name }}"
 _es_name_suffix: "{{ '' if _es_service_name == 'elasticsearch' else ' (' ~ _es_service_name ~ ')' }}"
+# Cluster settings bodies that pause and resume shard allocation for a rolling restart
+_es_routing_disable: >-
+  {{ '{"persistent" : {"cluster.routing.allocation.enable" : "primaries" }}'
+  if _es_version is version('8.0.0', '>=')
+  else '{"transient" : {"cluster.routing.allocation.enable" : "none" }}' }}
+_es_routing_enable: >-
+  {{ '{"persistent" : {"cluster.routing.allocation.enable" : null }}'
+  if _es_version is version('8.0.0', '>=')
+  else '{"transient" : {"cluster.routing.allocation.enable" : "all" }}' }}
