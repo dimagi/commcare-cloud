@@ -1,0 +1,69 @@
+# Ansible managed, do not edit directly
+
+# For information on supported formats and syntax for the config file, see
+# <http://elasticsearch.org/guide/en/elasticsearch/reference/current/setup-configuration.html>
+
+cluster.name: "testes"
+
+node.name: "es4-test"
+
+# Used for shard allocation awareness
+# https://www.elastic.co/guide/en/elasticsearch/reference/current/allocation-awareness.html
+node.attr.zone: "us-east-1b"
+
+# disable multiple nodes starting from the same installation location
+node.max_local_storage_nodes: 1
+
+transport.tcp.port: 9300
+
+http.port: 9200
+
+http.cors.enabled: true
+http.cors.allow-origin: "null"
+http.max_content_length: 200mb
+path.data: /opt/data/elasticsearch-6.8.23/data
+path.logs: /opt/data/elasticsearch-6.8.23/logs
+
+# discovery.zen.minimum_master_nodes is the minimum number of
+# MASTER ELIGIBLE nodes that must be reachable before a master may be elected
+# Best practice is to set it to M/2 + 1 where M is the number of master-eligible nodes,
+# but (todo) we DO NOT follow best practice.
+discovery.zen.minimum_master_nodes: 2
+
+discovery.zen.ping_timeout: 90s
+
+discovery.zen.ping.unicast.hosts: [
+      "10.0.1.1:9300",
+        "10.0.1.2:9300",
+        "10.0.1.3:9300",
+        "10.0.1.4:9300",
+        "10.0.1.5:9300",
+        "10.0.1.6:9300",
+  ]
+
+network.host: "10.0.1.4"
+
+
+
+cloud:
+  aws:
+    access_key: "test-access-key"
+    secret_key: "test-secret-key"
+    region: "us-east-1" 
+    s3:
+      endpoint: "s3.amazonaws.com"
+
+
+# Only auto create elastic search internal indices
+
+
+
+
+
+
+# see also discovery.zen.minimum_master_nodes above for how a master gets elected
+node.master: false
+
+node.data: true
+
+
