@@ -208,30 +208,30 @@
 
 - name: Check that Elasticsearch is up after 20 seconds
   ansible.builtin.wait_for:
-    host: "{{ groups.elasticsearch.0 }}"
+    host: "{{ groups[elasticsearch_cluster_group].0 }}"
     port: 9200
     delay: 20
 
 - name: Create initial snapshot
   ansible.builtin.uri:
-    url: 'http://{{ groups.elasticsearch.0 }}:9200/_snapshot/{{ es_repository_name }}'
+    url: 'http://{{ groups[elasticsearch_cluster_group].0 }}:9200/_snapshot/{{ es_repository_name }}'
     method: PUT
     body: ' {"type": "s3", "settings": {"bucket": "{{ es_snapshot_bucket }}", "compress": "true",
       "server_side_encryption": "true", "endpoint": "{{ aws_endpoint }}" }}'
-  when: backup_es_s3 and inventory_hostname == groups.elasticsearch.0
+  when: backup_es_s3 and inventory_hostname == groups[elasticsearch_cluster_group].0
   tags:
     - cron
     - backups
 
 - name: Create initial snapshot
   ansible.builtin.uri:
-    url: 'http://{{ groups.elasticsearch.0 }}:9200/_snapshot/{{ es_repository_name }}'
+    url: 'http://{{ groups[elasticsearch_cluster_group].0 }}:9200/_snapshot/{{ es_repository_name }}'
     method: PUT
     body: ' {"type": "swift", "settings": {"swift_url": "{{ swift_url }}",
       "swift_container": "{{ swift_container }}",
       "swift_username": "{{ secrets.es_swift_username }}",
       "swift_password": "{{ secrets.es_swift_password }}" }}'
-  when: backup_es_swift and inventory_hostname == groups.elasticsearch.0
+  when: backup_es_swift and inventory_hostname == groups[elasticsearch_cluster_group].0
   tags:
     - cron
     - backups
@@ -265,7 +265,7 @@
   with_items:
     - create_es_snapshot.py.j2
     - check_snapshot_status.py.j2
-  when: (es_local_repo or backup_es_s3 or backup_es_swift) and inventory_hostname == groups.elasticsearch.0
+  when: (es_local_repo or backup_es_s3 or backup_es_swift) and inventory_hostname == groups[elasticsearch_cluster_group].0
   tags:
     - cron
     - backups
@@ -279,7 +279,7 @@
     minute: 0
     user: root
     cron_file: create_es_snapshot
-  when: (es_local_repo or backup_es_s3 or backup_es_swift) and inventory_hostname == groups.elasticsearch.0
+  when: (es_local_repo or backup_es_s3 or backup_es_swift) and inventory_hostname == groups[elasticsearch_cluster_group].0
   tags:
     - cron
     - backups

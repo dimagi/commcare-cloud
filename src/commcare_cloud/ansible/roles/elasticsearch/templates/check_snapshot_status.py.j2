@@ -4,7 +4,7 @@ from elasticsearch import Elasticsearch
 from elasticsearch.client import SnapshotClient
 
 def get_snapshot_client():
-    es = Elasticsearch('{{ groups.elasticsearch.0 }}', timeout=3600)
+    es = Elasticsearch('{{ groups[elasticsearch_cluster_group].0 }}', timeout=3600)
     snapshot_client = SnapshotClient(es)
     return snapshot_client
 

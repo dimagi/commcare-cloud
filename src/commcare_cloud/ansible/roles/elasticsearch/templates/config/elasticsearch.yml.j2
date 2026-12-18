@@ -31,7 +31,7 @@ path.logs: {{ _es_data_dir }}/logs
 # MASTER ELIGIBLE nodes that must be reachable before a master may be elected
 # Best practice is to set it to M/2 + 1 where M is the number of master-eligible nodes,
 # but (todo) we DO NOT follow best practice.
-discovery.zen.minimum_master_nodes: {{ [2, groups.elasticsearch|map('extract', hostvars, 'elasticsearch_master_value')|select()|list | length] | min }}
+discovery.zen.minimum_master_nodes: {{ [2, groups[elasticsearch_cluster_group]|map('extract', hostvars, 'elasticsearch_master_value')|select()|list | length] | min }}
 
 {% if _es_version is version('5.0.0', '>=') %}
 discovery.zen.ping_timeout: 90s
@@ -44,7 +44,7 @@ discovery.zen.ping.unicast.hosts: [
 {% if _es_version is version('7.0.0', '>=') %}
 discovery.seed_hosts: [
 {% endif %}
-{% for endpoint in groups.elasticsearch | sort %}
+{% for endpoint in groups[elasticsearch_cluster_group] | sort %}
   {% if endpoint|ansible.utils.ipaddr %}
     "{{ endpoint }}:{{ _es_tcp_port }}",
   {% else %}
@@ -89,7 +89,7 @@ path.repo: ["{{ _es_data_dir }}/snapshot"]
 
 {% if _es_version is version('7.0.0', '>=') %}
 cluster.initial_master_nodes:
-{% for item in groups.elasticsearch | sort %}
+{% for item in groups[elasticsearch_cluster_group] | sort %}
 {% if hostvars[item].elasticsearch_master is defined|default(False) %}
 {% if item|ansible.utils.ipaddr %}
     - "{{ item }}"
@@ -104,7 +104,7 @@ cluster.initial_master_nodes:
 {% if _es_version is version('7.0.0', '<') %}
 # see also discovery.zen.minimum_master_nodes above for how a master gets elected
 {# only include master eligibility if it is set on at least one node in the cluster #}
-{% if groups.elasticsearch|map('extract', hostvars, 'elasticsearch_master_value')|select()|list %}
+{% if groups[elasticsearch_cluster_group]|map('extract', hostvars, 'elasticsearch_master_value')|select()|list %}
 node.master: {{ elasticsearch_master|default('false') }}
 {% else %}
 # node.master: true
