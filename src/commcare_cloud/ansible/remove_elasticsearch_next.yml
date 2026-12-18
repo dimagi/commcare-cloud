@@ -1,0 +1,58 @@
+---
+# Removes the service, monit check, crons and scripts the elasticsearch_next
+# cluster left behind, once the "Finish the Elasticsearch 9 upgrade" changelog
+# has moved that cluster to the standard "elasticsearch" service. Its install,
+# config and data directories are kept: they are named after its version, and
+# the standard service now uses them.
+- name: Remove the leftover elasticsearch_next service
+  hosts: elasticsearch
+  become: true
+  vars:
+    es_next_service_name: elasticsearch_next
+    es_next_suffix: "_{{ es_next_service_name }}"
+  tasks:
+    - name: Check that the next cluster is no longer configured
+      ansible.builtin.assert:
+        that:
+          - elasticsearch_next is not defined
+          - (elasticsearch_service_name | default('elasticsearch')) != es_next_service_name
+        fail_msg: >-
+          Move the elasticsearch_next settings to the elasticsearch_* variables first,
+          as the "Finish the Elasticsearch 9 upgrade" changelog describes.
+
+    - name: Find the elasticsearch_next unit
+      ansible.builtin.stat:
+        path: "/etc/systemd/system/{{ es_next_service_name }}.service"
+      register: es_next_unit
+
+    - name: Stop and disable the elasticsearch_next service
+      ansible.builtin.systemd_service:
+        name: "{{ es_next_service_name }}"
+        state: stopped
+        enabled: false
+      when: es_next_unit.stat.exists
+
+    - name: Remove the elasticsearch_next files
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - "/etc/systemd/system/{{ es_next_service_name }}.service"
+        - "/etc/monit/conf.d/{{ es_next_service_name }}"
+        - "/etc/cron.d/delete_older_es_logs{{ es_next_suffix }}"
+        - "/etc/cron.d/create_es_snapshot{{ es_next_suffix }}"
+        - "/usr/local/sbin/delete_older_es_logs{{ es_next_suffix }}.sh"
+        - "/usr/local/sbin/create_es_snapshot{{ es_next_suffix }}.py"
+        - "/usr/local/sbin/check_snapshot_status{{ es_next_suffix }}.py"
+      notify:
+        - Reload systemd
+        - Reload monit
+
+  handlers:
+    - name: Reload systemd
+      ansible.builtin.systemd_service:
+        daemon_reload: true
+
+    - name: Reload monit
+      ansible.builtin.command: monit reload
+      changed_when: true

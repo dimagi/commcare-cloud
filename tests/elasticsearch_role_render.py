@@ -58,7 +58,7 @@ def render_tasks(name, playbook, extra_vars=None, ansible_dir=REPO_ANSIBLE_DIR):
     """Template the arguments of a playbook's tasks in a subprocess
 
     :param extra_vars: added to the scenario's extra vars, like ``-e``.
-    :returns: ``{host: [{"name": ..., "action": ..., "args": {...}}]}``
+    :returns: ``{host: [{"name": ..., "action": ..., "args": {...}, "loop": [...]}]}``
     """
     return _run_json("--tasks", name, str(ansible_dir), playbook, json.dumps(extra_vars or {}))
 
@@ -211,6 +211,7 @@ def _render_tasks(name, ansible_dir, playbook, extra_vars):
                         "name": task.get_name(),
                         "action": task.action,
                         "args": args,
+                        "loop": templar.template(task.loop) if task.loop else None,
                     })
     return rendered
 
