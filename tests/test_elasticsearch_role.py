@@ -274,3 +274,28 @@ def test_ping_checks_both_clusters():
     assert args["Get ES status"]["url"] == "http://10.0.0.5:9200/_cluster/health"
     assert args["Check elasticsearch_next status"]["_raw_params"] == "systemctl status elasticsearch_next"
     assert args["Get elasticsearch_next status"]["url"] == "http://10.0.0.5:9201/_cluster/health"
+
+
+def test_remove_the_next_cluster_service_once_it_is_the_standard_one():
+    rendered_tasks = render_tasks("es9-monolith", "remove_elasticsearch_next.yml")["10.0.0.5"]
+    tasks = {task["name"]: task for task in rendered_tasks}
+    assert tasks["Stop and disable the elasticsearch_next service"]["args"]["name"] == "elasticsearch_next"
+    removed = tasks["Remove the elasticsearch_next files"]["loop"]
+    assert removed == [
+        "/etc/systemd/system/elasticsearch_next.service",
+        "/etc/monit/conf.d/elasticsearch_next",
+        "/etc/cron.d/delete_older_es_logs_elasticsearch_next",
+        "/etc/cron.d/create_es_snapshot_elasticsearch_next",
+        "/usr/local/sbin/delete_older_es_logs_elasticsearch_next.sh",
+        "/usr/local/sbin/create_es_snapshot_elasticsearch_next.py",
+        "/usr/local/sbin/check_snapshot_status_elasticsearch_next.py",
+    ]
+    # every file the next cluster had, beside or apart from the current one
+    next_files = {
+        path
+        for name in ["next-monolith", "next-separate"]
+        for files in rendered(name)["elasticsearch_next"].values()
+        for path in files
+        if not path.startswith("/etc/elasticsearch-")
+    }
+    assert next_files <= set(removed)
