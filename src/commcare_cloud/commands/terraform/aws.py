@@ -4,6 +4,7 @@ import json
 import os
 import shlex
 import subprocess
+import sys
 from datetime import datetime
 from dateutil import parser
 import pytz
@@ -25,7 +26,7 @@ from commcare_cloud.user_utils import get_default_username, \
 from commcare_cloud.environment.main import get_environment
 
 
-def check_output(cmd_parts, env, silent=False):
+def check_output(cmd_parts, env, silent=False, stderr=None):
 
     env_vars = os.environ.copy()
     env_vars.update(env)
@@ -35,7 +36,7 @@ def check_output(cmd_parts, env, silent=False):
             ' '.join('{}={}'.format(key, value) for key, value in env.items()),
             cmd,
         ))
-    return subprocess.check_output(cmd_parts, env=env_vars)
+    return subprocess.check_output(cmd_parts, env=env_vars, stderr=stderr)
 
 
 def run(cmd_parts, env, silent=False):
@@ -470,7 +471,8 @@ def _sync_sso_to_v1_credentials(aws_session_profile):
         # _has_valid_session_credentials_for_sso is a mediocre heuristic,
         # so just assume it was wrong and refresh the sso credentials before failing hard
         _refresh_sso_credentials(aws_session_profile)
-        caller_identity = _get_caller_identity({'AWS_PROFILE': aws_session_profile})
+        caller_identity = _get_caller_identity(
+            {'AWS_PROFILE': aws_session_profile}, show_errors=True)
         if not caller_identity:
             raise ValueError((
                 "SSO profile mis-configured and cannot fix automatically. "
@@ -513,9 +515,10 @@ def _sync_sso_to_v1_credentials(aws_session_profile):
     )
 
 
-def _get_caller_identity(env_vars):
+def _get_caller_identity(env_vars, show_errors=False):
     try:
         caller_identity = check_output(['aws', 'sts', 'get-caller-identity'], env=env_vars,
+                                       stderr=None if show_errors else subprocess.PIPE,
                                        # This call isn't really useful to the commcare-cloud user
                                        # and is sometimes called with explicit credentials
                                        # that we don't want to print to the screen.
@@ -524,6 +527,8 @@ def _get_caller_identity(env_vars):
         # 255: Not logged in / missing credentials
         # 254: "The security token included in the request is expired"
         if e.returncode not in (255, 254):
+            if e.stderr:
+                sys.stderr.write(e.stderr.decode('utf-8', errors='replace'))
             raise
         # this means we're not signed in
         return None
