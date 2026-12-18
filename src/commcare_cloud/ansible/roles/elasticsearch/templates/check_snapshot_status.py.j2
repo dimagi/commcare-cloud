@@ -1,48 +1,47 @@
-#!/usr/bin/python
+#!/usr/bin/python3
+# {{ ansible_managed }}
+"""Print the state of the {{ _es_cluster_name }} cluster's latest snapshot
+
+The exit code is 0 for SUCCESS, 1 for IN_PROGRESS, 2 for PARTIAL, 3 for FAILED
+and 4 for any other state.
+"""
 import argparse
-from elasticsearch import Elasticsearch
-from elasticsearch.client import SnapshotClient
+import json
+import sys
+import urllib.request
 
-def get_snapshot_client():
-    es = Elasticsearch('{{ groups[elasticsearch_cluster_group].0 }}', timeout=3600)
-    snapshot_client = SnapshotClient(es)
-    return snapshot_client
+ES_URL = "http://{{ groups[elasticsearch_cluster_group].0 }}:{{ _es_http_port }}"
+REPOSITORY = "{{ es_repository_name }}"
+EXIT_CODES = {
+    "SUCCESS": 0,
+    "IN_PROGRESS": 1,
+    "PARTIAL": 2,
+    "FAILED": 3,
+}
 
-def get_snapshots(client):
-    snapshots = list()
 
-    s_list = client.get('{{ es_repository_name }}','_all')
-    for snapshot_number in s_list['snapshots']:
-        snapshot_status = dict()
-        snapshot_status['name'] = s_list['snapshots'][snapshot_number]['snapshot']
-        snapshot_status['state'] = s_list['snapshots'][snapshot_number]['state']
-        snapshots.append(snapshot_status)
+def get_snapshots():
+    url = f"{ES_URL}/_snapshot/{REPOSITORY}/_all"
+    with urllib.request.urlopen(url, timeout=3600) as response:
+        snapshots = json.load(response)["snapshots"]
+    return sorted(snapshots, key=lambda s: s["start_time_in_millis"])
 
-    return snapshots
 
 def main():
-    parser = argparse.ArgumentParser(description="ElasticSearch Snapshot Status.")
-    parser.add_argument("--all", help="show status of all snapshots.", action="store_true")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--all", help="show the state of all snapshots", action="store_true")
     args = parser.parse_args()
-    client = get_snapshot_client()
 
-    # Check if Current snapshot completed or not
-    snapshot_list = get_snapshots(client)
+    snapshots = get_snapshots()
+    if not snapshots:
+        print("No snapshots")
+        return 4
+    for snapshot in snapshots if args.all else snapshots[-1:]:
+        print(f"\t{snapshot['snapshot']} - {snapshot['state']}")
     if args.all:
-        print "snapshot_list"
-        for snapshot in snapshot_list:
-            print("\t{} - {}".format(snapshot['name'], snapshot['state'])
-        exit(0)
-    status = snapshot_list[-1]['state']
-    print("\t{} - {}".format(snapshot[-1]['name'], snapshot[-1]['state'])
+        return 0
+    return EXIT_CODES.get(snapshots[-1]["state"], 4)
 
-    exit_code = {
-        'SUCCESS': 0,
-        'STARTED': 1,
-        'PARTIAL': 2,
-        'FAILED': 3,
-    }.get(status, -1)
-    exit(exit_code)
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

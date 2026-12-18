@@ -1,72 +1,69 @@
-#!/usr/bin/python
+#!/usr/bin/python3
+# {{ ansible_managed }}
+"""Take today's snapshot of the {{ _es_cluster_name }} cluster, then delete old ones"""
+import json
+import sys
 import time
-from elasticsearch import Elasticsearch
-from elasticsearch.client import SnapshotClient
-from datetime import datetime, date
-from datetime import timedelta
+import urllib.request
+from datetime import date, datetime, timedelta, timezone
+
+ES_URL = "http://{{ groups[elasticsearch_cluster_group].0 }}:{{ _es_http_port }}"
+REPOSITORY = "{{ es_repository_name }}"
+RETENTION_DAYS = {{ elastcsearch_backup_days | default(3) }}
+STATUS_CHECKS = 4
+STATUS_CHECK_INTERVAL = 300
 
 
-def get_snapshot_client():
-    es = Elasticsearch('{{ groups[elasticsearch_cluster_group].0 }}', timeout=3600)
-    snapshot_client = SnapshotClient(es)
-    return snapshot_client
-
-def check_snapshot(client):
-    today = date.today()
-    stats =  client.status('{{ es_repository_name }}', '{{ es_repository_name }}_{year}_{month}_{day}'.format(year=today.year, month=today.month, day=today.day))
-    return stats['snapshots'][0]['state']
-
-def create_snapshot(client):
-    today = date.today()
-    client.create('{{ es_repository_name }}', '{{ es_repository_name }}_{year}_{month}_{day}'.format(year=today.year, month=today.month, day=today.day))
+def request(method, path, body=None):
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(
+        ES_URL + path, data=data, method=method, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=3600) as response:
+        return json.load(response)
 
 
-def delete_old_snapshots(client):
-    snaps = client.get('{{ es_repository_name }}', '_all')
-    number_of_days_ago = (datetime.utcnow() - timedelta(days={{elastcsearch_backup_days|default(3)}} )).isoformat()
-    old_snapshots = [s['snapshot'] for s in snaps['snapshots'] if s['start_time'] < number_of_days_ago]
-    for snap in old_snapshots:
-        client.delete('{{ es_repository_name }}', snap)
+def snapshot_name(day):
+    return f"{REPOSITORY}_{day.year}_{day.month}_{day.day}"
 
-{% if es_local_repo and not backup_es_s3%}
-def create_snapshot_repo(client):
-    body = {
-        "type": "fs",
-        "settings": {
-        "location":  "{{es_repository_name}}",
-        }
-    }
-    client.create_repository("{{es_repository_name}}",body)
+
+{% if es_local_repo and not backup_es_s3 %}
+def create_snapshot_repo():
+    request("PUT", f"/_snapshot/{REPOSITORY}", {"type": "fs", "settings": {"location": REPOSITORY}})
+
+
 {% endif %}
+def create_snapshot(name):
+    request("PUT", f"/_snapshot/{REPOSITORY}/{name}")
+
+
+def snapshot_state(name):
+    status = request("GET", f"/_snapshot/{REPOSITORY}/{name}/_status")
+    return status["snapshots"][0]["state"]
+
+
+def delete_old_snapshots():
+    cutoff = datetime.now(timezone.utc) - timedelta(days=RETENTION_DAYS)
+    cutoff_millis = cutoff.timestamp() * 1000
+    snapshots = request("GET", f"/_snapshot/{REPOSITORY}/_all")["snapshots"]
+    for snapshot in snapshots:
+        if snapshot["start_time_in_millis"] < cutoff_millis:
+            request("DELETE", f"/_snapshot/{REPOSITORY}/{snapshot['snapshot']}")
+
 
 def main():
-    client = get_snapshot_client()
-
-
-
-{% if es_local_repo and not backup_es_s3%}
-    # Create Local Repository if es_local_repo enabled
-    create_snapshot_repo(client)
+{% if es_local_repo and not backup_es_s3 %}
+    create_snapshot_repo()
 {% endif %}
-
-# Create Today's Snapshot
-    create_snapshot(client)
-# Check if snapshot completed or not
-    itteration = 1
-    while itteration < 5:
-        status = check_snapshot(client)
-        if status == 'SUCCESS':
-            # Delete Previous Snapshots
-            delete_old_snapshots(client)
-	    exit(0)
-        else:
-            # Wait
-            time.sleep(300)
-        itteration += 1
-    # Exit after 5 tries.
-    print "Snapshot Not deleted, Since Current Snapshot not completed."
-    exit(1)
+    name = snapshot_name(date.today())
+    create_snapshot(name)
+    for _ in range(STATUS_CHECKS):
+        if snapshot_state(name) == "SUCCESS":
+            delete_old_snapshots()
+            return 0
+        time.sleep(STATUS_CHECK_INTERVAL)
+    print("Old snapshots not deleted, because the current snapshot did not complete.")
+    return 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
