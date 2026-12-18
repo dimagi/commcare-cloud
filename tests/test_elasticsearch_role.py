@@ -12,6 +12,7 @@ intended change, regenerate them with::
 import difflib
 
 import pytest
+import yaml
 
 from tests.elasticsearch_role_render import (
     read_expected,
@@ -56,6 +57,71 @@ def _paths(rendered):
         for host, files in hosts.items()
         for path in files
     )
+
+
+ES9_CONF = "/etc/elasticsearch-9.5.7/elasticsearch.yml"
+STAGING_MASTERS = ["10.0.1.1", "10.0.1.2", "10.0.1.3"]
+PRODUCTION_MASTERS = ["10.0.2.1", "10.0.2.2", "10.0.2.3"]
+
+
+def es_config(name, host, play="elasticsearch", path=ES9_CONF):
+    return yaml.safe_load(rendered(name)[play][host][path])
+
+
+@pytest.mark.parametrize("name, host", [
+    ("es9-monolith", "10.0.0.5"),
+    ("es9-staging", "10.0.1.1"),
+    ("es9-production", "10.0.2.11"),
+])
+def test_es9_settings_for_every_node(name, host):
+    config = es_config(name, host)
+    assert config["transport.port"] == 9300
+    assert config["http.port"] == 9200
+    assert config["xpack.security.enabled"] is False
+    assert config["action.auto_create_index"] is False
+    for removed in ["transport.tcp.port", "node.max_local_storage_nodes", "node.master", "node.data",
+                    "discovery.zen.minimum_master_nodes", "discovery.zen.ping.unicast.hosts", "cloud"]:
+        assert removed not in config
+
+
+def test_es9_single_node():
+    config = es_config("es9-monolith", "10.0.0.5")
+    assert config["discovery.type"] == "single-node"
+    assert "node.roles" not in config
+    assert "cluster.initial_master_nodes" not in config
+
+
+@pytest.mark.parametrize("host, roles", [
+    ("10.0.1.1", ["master", "data"]),
+    ("10.0.1.2", ["master", "data"]),
+    ("10.0.1.3", ["master", "data"]),
+    ("10.0.1.4", ["data"]),
+    ("10.0.1.5", ["data"]),
+    ("10.0.1.6", []),  # coordinator
+])
+def test_es9_staging_node_roles(host, roles):
+    config = es_config("es9-staging", host)
+    assert config["node.roles"] == roles
+    assert config["cluster.initial_master_nodes"] == STAGING_MASTERS
+    assert config["discovery.seed_hosts"] == [f"10.0.1.{n}:9300" for n in range(1, 7)]
+    assert "discovery.type" not in config
+    assert config["reindex.remote.whitelist"] == "10.0.9.1:9200,10.0.9.2:9200"
+
+
+@pytest.mark.parametrize("host, roles", [
+    ("10.0.2.1", ["master"]),
+    ("10.0.2.2", ["master"]),
+    ("10.0.2.3", ["master"]),
+    ("10.0.2.11", ["data"]),
+    ("10.0.2.12", ["data"]),
+    ("10.0.2.21", []),  # coordinator
+    ("10.0.2.22", []),
+])
+def test_es9_production_node_roles(host, roles):
+    config = es_config("es9-production", host)
+    assert config["node.roles"] == roles
+    assert config["cluster.initial_master_nodes"] == PRODUCTION_MASTERS
+    assert "reindex.remote.whitelist" not in config
 
 
 def test_rolling_restart_acts_on_the_cluster_service():

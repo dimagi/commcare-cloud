@@ -1,0 +1,65 @@
+# Ansible managed, do not edit directly
+
+# For information on supported formats and syntax for the config file, see
+# <http://elasticsearch.org/guide/en/elasticsearch/reference/current/setup-configuration.html>
+
+cluster.name: "prodtestes"
+
+node.name: "es-a2-test"
+
+# Used for shard allocation awareness
+# https://www.elastic.co/guide/en/elasticsearch/reference/current/allocation-awareness.html
+node.attr.zone: "us-east-1a"
+
+
+transport.port: 9300
+
+http.port: 9200
+
+http.cors.enabled: true
+http.cors.allow-origin: "null"
+http.max_content_length: 200mb
+path.data: /opt/data/elasticsearch-9.5.7/data
+path.logs: /opt/data/elasticsearch-9.5.7/logs
+
+
+discovery.seed_hosts: [
+      "10.0.2.1:9300",
+        "10.0.2.11:9300",
+        "10.0.2.12:9300",
+        "10.0.2.2:9300",
+        "10.0.2.21:9300",
+        "10.0.2.22:9300",
+        "10.0.2.3:9300",
+  ]
+
+network.host: "10.0.2.11"
+
+indices.fielddata.cache.size:  40%
+
+
+
+# Only auto create elastic search internal indices
+
+path.repo: ["/opt/data/elasticsearch-9.5.7/snapshot"]
+
+
+
+cluster.initial_master_nodes:
+    - "10.0.2.1"
+    - "10.0.2.2"
+    - "10.0.2.3"
+
+
+
+node.roles: [ data ]
+
+
+# HQ talks to Elasticsearch over plain HTTP inside the private network, as with ES6
+xpack.security.enabled: false
+# HQ creates its indexes with explicit mappings. A write to a missing index must fail, not
+# create one with guessed mappings. System indexes and data streams are not affected.
+action.auto_create_index: false
+# features HQ does not use
+xpack.ml.enabled: false
+ingest.geoip.downloader.enabled: false

@@ -1,0 +1,6 @@
+check file elasticsearch with path /opt/data/elasticsearch-9.5.7/logs/prodtestes.log
+   group database
+   group elasticsearch
+   start program = "/bin/systemctl start elasticsearch"
+   stop program = "/bin/systemctl stop elasticsearch"
+   if content = "java.lang.OutOfMemoryError" then restart
