@@ -1,0 +1,193 @@
+title: Finish the Elasticsearch 9 upgrade
+key: finish-elasticsearch-9-upgrade
+date: 2026-12-18
+optional_per_env: no
+# (optional) Min version of HQ that MUST be deployed before this change can be rolled out (commit hash)
+# PLACEHOLDER: the first CommCare HQ commit that supports two Elasticsearch clusters
+min_commcare_version: PLACEHOLDER-min-commcare-version
+# (optional) Max version of HQ that can be deployed before this change MUST be rolled out (commit hash)
+# PLACEHOLDER: the last CommCare HQ commit that still supports Elasticsearch 6
+max_commcare_version: PLACEHOLDER-max-commcare-version
+context: |
+  After [Upgrade to Elasticsearch 9](./0105-upgrade-to-elasticsearch-9.md),
+  Elasticsearch 9 still runs as the temporary `elasticsearch_next` cluster,
+  and Elasticsearch 6 is still installed. This change makes Elasticsearch 9
+  the environment's only cluster, on the standard `elasticsearch` service and
+  ports, and removes Elasticsearch 6.
+
+  It is required on every environment, before the deadline announced on the
+  forum.
+
+details: |
+  When you're done:
+
+  - Elasticsearch 9 is the only cluster, in the `elasticsearch` inventory
+    group, configured with the usual `elasticsearch_*` variables.
+  - It runs as the `elasticsearch` service on ports 9200 and 9300, with the
+    standard monit check, crons and snapshot scripts.
+  - Elasticsearch 6 is backed up and removed.
+
+  Elasticsearch 9 keeps its data directory, which is named after its version,
+  so no data moves. It also keeps the cluster name you gave it in changelog
+  0105.
+
+  ### What to expect
+
+  Search, reports and case search are down from step 2 until CommCare
+  restarts in step 6, typically a few minutes. Everything else keeps working.
+
+  If you use Amazon S3 for Elasticsearch snapshots (`backup_es_s3`),
+  Elasticsearch 9 reads the S3 credentials from its keystore, which
+  commcare-cloud doesn't set up yet. Check the snapshots after this change,
+  and add the credentials by hand if the repository fails to verify.
+
+update_steps: |
+  Run all commands from your control machine. Before you start, finish
+  changelog 0105, including its last step: HQ must use only Elasticsearch 9
+  (`hq_role: default`, and no `MULTIPLEXED` flags set to `True`).
+
+  ### 1. Prepare
+
+  1. Set the name of the environment. The commands below use it:
+
+     ```sh
+     env="<env>"
+     ```
+
+  2. Update commcare-cloud:
+
+     ```sh
+     update-code
+     ```
+
+  3. Keep copies of `environments/${env}/public.yml` and
+     `environments/${env}/inventory.ini` as they are now.
+
+  ### 2. Stop both clusters, and back up Elasticsearch 6
+
+  This starts the search downtime.
+
+  1. Stop monit from restarting either cluster, then stop them. On a host
+     with only one of the clusters, the commands for the other one print an
+     error, which you can ignore:
+
+     ```sh
+     cchq ${env} run-shell-command elasticsearch,elasticsearch_next 'monit unmonitor elasticsearch; monit unmonitor elasticsearch_next; systemctl stop elasticsearch elasticsearch_next; true' -b
+     ```
+
+     If you followed 0105's fallback path, Elasticsearch 6 is already gone,
+     and you can skip the backup below.
+
+  2. Back up Elasticsearch 6. Replace `<es6 version>` with your
+     `elasticsearch_version`. On a single server, an archive of its stopped
+     data directory is enough; copy it off the machine. On a larger install,
+     take a final snapshot before step 1 instead, with the snapshot scripts
+     or your usual tool.
+
+     ```sh
+     cchq ${env} run-shell-command elasticsearch 'tar -czf /opt/data/es6-backup.tar.gz -C /opt/data elasticsearch-<es6 version>' -b
+     ```
+
+  ### 3. Make Elasticsearch 9 the standard cluster
+
+  1. In `public.yml`, replace the `elasticsearch_*` settings with the values
+     from `elasticsearch_next`, then remove `elasticsearch_next`:
+
+     ```yaml
+     elasticsearch_version: 9.5.7
+     elasticsearch_download_sha256: 15d72edc079f0aa53a2e52db1ee8ad5e03a3b5369abe443e402dae8799decdf7
+     elasticsearch_cluster_name: <elasticsearch_next.cluster_name>
+     elasticsearch_memory: <elasticsearch_next.memory>
+     ```
+
+     Remove `elasticsearch_http_port`, `elasticsearch_tcp_port` and
+     `elasticsearch_service_name` if you set them: Elasticsearch 9 now uses the
+     defaults.
+
+  2. Under `localsettings:`, set:
+
+     ```yaml
+     ELASTICSEARCH_MAJOR_VERSION: 9
+     ```
+
+     Keep every `ES_<INDEX>_INDEX_SWAPPED: True` flag. Remove the
+     `MULTIPLEXED` flags and `ES_MULTIPLEX_TO_VERSION`, or leave them as they
+     are; HQ ignores them without a second cluster.
+
+  3. In `inventory.ini`:
+     - On a single server, remove the `[elasticsearch_next:children]` group.
+       The server stays in `elasticsearch`.
+     - On separate machines, put the Elasticsearch 9 machines in the
+       `elasticsearch` group (and their coordinators in `es_coordinator`),
+       and remove `elasticsearch_next`, `es_next_coordinator` and the
+       Elasticsearch 6 machines. Keep each machine's
+       `elasticsearch_master` and `elasticsearch_data` settings.
+
+  4. Commit the changes, and push them if you deploy from a remote branch.
+
+  ### 4. Start Elasticsearch 9 on the standard service
+
+  1. Deploy Elasticsearch. This writes the standard `elasticsearch` service
+     for version 9, on ports 9200 and 9300, using Elasticsearch 9's existing
+     data directory, and starts it:
+
+     ```sh
+     cchq ${env} deploy-stack --limit=elasticsearch --tags=elasticsearch
+     ```
+
+  2. Remove the `elasticsearch_next` service, monit check, crons and scripts
+     it left behind:
+
+     ```sh
+     cchq ${env} ansible-playbook remove_elasticsearch_next.yml
+     ```
+
+  3. Turn monit's Elasticsearch check back on. The deploy doesn't, because
+     step 2 turned it off:
+
+     ```sh
+     cchq ${env} run-shell-command elasticsearch 'monit monitor elasticsearch' -b
+     ```
+
+  4. Check that the cluster is green, with every index:
+
+     ```sh
+     cchq ${env} run-shell-command 'elasticsearch[0]' 'curl -s "{{ inventory_hostname }}:9200/_cat/indices?v"'
+     ```
+
+  ### 5. Point HQ at port 9200
+
+  Update the settings. When asked whether to run the Django checks, answer
+  yes; `check_services` should pass for Elasticsearch:
+
+  ```sh
+  cchq ${env} update-config
+  ```
+
+  ### 6. Restart CommCare
+
+  ```sh
+  cchq ${env} service commcare restart
+  ```
+
+  This ends the search downtime.
+
+  ### 7. Remove Elasticsearch 6
+
+  When search, reports and case search work:
+
+  - On a single server, delete Elasticsearch 6's install, config and data
+    directories:
+
+    ```sh
+    cchq ${env} run-shell-command elasticsearch 'rm -rf /opt/elasticsearch-<es6 version> /etc/elasticsearch-<es6 version> /opt/data/elasticsearch-<es6 version>' -b
+    ```
+
+  - On separate machines, shut down and delete the Elasticsearch 6 machines,
+    which are no longer in the inventory.
+
+  Check that only one Elasticsearch service is left:
+
+  ```sh
+  cchq ${env} run-shell-command elasticsearch 'systemctl list-units "elasticsearch*" --all; ls /etc/monit/conf.d /etc/cron.d | grep -i es'
+  ```
