@@ -76,3 +76,13 @@ def _task_commands(tasks):
         or f"{task['action'].split('.')[-1]} {task['args'].get('name')} {task['args'].get('state')}"
         for task in tasks
     }
+
+
+def test_ping_checks_the_cluster_service_and_port():
+    tasks = render_tasks("es6-monolith", "ping.yml", {
+        "elasticsearch_http_port": 9201,
+        "elasticsearch_service_name": "es",
+    })
+    args = {task["name"]: task["args"] for task in tasks["10.0.0.5"]}
+    assert args["Check elasticsearch status"]["_raw_params"] == "systemctl status es"
+    assert args["Get ES status"]["url"] == "http://10.0.0.5:9201/_cluster/health"

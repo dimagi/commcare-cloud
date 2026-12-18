@@ -307,22 +307,48 @@ class Nginx(AnsibleService):
                    '/home/cchq/www/{env}/log/{env}_commcare-nginx_access.log'
 
 
-class ElasticsearchClassic(AnsibleService):
+class ElasticsearchClusterMixin:
+    """The Elasticsearch cluster in inventory group ``cluster_group``
+
+    Its settings come from the ``elasticsearch_*`` variables in public.yml,
+    with the elasticsearch role's defaults.
+    """
+    cluster_group = 'elasticsearch'
+
+    @property
+    def inventory_groups(self):
+        return [self.cluster_group]
+
+    @property
+    def cluster_settings(self):
+        public_vars = self.environment.public_vars
+        version = public_vars.get('elasticsearch_version', '<version>')
+        return {
+            'service_name': public_vars.get('elasticsearch_service_name', 'elasticsearch'),
+            'data_dir': public_vars.get(
+                'elasticsearch_data_dir', f'/opt/data/(ecrypt)/elasticsearch-{version}'),
+        }
+
+    @property
+    def service_name(self):
+        return self.cluster_settings['service_name']
+
+    @property
+    def log_location(self):
+        return f"{self.cluster_settings['data_dir']}/logs"
+
+
+class ElasticsearchClassic(ElasticsearchClusterMixin, AnsibleService):
     name = 'elasticsearch-classic'
-    service_name = 'elasticsearch'
-    inventory_groups = ['elasticsearch']
-    log_location = '/opt/data/(ecrypt)/elasticsearch-<version>/logs'
 
 
-class Elasticsearch(ServiceBase):
+class Elasticsearch(ElasticsearchClusterMixin, ServiceBase):
     name = 'elasticsearch'
-    service_name = 'elasticsearch'
-    inventory_groups = ['elasticsearch']
-    log_location = '/opt/data/(ecrypt)/elasticsearch-<version>/logs'
+    classic_service = ElasticsearchClassic
 
     def execute_action(self, action, host_pattern=None, process_pattern=None):
         if action == 'status':
-            es = ElasticsearchClassic(self.ansible_context)
+            es = self.classic_service(self.ansible_context)
             return es.execute_action(action, host_pattern, process_pattern)
         else:
             if not ask(

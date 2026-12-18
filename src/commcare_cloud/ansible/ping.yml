@@ -95,14 +95,14 @@
   - elasticsearch
   tasks:
   - name: Check elasticsearch status
-    ansible.builtin.command: systemctl status elasticsearch
+    ansible.builtin.command: "systemctl status {{ elasticsearch_service_name | default('elasticsearch') }}"
 
 - hosts:
   - elasticsearch
   tasks:
   - name: Get ES status
     ansible.builtin.uri:
-      url: "http://{{ inventory_hostname }}:9200/_cluster/health"
+      url: "http://{{ inventory_hostname }}:{{ elasticsearch_http_port | default(9200) }}/_cluster/health"
       return_content: true
     register: es_status
     when: inventory_hostname == groups.elasticsearch.0
