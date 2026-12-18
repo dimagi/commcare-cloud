@@ -87,7 +87,7 @@ cloud:
 action.auto_create_index: .watches,.triggered_watches,.watcher-history-*
 {% endif %}
 
-{% if es_local_repo and not backup_es_s3%}
+{% if es_local_repo and not backup_es_s3 and _es_snapshots_enabled %}
 path.repo: ["{{ _es_data_dir }}/snapshot"]
 {% endif %}
 
@@ -134,8 +134,8 @@ node.roles: [ ]
 {% endif %}
 {% endif %}
 
-{% if _es_version is version('7.0.0', '>=') and elasticsearch_reindex_remote_whitelist %}
-reindex.remote.whitelist: {{ elasticsearch_reindex_remote_whitelist | join(',') | to_json }}
+{% if _es_version is version('7.0.0', '>=') and _es_reindex_remote_whitelist %}
+reindex.remote.whitelist: {{ _es_reindex_remote_whitelist | join(',') | to_json }}
 {% endif %}
 {% if _es_version is version('8.0.0', '>=') %}
 

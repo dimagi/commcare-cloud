@@ -1,0 +1,6 @@
+check file elasticsearch_next with path /opt/data/elasticsearch-9.5.7/logs/mono-es9.log
+   group database
+   group elasticsearch_next
+   start program = "/bin/systemctl start elasticsearch_next"
+   stop program = "/bin/systemctl stop elasticsearch_next"
+   if content = "java.lang.OutOfMemoryError" then restart

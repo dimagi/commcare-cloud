@@ -154,6 +154,56 @@ def test_es9_runs_on_its_bundled_jdk():
     assert "JAVA_HOME" not in unit
 
 
+@pytest.mark.parametrize("next_name, es6_name", [
+    ("next-monolith", "es6-monolith"),
+    ("next-separate", "es6-production"),
+])
+def test_next_cluster_leaves_the_current_cluster_unchanged(next_name, es6_name):
+    assert rendered(next_name)["elasticsearch"] == read_expected(es6_name)["elasticsearch"]
+
+
+def test_next_cluster_beside_the_current_one():
+    files = rendered("next-monolith")["elasticsearch_next"]["10.0.0.5"]
+    config = yaml.safe_load(files[ES9_CONF])
+    assert config["cluster.name"] == "mono-es9"
+    assert config["http.port"] == 9201
+    assert config["transport.port"] == 9301
+    assert config["discovery.type"] == "single-node"
+    assert config["path.data"] == "/opt/data/elasticsearch-9.5.7/data"
+    assert config["reindex.remote.whitelist"] == "10.0.0.5:9200"
+    assert config["action.auto_create_index"] is False
+    assert "path.repo" not in config
+    assert "-Xmx1024m" in files["/etc/elasticsearch-9.5.7/jvm.options.d/heap.options"].splitlines()
+    assert "/etc/systemd/system/elasticsearch_next.service" in files
+    monit = files["/etc/monit/conf.d/elasticsearch_next"]
+    assert "group elasticsearch_next\n" in monit
+    assert "/bin/systemctl stop elasticsearch_next" in monit
+    # no snapshots: the next cluster is temporary
+    assert not [path for path in files if "snapshot" in path or path.startswith("/etc/cron.d/")]
+
+
+@pytest.mark.parametrize("host, roles", [
+    ("10.0.3.1", ["master"]),
+    ("10.0.3.11", ["data"]),
+    ("10.0.3.21", []),
+])
+def test_next_cluster_on_its_own_hosts(host, roles):
+    files = rendered("next-separate")["elasticsearch_next"][host]
+    config = yaml.safe_load(files[ES9_CONF])
+    assert config["cluster.name"] == "prodtestes9"
+    assert config["http.port"] == 9200
+    assert config["node.roles"] == roles
+    assert config["cluster.initial_master_nodes"] == ["10.0.3.1", "10.0.3.2", "10.0.3.3"]
+    assert sorted(config["discovery.seed_hosts"]) == sorted(
+        f"10.0.3.{n}:9300" for n in [1, 2, 3, 11, 12, 21])
+    assert sorted(config["reindex.remote.whitelist"].split(",")) == sorted(
+        f"10.0.2.{n}:9200" for n in [1, 2, 3, 11, 12, 21, 22])
+    assert "path.repo" not in config
+    assert "/usr/local/sbin/create_es_snapshot_elasticsearch_next.py" not in files
+    assert sorted(p for p in files if p.startswith("/etc/cron.d/")) == [
+        "/etc/cron.d/delete_older_es_logs_elasticsearch_next"]
+
+
 def test_rolling_restart_acts_on_the_cluster_service():
     tasks = render_tasks("es6-monolith", "es_rolling_restart.yml")
     commands = _task_commands(tasks["10.0.0.5"])

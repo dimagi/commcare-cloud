@@ -238,7 +238,7 @@
     msg: >-
       Elasticsearch config changed and was not restarted. To apply it,
       do a rolling restart on the cluster with
-      `commcare-cloud {{ deploy_env }} service elasticsearch restart`.
+      `commcare-cloud {{ deploy_env }} service {{ _es_cchq_service }} restart`.
   when:
     - not elasticsearch_restart_on_config_change | bool
     - >-
@@ -261,7 +261,7 @@
     method: PUT
     body: ' {"type": "s3", "settings": {"bucket": "{{ es_snapshot_bucket }}", "compress": "true",
       "server_side_encryption": "true", "endpoint": "{{ aws_endpoint }}" }}'
-  when: backup_es_s3 and inventory_hostname == groups[elasticsearch_cluster_group].0
+  when: backup_es_s3 and inventory_hostname == groups[elasticsearch_cluster_group].0 and _es_snapshots_enabled
   tags:
     - cron
     - backups
@@ -274,7 +274,7 @@
       "swift_container": "{{ swift_container }}",
       "swift_username": "{{ secrets.es_swift_username }}",
       "swift_password": "{{ secrets.es_swift_password }}" }}'
-  when: backup_es_swift and inventory_hostname == groups[elasticsearch_cluster_group].0
+  when: backup_es_swift and inventory_hostname == groups[elasticsearch_cluster_group].0 and _es_snapshots_enabled
   tags:
     - cron
     - backups
@@ -286,7 +286,7 @@
     owner: elasticsearch
     group: elasticsearch
     mode: "0755"
-  when: es_local_repo and not backup_es_s3
+  when: es_local_repo and not backup_es_s3 and _es_snapshots_enabled
 
 - name: Remove old backup script
   ansible.builtin.file:
@@ -322,7 +322,10 @@
   with_items:
     - create_es_snapshot
     - check_snapshot_status
-  when: (es_local_repo or backup_es_s3 or backup_es_swift) and inventory_hostname == groups[elasticsearch_cluster_group].0
+  when:
+    - es_local_repo or backup_es_s3 or backup_es_swift
+    - inventory_hostname == groups[elasticsearch_cluster_group].0
+    - _es_snapshots_enabled
   tags:
     - cron
     - backups
@@ -336,7 +339,10 @@
     minute: 0
     user: root
     cron_file: "create_es_snapshot{{ _es_file_suffix }}"
-  when: (es_local_repo or backup_es_s3 or backup_es_swift) and inventory_hostname == groups[elasticsearch_cluster_group].0
+  when:
+    - es_local_repo or backup_es_s3 or backup_es_swift
+    - inventory_hostname == groups[elasticsearch_cluster_group].0
+    - _es_snapshots_enabled
   tags:
     - cron
     - backups
