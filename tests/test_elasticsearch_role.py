@@ -13,7 +13,12 @@ import difflib
 
 import pytest
 
-from tests.elasticsearch_role_render import read_expected, render_scenario, scenario_names
+from tests.elasticsearch_role_render import (
+    read_expected,
+    render_scenario,
+    render_tasks,
+    scenario_names,
+)
 
 _rendered = {}
 
@@ -51,3 +56,23 @@ def _paths(rendered):
         for host, files in hosts.items()
         for path in files
     )
+
+
+def test_rolling_restart_acts_on_the_cluster_service():
+    tasks = render_tasks("es6-monolith", "es_rolling_restart.yml")
+    commands = _task_commands(tasks["10.0.0.5"])
+    assert commands["stop node"] == "service elasticsearch stopped"
+    assert commands["start node"] == "service elasticsearch started"
+    assert commands["kill elasticsearch instances"] == "pkill -f '[e]s.path.home=/opt/elasticsearch-6.8.23'"
+    assert "-XPUT 10.0.0.5:9200/_cluster/settings" in commands["disable cluster routing"]
+    assert "http://10.0.0.5:9200 " in commands["wait for node to restart"]
+    assert "10.0.0.5:9200/_cat/health" in commands["wait for cluster to stabilize"]
+
+
+def _task_commands(tasks):
+    """Summarise each task as one string: its command, or "<module> <name> <state>\""""
+    return {
+        task["name"]: task["args"].get("_raw_params")
+        or f"{task['action'].split('.')[-1]} {task['args'].get('name')} {task['args'].get('state')}"
+        for task in tasks
+    }

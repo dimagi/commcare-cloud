@@ -1,4 +1,4 @@
-check file elasticsearch with path {{ _es_data_dir }}/logs/{{ _es_cluster_name }}.log
+check file {{ _es_service_name }} with path {{ _es_data_dir }}/logs/{{ _es_cluster_name }}.log
    group database
    group elasticsearch
    start program = "/bin/systemctl start {{ _es_service_name }}"
