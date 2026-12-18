@@ -121,11 +121,6 @@
   tags:
     - es_conf
 
-- name: Install elasticsearch python client
-  become: true
-  ansible.builtin.pip:
-    name: "elasticsearch>={{ _es_version.split('.')[0] }}.0.0,<{{ _es_version.split('.')[0] | int + 1 }}.0.0"
-
 - name: Check for installed plugins
   ansible.builtin.command: "{{ _es_home }}/bin/elasticsearch-plugin list"
   register: installed_plugins
@@ -262,18 +257,32 @@
     - cron
     - backups
 
+# Before the scripts were given file names, they were copied under their template names
+- name: Remove misnamed es backup scripts
+  become: true
+  ansible.builtin.file:
+    dest: "/usr/local/sbin/{{ item }}.py.j2"
+    state: absent
+  with_items:
+    - create_es_snapshot
+    - check_snapshot_status
+  when: _es_file_suffix == ''
+  tags:
+    - cron
+    - backups
+
 - name: Copy es backup script
   become: true
   ansible.builtin.template:
-    src: "{{ item }}"
-    dest: "/usr/local/sbin/"
+    src: "{{ item }}.py.j2"
+    dest: "/usr/local/sbin/{{ item }}{{ _es_file_suffix }}.py"
     group: root
     owner: root
     mode: "0700"
     backup: true
   with_items:
-    - create_es_snapshot.py.j2
-    - check_snapshot_status.py.j2
+    - create_es_snapshot
+    - check_snapshot_status
   when: (es_local_repo or backup_es_s3 or backup_es_swift) and inventory_hostname == groups[elasticsearch_cluster_group].0
   tags:
     - cron
