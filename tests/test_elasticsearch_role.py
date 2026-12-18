@@ -133,6 +133,10 @@ def test_rolling_restart_acts_on_the_cluster_service():
     assert "-XPUT 10.0.0.5:9200/_cluster/settings" in commands["disable cluster routing"]
     assert "http://10.0.0.5:9200 " in commands["wait for node to restart"]
     assert "10.0.0.5:9200/_cat/health" in commands["wait for cluster to stabilize"]
+    assert commands["disable cluster routing"].endswith(
+        """-d '{"transient" : {"cluster.routing.allocation.enable" : "none" }}'""")
+    assert commands["enable cluster routing"].endswith(
+        """-d '{"transient" : {"cluster.routing.allocation.enable" : "all" }}'""")
 
 
 def _task_commands(tasks):
@@ -152,3 +156,12 @@ def test_ping_checks_the_cluster_service_and_port():
     args = {task["name"]: task["args"] for task in tasks["10.0.0.5"]}
     assert args["Check elasticsearch status"]["_raw_params"] == "systemctl status es"
     assert args["Get ES status"]["url"] == "http://10.0.0.5:9201/_cluster/health"
+
+
+def test_es9_rolling_restart_allocates_primaries_with_persistent_settings():
+    commands = _task_commands(render_tasks("es9-staging", "es_rolling_restart.yml")["10.0.1.4"])
+    assert commands["disable cluster routing"].endswith(
+        """-d '{"persistent" : {"cluster.routing.allocation.enable" : "primaries" }}'""")
+    assert commands["enable cluster routing"].endswith(
+        """-d '{"persistent" : {"cluster.routing.allocation.enable" : null }}'""")
+    assert commands["kill elasticsearch instances"] == "pkill -f '[e]s.path.home=/opt/elasticsearch-9.5.7'"

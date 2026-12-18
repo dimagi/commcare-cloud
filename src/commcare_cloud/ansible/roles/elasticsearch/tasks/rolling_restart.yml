@@ -1,9 +1,11 @@
 # http://engineering.datarank.com/2015/03/14/performing-rolling-restarts-of-elasticsearch-using-ansible.html
+# ES 8+ deprecates transient settings, and recommends allocating primaries during a
+# rolling restart rather than nothing, so system indexes can still be created.
 - name: disable cluster routing  # noqa: command-instead-of-module
   # command-instead-of-module: conditions rely on curl's stdout, which the `uri` module doesn't expose
-  ansible.builtin.shell: >-
+  ansible.builtin.command: >-
     curl -H "Content-Type: application/json" -XPUT {{ inventory_hostname }}:{{ _es_http_port }}/_cluster/settings
-    -d '{"transient" : {"cluster.routing.allocation.enable" : "none" }}'
+    -d '{{ _es_routing_disable }}'
   register: result
   until: result.stdout.find('"acknowledged"') != -1
   retries: 20
@@ -62,9 +64,9 @@
 
 - name: enable cluster routing  # noqa: command-instead-of-module
   # command-instead-of-module: conditions rely on curl's stdout, which the `uri` module doesn't expose
-  ansible.builtin.shell: >-
+  ansible.builtin.command: >-
     curl -H "Content-Type: application/json" -XPUT {{ es_host }}:{{ _es_http_port }}/_cluster/settings
-    -d '{"transient" : {"cluster.routing.allocation.enable" : "all" }}'
+    -d '{{ _es_routing_enable }}'
   register: result
   until: result.stdout.find('"acknowledged"') != -1
   retries: 20
