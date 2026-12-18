@@ -3,7 +3,7 @@
 # For information on supported formats and syntax for the config file, see
 # <http://elasticsearch.org/guide/en/elasticsearch/reference/current/setup-configuration.html>
 
-cluster.name: "{{ elasticsearch_cluster_name }}"
+cluster.name: "{{ _es_cluster_name }}"
 
 node.name: "{{ elasticsearch_node_name }}"
 
@@ -16,39 +16,39 @@ node.attr.zone: "{{ elasticsearch_node_zone }}"
 # disable multiple nodes starting from the same installation location
 node.max_local_storage_nodes: 1
 
-transport.tcp.port: {{ elasticsearch_tcp_port }}
+transport.tcp.port: {{ _es_tcp_port }}
 
-http.port: {{ elasticsearch_http_port }}
+http.port: {{ _es_http_port }}
 
 http.cors.enabled: true
 http.cors.allow-origin: "null"
 http.max_content_length: 200mb
-path.data: {{ elasticsearch_data_dir }}/data
-path.logs: {{ elasticsearch_data_dir }}/logs
+path.data: {{ _es_data_dir }}/data
+path.logs: {{ _es_data_dir }}/logs
 
-{% if elasticsearch_version is version('7.0.0', '<') %}
+{% if _es_version is version('7.0.0', '<') %}
 # discovery.zen.minimum_master_nodes is the minimum number of
 # MASTER ELIGIBLE nodes that must be reachable before a master may be elected
 # Best practice is to set it to M/2 + 1 where M is the number of master-eligible nodes,
 # but (todo) we DO NOT follow best practice.
 discovery.zen.minimum_master_nodes: {{ [2, groups.elasticsearch|map('extract', hostvars, 'elasticsearch_master_value')|select()|list | length] | min }}
 
-{% if elasticsearch_version is version('5.0.0', '>=') %}
+{% if _es_version is version('5.0.0', '>=') %}
 discovery.zen.ping_timeout: 90s
 {% endif %}
 {% endif %}
 
-{% if elasticsearch_version is version('7.0.0', '<') %}
+{% if _es_version is version('7.0.0', '<') %}
 discovery.zen.ping.unicast.hosts: [
 {% endif %}
-{% if elasticsearch_version is version('7.0.0', '>=') %}
+{% if _es_version is version('7.0.0', '>=') %}
 discovery.seed_hosts: [
 {% endif %}
 {% for endpoint in groups.elasticsearch | sort %}
   {% if endpoint|ansible.utils.ipaddr %}
-    "{{ endpoint }}:{{ elasticsearch_tcp_port }}",
+    "{{ endpoint }}:{{ _es_tcp_port }}",
   {% else %}
-    "{{ lookup('community.general.dig', endpoint, wantlist=True)[0] }}:{{ elasticsearch_tcp_port }}",
+    "{{ lookup('community.general.dig', endpoint, wantlist=True)[0] }}:{{ _es_tcp_port }}",
   {% endif %}
 {% endfor %}
 ]
@@ -77,17 +77,17 @@ cloud:
 {% endif %}
 
 # Only auto create elastic search internal indices
-{% if elasticsearch_version is version('5.6.16', '<=') %}
+{% if _es_version is version('5.6.16', '<=') %}
 action.auto_create_index: .watches,.triggered_watches,.watcher-history-*
 {% endif %}
 
 {% if es_local_repo and not backup_es_s3%}
-path.repo: ["{{ elasticsearch_data_dir }}/snapshot"]
+path.repo: ["{{ _es_data_dir }}/snapshot"]
 {% endif %}
 
 
 
-{% if elasticsearch_version is version('7.0.0', '>=') %}
+{% if _es_version is version('7.0.0', '>=') %}
 cluster.initial_master_nodes:
 {% for item in groups.elasticsearch | sort %}
 {% if hostvars[item].elasticsearch_master is defined|default(False) %}
@@ -101,7 +101,7 @@ cluster.initial_master_nodes:
 {% endif %}
 
 
-{% if elasticsearch_version is version('7.0.0', '<') %}
+{% if _es_version is version('7.0.0', '<') %}
 # see also discovery.zen.minimum_master_nodes above for how a master gets elected
 {# only include master eligibility if it is set on at least one node in the cluster #}
 {% if groups.elasticsearch|map('extract', hostvars, 'elasticsearch_master_value')|select()|list %}
@@ -113,7 +113,7 @@ node.master: {{ elasticsearch_master|default('false') }}
 node.data: {{ elasticsearch_data|default('true') }}
 {% endif %}
 
-{% if elasticsearch_version is version('7.0.0', '>=')%}
+{% if _es_version is version('7.0.0', '>=')%}
 {% if elasticsearch_data|default(True) and elasticsearch_master|default(False) %}
 node.roles: [ master, data ]
 {% elif elasticsearch_master|default(False) %}
@@ -123,6 +123,6 @@ node.roles: [ data ]
 {% endif %}
 {% endif %}
 
-{% if elasticsearch_version is version('7.0.0', '>=') and remote_es2_host is defined %}
+{% if _es_version is version('7.0.0', '>=') and remote_es2_host is defined %}
 reindex.remote.whitelist: {{remote_es2_host}}
 {% endif %}

@@ -1,0 +1,18 @@
+---
+# Settings of the cluster this role is applied to. Tasks and templates use these
+# internal names, never the elasticsearch_* variables they come from.
+#
+# commcare-cloud passes public.yml as extra vars, which override role params, so
+# a second cluster on the same hosts can't be configured by passing it different
+# elasticsearch_* values as role params. Resolving the values here lets the role
+# pick another cluster's settings instead. Nothing should set these _es_* names.
+_es_version: "{{ elasticsearch_version }}"
+_es_download_sha256: "{{ elasticsearch_download_sha256 }}"
+_es_cluster_name: "{{ elasticsearch_cluster_name }}"
+_es_memory: "{{ elasticsearch_memory }}"
+_es_http_port: "{{ elasticsearch_http_port }}"
+_es_tcp_port: "{{ elasticsearch_tcp_port }}"
+_es_service_name: "{{ elasticsearch_service_name }}"
+_es_home: "{{ elasticsearch_home }}"
+_es_conf_dir: "{{ elasticsearch_conf_dir }}"
+_es_data_dir: "{{ elasticsearch_data_dir }}"

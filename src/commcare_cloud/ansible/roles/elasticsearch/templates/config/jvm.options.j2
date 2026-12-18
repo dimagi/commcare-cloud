@@ -20,9 +20,9 @@
 # Xms represents the initial size of total heap space
 # Xmx represents the maximum size of total heap space
 
-{% if elasticsearch_memory is defined %}
--Xms{{ elasticsearch_memory }}
--Xmx{{ elasticsearch_memory }}
+{% if _es_memory is defined %}
+-Xms{{ _es_memory }}
+-Xmx{{ _es_memory }}
 {% else %}
 -Xms2g
 -Xmx2g
@@ -57,12 +57,12 @@
 {% if elasticsearch_jvm_tmp_dir is defined %}
 -Djava.io.tmpdir={{ elasticsearch_jvm_tmp_dir }}
 {% else %}
--Djava.io.tmpdir={{ elasticsearch_data_dir }}/tmp
+-Djava.io.tmpdir={{ _es_data_dir }}/tmp
 {% endif %}
 
 ## JNA extracts its native library to java.io.tmpdir by default, which fails
 ## when that is on a noexec mount (ecryptfs /opt/data on monoliths)
--Djna.tmpdir={{ elasticsearch_home }}/tmp
+-Djna.tmpdir={{ _es_home }}/tmp
 
 ## heap dumps
 
@@ -72,10 +72,10 @@
 
 # specify an alternative path for heap dumps; ensure the directory exists and
 # has sufficient space
--XX:HeapDumpPath={{ elasticsearch_data_dir }}/logs/heapdump.hprof
+-XX:HeapDumpPath={{ _es_data_dir }}/logs/heapdump.hprof
 
 # specify an alternative path for JVM fatal error logs
--XX:ErrorFile={{ elasticsearch_data_dir }}/logs/hs_err_pid%p.log
+-XX:ErrorFile={{ _es_data_dir }}/logs/hs_err_pid%p.log
 {% if not elasticsearch_base64_intrinsics_enabled | bool %}
 
 # Disable the hardware-accelerated Base64 intrinsic
