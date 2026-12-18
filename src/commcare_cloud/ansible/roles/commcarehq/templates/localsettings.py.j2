@@ -451,15 +451,47 @@ CACHES = {
     'redis': redis_cache,
 }
 
+{% set es_next_hosts = groups.es_next_coordinator | default(groups.elasticsearch_next | default([])) %}
+{% set es_next_is_used = elasticsearch_next is defined and groups.elasticsearch_next | default([]) %}
+{% set es_next_is_default = es_next_is_used and elasticsearch_next.hq_role | default('secondary') == 'default' %}
+{% if es_next_is_default %}
+####### the next Elasticsearch cluster is HQ's default cluster ("Upgrade to Elasticsearch 9" changelog) #####
+ELASTICSEARCH_HOSTS = [
+    {% for es_host in es_next_hosts -%}
+        '{{ es_host }}',
+    {% endfor -%}
+]
+ELASTICSEARCH_PORT = {{ elasticsearch_next.http_port | default(9200) }}
+{% else %}
 ELASTICSEARCH_HOSTS = [
     {% for es_host in groups.es_coordinator|default(groups.elasticsearch) -%}
         '{{ es_host }}',
     {% endfor -%}
 ]
 ELASTICSEARCH_PORT = {{ ELASTICSEARCH_PORT }}
+{% endif %}
+{% if es_next_is_used and not es_next_is_default %}
+
+####### the next Elasticsearch cluster, during a major version upgrade ("Upgrade to Elasticsearch 9" changelog) #####
+ELASTICSEARCH_SECONDARY_CLUSTER = {
+    "HOSTS": [
+    {% for es_host in es_next_hosts -%}
+        '{{ es_host }}',
+    {% endfor -%}
+    ],
+    "PORT": {{ elasticsearch_next.http_port | default(9200) }},
+    "MAJOR_VERSION": {{ elasticsearch_next.version.split('.')[0] }},
+}
+# The current cluster as the next cluster's nodes reach it to reindex. The
+# elasticsearch role puts every current host, at this port, in their
+# reindex.remote.whitelist.
+ES_REINDEX_REMOTE_HOST = 'http://{{ groups.elasticsearch | sort | first }}:{{ ELASTICSEARCH_PORT }}'
+{% endif %}
 
 ####### setting Elasticsearch major version #####
-{% if 'ELASTICSEARCH_MAJOR_VERSION' in localsettings %}
+{% if es_next_is_default %}
+ELASTICSEARCH_MAJOR_VERSION = {{ elasticsearch_next.version.split('.')[0] }}
+{% elif 'ELASTICSEARCH_MAJOR_VERSION' in localsettings %}
 ELASTICSEARCH_MAJOR_VERSION = {{ localsettings.ELASTICSEARCH_MAJOR_VERSION }}
 {% else %}
 ELASTICSEARCH_MAJOR_VERSION = 6
@@ -1051,6 +1083,14 @@ ES_CASE_SEARCH_INDEX_MULTIPLEXED = {{ localsettings.ES_CASE_SEARCH_INDEX_MULTIPL
 {% if localsettings.ES_CASE_SEARCH_INDEX_SWAPPED is defined %}
 ES_CASE_SEARCH_INDEX_SWAPPED = {{ localsettings.ES_CASE_SEARCH_INDEX_SWAPPED }}
 {% endif %}
+{% for sub_index in ['CASE_SEARCH_BHA', 'CASE_SEARCH_PHILLY_UBR', 'CASE_SEARCH_CC_PERF'] %}
+{% for flag in ['MULTIPLEXED', 'SWAPPED'] %}
+{% set key = 'ES_' ~ sub_index ~ '_INDEX_' ~ flag %}
+{% if localsettings[key] is defined %}
+{{ key }} = {{ localsettings[key] }}
+{% endif %}
+{% endfor %}
+{% endfor %}
 
 
 {% if localsettings.ES_CASES_INDEX_MULTIPLEXED is defined %}
