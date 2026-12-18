@@ -1,0 +1,14 @@
+# public.yml, plus the generated variables commcare-cloud passes with it
+deploy_env: test
+env_monitoring_id: test
+elasticsearch_endpoint: '{{ groups.elasticsearch.0 }}'
+elasticsearch_cluster_name: 'testes'
+elasticsearch_version: 6.8.23
+elasticsearch_download_sha256: 424af91f838f9e5f13e0292f97cbd6333535450291a621d761bd479dfc2dff78.
+elasticsearch_delete_old_logs: True
+backup_es_s3: True
+es_snapshot_bucket: dimagi-test-es-snapshots
+aws_region: 'us-east-1'
+aws_endpoint: s3.amazonaws.com
+AMAZON_S3_ACCESS_KEY: test-access-key
+AMAZON_S3_SECRET_KEY: test-secret-key
