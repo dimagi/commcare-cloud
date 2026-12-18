@@ -1,5 +1,25 @@
 ---
 
+# One-time cleanup of the deadsnakes PPA, which 4163d99cf9 stopped adding
+# without removing it from hosts. Can be removed once every environment has
+# run it. ansible-core 2.11 wrote the PPA with the old ppa.launchpad.net URL,
+# which may be in either file.
+- name: Remove deadsnakes PPA sources written by apt_repository
+  become: true
+  ansible.builtin.file:
+    path: "/etc/apt/sources.list.d/{{ item }}"
+    state: absent
+  loop:
+    - "ppa_deadsnakes_ppa_{{ ansible_facts.distribution_release }}.list"
+    - ppa_launchpad_net_deadsnakes_ppa_ubuntu.list
+
+- name: Remove deadsnakes PPA key from the legacy apt keyring
+  ansible.builtin.import_role:
+    name: apt_legacy_keys
+  vars:
+    apt_legacy_keys:
+      - F23C5A6CF475977595C89F51BA6932366A755776
+
 - name: Add PostgreSQL apt repository
   ansible.builtin.import_role:
     name: postgresql_apt
