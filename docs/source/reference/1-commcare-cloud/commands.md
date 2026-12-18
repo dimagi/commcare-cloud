@@ -1334,7 +1334,7 @@ Manage services.
 
 ```
 commcare-cloud <env> service [--only PROCESS_PATTERN]
-                             {celery,commcare,couchdb2,elasticsearch,elasticsearch-classic,formplayer,kafka,nginx,pillowtop,postgresql,redis,webworker} [{celery,commcare,couchdb2,elasticsearch,elasticsearch-classic,formplayer,kafka,nginx,pillowtop,postgresql,redis,webworker} ...]
+                             {celery,commcare,couchdb2,elasticsearch,elasticsearch-classic,elasticsearch-next,elasticsearch-next-classic,formplayer,kafka,nginx,pillowtop,postgresql,redis,webworker} [{celery,commcare,couchdb2,elasticsearch,elasticsearch-classic,elasticsearch-next,elasticsearch-next-classic,formplayer,kafka,nginx,pillowtop,postgresql,redis,webworker} ...]
                              {start,stop,restart,status,logs,help}
 ```
 
@@ -1356,7 +1356,7 @@ service and the `pgbouncer` service. We'll call the actual services
 
 ##### Positional Arguments
 
-###### `{celery,commcare,couchdb2,elasticsearch,elasticsearch-classic,formplayer,kafka,nginx,pillowtop,postgresql,redis,webworker}`
+###### `{celery,commcare,couchdb2,elasticsearch,elasticsearch-classic,elasticsearch-next,elasticsearch-next-classic,formplayer,kafka,nginx,pillowtop,postgresql,redis,webworker}`
 
 The name of the service group(s) to apply the action to.
 There is a preset list of service groups that are supported.
@@ -1855,13 +1855,13 @@ on them first. Has no effect on `describe` or `start`.
 Port forward to access a remote admin console
 
 ```
-commcare-cloud <env> forward-port {couch,elasticsearch,flower}
+commcare-cloud <env> forward-port {couch,elasticsearch,elasticsearch-next,flower}
 ```
 
 ##### Positional Arguments
 
-###### `{couch,elasticsearch,flower}`
+###### `{couch,elasticsearch,elasticsearch-next,flower}`
 
-The remote service to port forward. Must be one of couch,elasticsearch,flower.
+The remote service to port forward. Must be one of couch,elasticsearch,elasticsearch-next,flower.
 
 ---
