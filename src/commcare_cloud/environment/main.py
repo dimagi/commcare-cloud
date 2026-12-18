@@ -11,6 +11,7 @@ from ansible.inventory.manager import InventoryManager
 from ansible.parsing.dataloader import DataLoader
 from ansible.parsing.yaml.dumper import AnsibleDumper
 from ansible.vars.manager import VariableManager
+from jsonobject.exceptions import BadValueError
 from memoized import memoized, memoized_property
 
 from commcare_cloud.environment.constants import constants
@@ -22,6 +23,7 @@ from commcare_cloud.environment.schemas.app_processes import AppProcessesConfig
 from commcare_cloud.environment.schemas.aws import AwsConfig
 from commcare_cloud.environment.schemas.elasticsearch import (
     ElasticsearchConfig,
+    ElasticsearchNextConfig,
 )
 from commcare_cloud.environment.schemas.fab_settings import FabSettingsConfig
 from commcare_cloud.environment.schemas.meta import MetaConfig
@@ -61,6 +63,7 @@ class Environment(object):
             self.fab_settings_config
             self.postgresql_config
             self.proxy_config
+            self.elasticsearch_next_config
         self._create_generated_yml(save=False)
 
     def check_known_hosts(self):
@@ -137,11 +140,42 @@ class Environment(object):
         except IOError:
             # It's fine to omit this file
             elasticsearch_json = {}
-        number_of_replicas = 0 if len(self.groups['elasticsearch']) < 2 else 1
+        number_of_replicas = 0 if any(len(hosts) < 2 for hosts in self.hq_elasticsearch_groups) else 1
         elasticsearch_config = ElasticsearchConfig.wrap(elasticsearch_json)
         if elasticsearch_config.settings.default.number_of_replicas is None:
             elasticsearch_config.settings.default.number_of_replicas = number_of_replicas
         return elasticsearch_config
+
+    @memoized_property
+    def elasticsearch_next_config(self):
+        """The cluster beside the current one during an upgrade, or None"""
+        next_json = self.public_vars.get('elasticsearch_next')
+        if next_json is None:
+            if self.groups.get('elasticsearch_next'):
+                raise EnvironmentException(
+                    "The inventory has elasticsearch_next hosts, "
+                    "but public.yml does not set elasticsearch_next")
+            return None
+        try:
+            config = ElasticsearchNextConfig.wrap(next_json)
+            config.check(self.groups, self.public_vars, get_role_defaults('elasticsearch'))
+        except (BadValueError, AttributeError, ValueError) as e:
+            raise EnvironmentException(f"Invalid elasticsearch_next in {self.paths.public_yml}: {e}")
+        return config
+
+    @property
+    def hq_elasticsearch_groups(self):
+        """Hosts of each Elasticsearch cluster HQ uses
+
+        Replica counts apply to the indexes of every cluster HQ uses, so they
+        must suit the smallest one.
+        """
+        next_config = self.elasticsearch_next_config
+        if next_config is None:
+            return [self.groups['elasticsearch']]
+        if next_config.hq_role == 'default':
+            return [self.groups['elasticsearch_next']]
+        return [self.groups['elasticsearch'], self.groups['elasticsearch_next']]
 
     @memoized_property
     def proxy_config(self):
