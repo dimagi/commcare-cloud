@@ -3,6 +3,12 @@
   hosts: elasticsearch
   become: true
   serial: 1
+  # The rolling restart tasks run without the role, so load the variables they
+  # read. These files outrank inventory variables, which is harmless for the
+  # few settings the tasks use, all of which normally come from public.yml.
+  vars_files:
+    - roles/elasticsearch/defaults/main.yml
+    - roles/elasticsearch/vars/main.yml
   tasks:
     - ansible.builtin.import_tasks: roles/elasticsearch/tasks/rolling_restart.yml
       vars:

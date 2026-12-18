@@ -16,6 +16,9 @@ This runs in a subprocess (see ``render_scenario``) because Ansible keeps
 global state (config, plugin loader, CLI args) that must point at the ansible
 directory being rendered.
 
+``render_tasks`` similarly templates the arguments of every task in an ops
+playbook (such as ``es_rolling_restart.yml``) for each host it runs on.
+
 To regenerate the expected output of every scenario from the role in a
 given ansible directory::
 
@@ -47,15 +50,28 @@ def render_scenario(name, ansible_dir=REPO_ANSIBLE_DIR):
         the ``elasticsearch_cluster_group`` the play passes to the role
         (``elasticsearch`` when it passes none).
     """
+    return _run_json("--json", name, str(ansible_dir))
+
+
+def render_tasks(name, playbook, extra_vars=None, ansible_dir=REPO_ANSIBLE_DIR):
+    """Template the arguments of a playbook's tasks in a subprocess
+
+    :param extra_vars: added to the scenario's extra vars, like ``-e``.
+    :returns: ``{host: [{"name": ..., "action": ..., "args": {...}}]}``
+    """
+    return _run_json("--tasks", name, str(ansible_dir), playbook, json.dumps(extra_vars or {}))
+
+
+def _run_json(*args):
     result = subprocess.run(
-        [sys.executable, "-m", "tests.elasticsearch_role_render", "--json", name, str(ansible_dir)],
+        [sys.executable, "-m", "tests.elasticsearch_role_render", *args],
         cwd=Path(__file__).parent.parent,
         env={**os.environ, "ANSIBLE_LOG_PATH": "/dev/null", "PYTHONHASHSEED": "0"},
         capture_output=True,
         text=True,
     )
     if result.returncode != 0:
-        raise AssertionError(f"rendering {name} failed:\n{result.stderr}")
+        raise AssertionError(f"rendering {args} failed:\n{result.stderr}")
     return json.loads(result.stdout)
 
 
@@ -83,20 +99,17 @@ def write_expected(name, rendered):
                 path.write_text(content)
 
 
-def _render(name, ansible_dir):
+def _setup(name, ansible_dir, extra_vars=None):
     os.environ["ANSIBLE_CONFIG"] = os.path.join(ansible_dir, "ansible.cfg")
     from commcare_cloud.environment.paths import ANSIBLE_COLLECTIONS_PATH
     os.environ["ANSIBLE_COLLECTIONS_PATH"] = ANSIBLE_COLLECTIONS_PATH
 
     from ansible import context
-    from ansible._internal._templating._template_vars import generate_ansible_template_vars
     from ansible.inventory.group import Group
     from ansible.inventory.manager import InventoryManager
     from ansible.module_utils.common.collections import ImmutableDict
     from ansible.parsing.dataloader import DataLoader
-    from ansible.playbook.play import Play
     from ansible.plugins.loader import init_plugin_loader
-    from ansible.template import Templar, trust_as_template
     from ansible.vars.hostvars import HostVars
     from ansible.vars.manager import VariableManager
 
@@ -119,10 +132,22 @@ def _render(name, ansible_dir):
     variable_manager = VariableManager(loader=loader, inventory=inventory)
     variable_manager._hostvars = HostVars(inventory=inventory, variable_manager=variable_manager, loader=loader)
     # trusted as templates, as ansible-playbook loads playbooks and -e @file
-    variable_manager._extra_vars = loader.load_from_file(str(scenario_dir / "extra_vars.yml"), trusted_as_template=True)
+    variable_manager._extra_vars = {
+        **loader.load_from_file(str(scenario_dir / "extra_vars.yml"), trusted_as_template=True),
+        **(extra_vars or {}),
+    }
     for host in inventory.get_hosts():
         # gathered facts the role reads
         variable_manager.set_host_facts(host.name, {"memory_mb": {"real": {"total": 16000}}})
+    return loader, inventory, variable_manager
+
+
+def _render(name, ansible_dir):
+    from ansible._internal._templating._template_vars import generate_ansible_template_vars
+    from ansible.playbook.play import Play
+    from ansible.template import Templar, trust_as_template
+
+    loader, inventory, variable_manager = _setup(name, ansible_dir)
 
     rendered = {}
     for play_ds in loader.load_from_file(os.path.join(ansible_dir, "deploy_db.yml"), trusted_as_template=True):
@@ -156,6 +181,31 @@ def _render(name, ansible_dir):
                         ))
             if files:
                 rendered.setdefault(play_key, {})[host.name] = dict(sorted(files.items()))
+    return rendered
+
+
+def _render_tasks(name, ansible_dir, playbook, extra_vars):
+    from ansible.playbook import Playbook
+    from ansible.template import Templar
+
+    loader, inventory, variable_manager = _setup(name, ansible_dir, extra_vars)
+    playbook = Playbook.load(os.path.join(ansible_dir, playbook), variable_manager=variable_manager, loader=loader)
+    rendered = {}
+    for play in playbook.get_plays():
+        play_vars = variable_manager.get_vars(play=play)
+        hosts = inventory.get_hosts(Templar(loader=loader, variables=play_vars).template(play.hosts))
+        for host in hosts:
+            for block in play.compile():
+                for task in _iter_tasks(block):
+                    if task.action in ("meta", "ansible.builtin.meta"):
+                        continue
+                    task_vars = variable_manager.get_vars(play=play, host=host, task=task)
+                    templar = Templar(loader=loader, variables=task_vars)
+                    rendered.setdefault(host.name, []).append({
+                        "name": task.get_name(),
+                        "action": task.action,
+                        "args": templar.template(task.args),
+                    })
     return rendered
 
 
@@ -215,6 +265,9 @@ def main(argv):
     if argv[0] == "--json":
         _, name, ansible_dir = argv
         json.dump(_render(name, ansible_dir), sys.stdout, indent=1)
+    elif argv[0] == "--tasks":
+        _, name, ansible_dir, playbook, extra_vars = argv
+        json.dump(_render_tasks(name, ansible_dir, playbook, json.loads(extra_vars)), sys.stdout, indent=1)
     elif argv[0] == "--update":
         ansible_dir = argv[1] if len(argv) > 1 else REPO_ANSIBLE_DIR
         for name in scenario_names():

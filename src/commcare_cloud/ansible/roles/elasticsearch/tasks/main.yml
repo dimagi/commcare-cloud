@@ -140,7 +140,7 @@
   become: true
   ansible.builtin.template:
     src: systemd/elasticsearch.service.j2
-    dest: /etc/systemd/system/elasticsearch.service
+    dest: "/etc/systemd/system/{{ _es_service_name }}.service"
     mode: '0644'
   register: copy_elasticsearch_systemd_result
   tags:
@@ -152,7 +152,7 @@
   ansible.builtin.systemd:
     state: "{{ 'restarted' if elasticsearch_restart_on_config_change | bool else omit }}"
     daemon-reload: true
-    name: elasticsearch
+    name: "{{ _es_service_name }}"
   when: copy_elasticsearch_systemd_result.changed
   tags:
     - es_conf
@@ -182,7 +182,7 @@
 - name: Start Elasticsearch
   become: true
   ansible.builtin.service:
-    name: elasticsearch
+    name: "{{ _es_service_name }}"
     state: started
     enabled: true
   register: result
@@ -193,7 +193,7 @@
   # no-handler: restart is ordered within this play, not a deferred handler
   become: true
   ansible.builtin.service:
-    name: elasticsearch
+    name: "{{ _es_service_name }}"
     state: restarted
   when:
     - elasticsearch_restart_on_config_change | bool
@@ -218,12 +218,12 @@
 - name: Check that Elasticsearch is up after 20 seconds
   ansible.builtin.wait_for:
     host: "{{ groups[elasticsearch_cluster_group].0 }}"
-    port: 9200
+    port: "{{ _es_http_port }}"
     delay: 20
 
 - name: Create initial snapshot
   ansible.builtin.uri:
-    url: 'http://{{ groups[elasticsearch_cluster_group].0 }}:9200/_snapshot/{{ es_repository_name }}'
+    url: 'http://{{ groups[elasticsearch_cluster_group].0 }}:{{ _es_http_port }}/_snapshot/{{ es_repository_name }}'
     method: PUT
     body: ' {"type": "s3", "settings": {"bucket": "{{ es_snapshot_bucket }}", "compress": "true",
       "server_side_encryption": "true", "endpoint": "{{ aws_endpoint }}" }}'
@@ -234,7 +234,7 @@
 
 - name: Create initial snapshot
   ansible.builtin.uri:
-    url: 'http://{{ groups[elasticsearch_cluster_group].0 }}:9200/_snapshot/{{ es_repository_name }}'
+    url: 'http://{{ groups[elasticsearch_cluster_group].0 }}:{{ _es_http_port }}/_snapshot/{{ es_repository_name }}'
     method: PUT
     body: ' {"type": "swift", "settings": {"swift_url": "{{ swift_url }}",
       "swift_container": "{{ swift_container }}",
@@ -282,12 +282,12 @@
 - name: Create es backup cron job
   become: true
   ansible.builtin.cron:
-    name: "Daily ES Snapshot"
-    job: "/usr/local/sbin/create_es_snapshot.py"
+    name: "Daily ES Snapshot{{ _es_name_suffix }}"
+    job: "/usr/local/sbin/create_es_snapshot{{ _es_file_suffix }}.py"
     hour: "{{ (nadir_hour|default(0)+4) % 24 }}"
     minute: 0
     user: root
-    cron_file: create_es_snapshot
+    cron_file: "create_es_snapshot{{ _es_file_suffix }}"
   when: (es_local_repo or backup_es_s3 or backup_es_swift) and inventory_hostname == groups[elasticsearch_cluster_group].0
   tags:
     - cron
@@ -297,7 +297,7 @@
   become: true
   ansible.builtin.template:
     src: "monit.elasticsearch.j2"
-    dest: "/etc/monit/conf.d/elasticsearch"
+    dest: "/etc/monit/conf.d/{{ _es_service_name }}"
     group: root
     owner: root
     mode: "0640"
@@ -307,7 +307,7 @@
 - name: Copy Elasticsearch log_retention file
   ansible.builtin.template:
     src: "delete_older_es_logs.sh.j2"
-    dest: "/usr/local/sbin/delete_older_es_logs.sh"
+    dest: "/usr/local/sbin/delete_older_es_logs{{ _es_file_suffix }}.sh"
     group: root
     owner: root
     mode: "0700"
@@ -318,13 +318,13 @@
 
 - name: Create Daily Cron job to delete elasticsearch_logs
   ansible.builtin.cron:
-    name: "delete older elasticsearch logs"
-    job: "/usr/local/sbin/delete_older_es_logs.sh {{ elasticsearch_log_retention_days }}"
+    name: "delete older elasticsearch logs{{ _es_name_suffix }}"
+    job: "/usr/local/sbin/delete_older_es_logs{{ _es_file_suffix }}.sh {{ elasticsearch_log_retention_days }}"
     minute: 20
     hour: "{{ nadir_hour|default(0) }}"
     weekday: "1,2,3,4,5,6"
     user: root
-    cron_file: delete_older_es_logs
+    cron_file: "delete_older_es_logs{{ _es_file_suffix }}"
     state: '{{ "present" if elasticsearch_delete_old_logs else "absent" }}'
   tags:
     - cron

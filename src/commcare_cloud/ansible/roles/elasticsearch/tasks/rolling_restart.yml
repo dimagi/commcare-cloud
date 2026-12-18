@@ -2,7 +2,7 @@
 - name: disable cluster routing  # noqa: command-instead-of-module
   # command-instead-of-module: conditions rely on curl's stdout, which the `uri` module doesn't expose
   ansible.builtin.shell: >-
-    curl -H "Content-Type: application/json" -XPUT {{ inventory_hostname }}:9200/_cluster/settings
+    curl -H "Content-Type: application/json" -XPUT {{ inventory_hostname }}:{{ _es_http_port }}/_cluster/settings
     -d '{"transient" : {"cluster.routing.allocation.enable" : "none" }}'
   register: result
   until: result.stdout.find('"acknowledged"') != -1
@@ -14,7 +14,7 @@
 - name: stop node
   become: true
   ansible.builtin.service:
-    name: elasticsearch
+    name: "{{ _es_service_name }}"
     state: stopped
   tags: action_stop
 
@@ -23,22 +23,25 @@
     seconds: 10
   tags: action_stop
 
-- name: get es instances to kill  # noqa: risky-shell-pipe
-  # risky-shell-pipe: only pgrep's exit code (last in pipe) is used
-  ansible.builtin.shell: "ps aux | pgrep -f 'elasticsearc[h]'"
+# Match this cluster's install directory, not "elasticsearch", which would also
+# match another cluster on the same host. The [e] keeps the pattern from matching
+# the shell running it.
+- name: get es instances to kill
+  ansible.builtin.command: "pgrep -f '[e]s.path.home={{ _es_home }}'"
   register: es_pids
   failed_when: es_pids.rc != 0 and es_pids.rc != 1
+  changed_when: false
   tags: action_stop
 
 - name: kill elasticsearch instances
-  ansible.builtin.shell: "pkill -f 'elasticsearc[h]'"
+  ansible.builtin.command: "pkill -f '[e]s.path.home={{ _es_home }}'"
   when: es_pids.rc != 0 and es_pids.rc != 1
   tags: action_stop
 
 - name: start node
   become: true
   ansible.builtin.service:
-    name: elasticsearch
+    name: "{{ _es_service_name }}"
     state: started
   tags: action_start
 
@@ -50,7 +53,7 @@
 - name: wait for node to restart  # noqa: command-instead-of-module risky-shell-pipe
   # command-instead-of-module: conditions rely on curl's stdout, which the `uri` module doesn't expose
   # risky-shell-pipe: pipe intentionally masks curl's exit code for `until` loop
-  ansible.builtin.shell: "curl -I -s -m 2 http://{{ es_host }}:9200 | head -n 1"
+  ansible.builtin.shell: "curl -I -s -m 2 http://{{ es_host }}:{{ _es_http_port }} | head -n 1"
   register: result
   until: result.stdout == "HTTP/1.1 200 OK"
   retries: 200
@@ -60,7 +63,7 @@
 - name: enable cluster routing  # noqa: command-instead-of-module
   # command-instead-of-module: conditions rely on curl's stdout, which the `uri` module doesn't expose
   ansible.builtin.shell: >-
-    curl -H "Content-Type: application/json" -XPUT {{ es_host }}:9200/_cluster/settings
+    curl -H "Content-Type: application/json" -XPUT {{ es_host }}:{{ _es_http_port }}/_cluster/settings
     -d '{"transient" : {"cluster.routing.allocation.enable" : "all" }}'
   register: result
   until: result.stdout.find('"acknowledged"') != -1
@@ -72,7 +75,7 @@
 - name: wait for cluster to stabilize  # noqa: command-instead-of-module risky-shell-pipe
   # command-instead-of-module: conditions rely on curl's stdout, which the `uri` module doesn't expose
   # risky-shell-pipe: pipe intentionally masks curl's exit code for `until` loop
-  ansible.builtin.shell: "curl -s -m 2 {{ es_host }}:9200/_cat/health | cut -d ' ' -f 4"
+  ansible.builtin.shell: "curl -s -m 2 {{ es_host }}:{{ _es_http_port }}/_cat/health | cut -d ' ' -f 4"
   register: result
   until: result.stdout.find("green") != -1
   retries: 200
