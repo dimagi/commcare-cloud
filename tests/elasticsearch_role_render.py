@@ -184,6 +184,7 @@ def _render(name, ansible_dir):
 
 
 def _render_tasks(name, ansible_dir, playbook, extra_vars):
+    from ansible.errors import AnsibleUndefinedVariable
     from ansible.playbook import Playbook
     from ansible.template import Templar
 
@@ -200,10 +201,14 @@ def _render_tasks(name, ansible_dir, playbook, extra_vars):
                         continue
                     task_vars = variable_manager.get_vars(play=play, host=host, task=task)
                     templar = Templar(loader=loader, variables=task_vars)
+                    try:
+                        args = templar.template(task.args)
+                    except AnsibleUndefinedVariable:
+                        args = None  # needs loop items or registered results
                     rendered.setdefault(host.name, []).append({
                         "name": task.get_name(),
                         "action": task.action,
-                        "args": templar.template(task.args),
+                        "args": args,
                     })
     return rendered
 

@@ -463,9 +463,14 @@ class ForwardPort(CommandBase):
     help = """
     Port forward to access a remote admin console
     """
+    # service: (host, port, url path); host and port may be functions of the environment
     _SERVICES = {
         'couch': ('couchdb2_proxy[0]', 25984, '/_utils/'),
-        'elasticsearch': ('elasticsearch[0]', 9200, '/'),
+        'elasticsearch': (
+            'elasticsearch[0]',
+            lambda env: env.public_vars.get('elasticsearch_http_port', 9200),
+            '/',
+        ),
         'flower': (lambda env: ForwardPort.get_flower_machine(env), 5555, '/'),
     }
 
@@ -478,9 +483,7 @@ class ForwardPort(CommandBase):
     def run(self, args, unknown_args):
         environment = get_environment(args.env_name)
         nice_name = environment.terraform_config.account_alias
-        remote_host_key, remote_port, url_path = self._SERVICES[args.service]
-        if isfunction(remote_host_key):
-            remote_host_key = remote_host_key(environment)
+        remote_host_key, remote_port, url_path = self.get_service(environment, args.service)
         loopback_address = f'127.0.{environment.terraform_config.vpc_begin_range}'
         remote_host = lookup_server_address(args.env_name, remote_host_key)
         local_port = self.get_random_available_port()
@@ -514,6 +517,13 @@ class ForwardPort(CommandBase):
             puts('Connection closed.')
             # ^C this is how we expect the user to terminate this command, so no need to print a stacktrace
             return 0
+
+    @classmethod
+    def get_service(cls, environment, service):
+        return tuple(
+            value(environment) if isfunction(value) else value
+            for value in cls._SERVICES[service]
+        )
 
     @staticmethod
     def is_loopback_address_set_up(loopback_address):

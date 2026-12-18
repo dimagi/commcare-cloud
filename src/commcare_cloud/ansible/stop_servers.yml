@@ -93,6 +93,6 @@
   tasks:
   - name: Stop elasticsearch
     ansible.builtin.service:
-      name: elasticsearch
+      name: "{{ elasticsearch_service_name | default('elasticsearch') }}"
       state: stopped
     become: true
