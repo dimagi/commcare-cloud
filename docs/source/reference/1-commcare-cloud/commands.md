@@ -1032,7 +1032,7 @@ authenticate using the pem file (or prompt for root password if there is no pem 
 Run the ansible playbook for deploying the entire stack.
 
 ```
-commcare-cloud <env> deploy-stack [--use-factory-auth] [--first-time]
+commcare-cloud <env> deploy-stack [--use-factory-auth] [--first-time] [--skip-es9-upgrade-check]
 ```
 
 Often used in conjunction with --limit and/or --tag
@@ -1067,6 +1067,10 @@ commcare-cloud <env> deploy-stack --skip-check --skip-tags=users <...args>
 since if it made it through bootstrap-users
 you won't be able to run bootstrap-users again.
 
+###### `--skip-es9-upgrade-check`
+
+Run even though the deadline to finish the Elasticsearch 9 upgrade has passed. Use it only to run the upgrade changelogs' own steps.
+
 ---
 
 #### ``update-config`` Command
@@ -1074,10 +1078,16 @@ you won't be able to run bootstrap-users again.
 Run the ansible playbook for updating app config.
 
 ```
-commcare-cloud <env> update-config
+commcare-cloud <env> update-config [--skip-es9-upgrade-check]
 ```
 
 This includes django `localsettings.py` and formplayer `application.properties`.
+
+##### Options
+
+###### `--skip-es9-upgrade-check`
+
+Run even though the deadline to finish the Elasticsearch 9 upgrade has passed. Use it only to run the upgrade changelogs' own steps.
 
 ---
 

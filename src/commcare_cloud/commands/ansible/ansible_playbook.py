@@ -12,6 +12,7 @@ from commcare_cloud.cli_utils import ask, has_arg, check_branch, print_command, 
 from commcare_cloud.user_utils import get_dev_username
 from commcare_cloud.colors import color_error, color_warning, color_notice, color_code
 from commcare_cloud.commands import shared_args
+from commcare_cloud.commands.ansible.elasticsearch_upgrade import check_upgrade
 from commcare_cloud.commands.ansible.helpers import (
     AnsibleContext, DEPRECATED_ANSIBLE_ARGS,
     get_common_ssh_args,
@@ -216,9 +217,12 @@ class DeployStack(_AnsiblePlaybookAlias):
         since if it made it through bootstrap-users
         you won't be able to run bootstrap-users again.
         """),
+        shared_args.SKIP_ES9_UPGRADE_CHECK_ARG,
     )
 
     def run(self, args, unknown_args):
+        if not check_upgrade(get_environment(args.env_name)) and not args.skip_es9_upgrade_check:
+            return 1
         always_skip_check = False
         if args.first_time:
             if not self._check_new_machine_setup(args.limit, args.env_name):
@@ -273,9 +277,11 @@ class UpdateConfig(CommandBase):
     This includes django `localsettings.py` and formplayer `application.properties`.
     """
 
-    arguments = (shared_args.BRANCH_ARG,)
+    arguments = (shared_args.BRANCH_ARG, shared_args.SKIP_ES9_UPGRADE_CHECK_ARG)
 
     def run(self, args, unknown_args):
+        if not check_upgrade(get_environment(args.env_name)) and not args.skip_es9_upgrade_check:
+            return 1
         unknown_args += ('-e', '{"_should_update_formplayer_in_place": true}')
         rc = commcare_cloud(args.env_name, 'ansible-playbook', 'deploy_localsettings.yml',
                             tags='localsettings', branch=args.branch, *unknown_args)
