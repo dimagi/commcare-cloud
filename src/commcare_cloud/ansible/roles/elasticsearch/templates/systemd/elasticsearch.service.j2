@@ -1,28 +1,28 @@
 [Unit]
-Description=Elasticsearch {{ elasticsearch_version }}
+Description=Elasticsearch {{ _es_version }}
 Documentation=http://www.elastic.co
 Wants=network-online.target
 After=network-online.target
 
 [Service]
 Type=simple
-Environment=ES_HOME={{ elasticsearch_home }}
-Environment=ES_PATH_CONF={{ elasticsearch_conf_dir}}
-{% if elasticsearch_version == '6.8.23'%}
+Environment=ES_HOME={{ _es_home }}
+Environment=ES_PATH_CONF={{ _es_conf_dir}}
+{% if _es_version == '6.8.23'%}
 Environment=JAVA_HOME={{ java_17_home_path }}
 {% endif %}
-{% if elasticsearch_version <= '5.6.16'%}
-Environment=CONF_DIR={{ elasticsearch_conf_dir}}
+{% if _es_version <= '5.6.16'%}
+Environment=CONF_DIR={{ _es_conf_dir}}
 {% endif %}
-{% if elasticsearch_version == '5.6.16'%}
-Environment=ES_JVM_OPTIONS={{ elasticsearch_conf_dir}}/jvm.options
+{% if _es_version == '5.6.16'%}
+Environment=ES_JVM_OPTIONS={{ _es_conf_dir}}/jvm.options
 {% endif %}
-WorkingDirectory={{ elasticsearch_home }}
+WorkingDirectory={{ _es_home }}
 
 User=elasticsearch
 Group=elasticsearch
 
-ExecStart={{ elasticsearch_home }}/bin/elasticsearch  {% if elasticsearch_version == '5.6.16'%} -Epath.conf=${CONF_DIR} {% endif %}
+ExecStart={{ _es_home }}/bin/elasticsearch  {% if _es_version == '5.6.16'%} -Epath.conf=${CONF_DIR} {% endif %}
 
 Restart=always
 RestartSec=10

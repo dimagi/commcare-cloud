@@ -1,9 +1,9 @@
 - name: "Check if Cluster Name is updated for Elasticsearch V7"
   ansible.builtin.assert:
     that:
-      - "'es7_' in elasticsearch_cluster_name"
+      - "'es7_' in _es_cluster_name"
     fail_msg: "Elasticsearch V7 cluster name should start with es7_ prefix"
-  when: elasticsearch_version is version('7.0.0', '>=')
+  when: _es_version is version('7.0.0', '>=')
 
 - name: Downloads Directory
   ansible.builtin.file:
@@ -34,25 +34,25 @@
 - name: Download Elasticsearch 6
   become: true
   ansible.builtin.get_url:
-    url: https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-{{ elasticsearch_version }}.tar.gz
-    dest: "/home/{{ cchq_user }}/downloads/elasticsearch-{{ elasticsearch_version }}.tar.gz"
-    checksum: "sha256:{{ elasticsearch_download_sha256 }}"
+    url: https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-{{ _es_version }}.tar.gz
+    dest: "/home/{{ cchq_user }}/downloads/elasticsearch-{{ _es_version }}.tar.gz"
+    checksum: "sha256:{{ _es_download_sha256 }}"
     mode: "0644"
-  when: elasticsearch_version is version('6.0.0', '>=') and elasticsearch_version is version('7.0.0', '<')
+  when: _es_version is version('6.0.0', '>=') and _es_version is version('7.0.0', '<')
 
 - name: Download Elasticsearch 7
   become: true
   ansible.builtin.get_url:
-    url: "https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-{{ elasticsearch_version }}-linux-x86_64.tar.gz"
-    dest: "/home/{{ cchq_user }}/downloads/elasticsearch-{{ elasticsearch_version }}.tar.gz"
-    checksum: "sha256:{{ elasticsearch_download_sha256 }}"
+    url: "https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-{{ _es_version }}-linux-x86_64.tar.gz"
+    dest: "/home/{{ cchq_user }}/downloads/elasticsearch-{{ _es_version }}.tar.gz"
+    checksum: "sha256:{{ _es_download_sha256 }}"
     mode: "0644"
-  when: elasticsearch_version is version('7.0.0', '>=')
+  when: _es_version is version('7.0.0', '>=')
 
 - name: Unarchive Elasticsearch
   become: true
   ansible.builtin.unarchive:
-    src: "/home/{{ cchq_user }}/downloads/elasticsearch-{{ elasticsearch_version }}.tar.gz"
+    src: "/home/{{ cchq_user }}/downloads/elasticsearch-{{ _es_version }}.tar.gz"
     dest: /opt/
     copy: false
     owner: elasticsearch
@@ -66,12 +66,12 @@
     owner: elasticsearch
     group: elasticsearch
     recurse: true
-    path: "{{ elasticsearch_home }}"
+    path: "{{ _es_home }}"
 
 - name: Create /etc/elasticsearch
   become: true
   ansible.builtin.file:
-    path: "{{ elasticsearch_conf_dir }}"
+    path: "{{ _es_conf_dir }}"
     state: directory
     owner: elasticsearch
     group: elasticsearch
@@ -81,7 +81,7 @@
   become: true
   ansible.builtin.template:
     src: config/elasticsearch.yml.j2
-    dest: "{{ elasticsearch_conf_dir }}/elasticsearch.yml"
+    dest: "{{ _es_conf_dir }}/elasticsearch.yml"
     owner: elasticsearch
     group: elasticsearch
     mode: '0644'
@@ -93,7 +93,7 @@
   become: true
   ansible.builtin.copy:
     src: log4j2.properties
-    dest: "{{ elasticsearch_conf_dir }}/log4j2.properties"
+    dest: "{{ _es_conf_dir }}/log4j2.properties"
     owner: elasticsearch
     group: elasticsearch
     mode: '0644'
@@ -105,7 +105,7 @@
   become: true
   ansible.builtin.template:
     src: config/jvm.options.j2
-    dest: "{{ elasticsearch_conf_dir }}/jvm.options"
+    dest: "{{ _es_conf_dir }}/jvm.options"
     owner: elasticsearch
     group: elasticsearch
     mode: '0644'
@@ -116,16 +116,16 @@
 - name: Install elasticsearch python client
   become: true
   ansible.builtin.pip:
-    name: "elasticsearch>={{ elasticsearch_version.split('.')[0] }}.0.0,<{{ elasticsearch_version.split('.')[0] | int + 1 }}.0.0"
+    name: "elasticsearch>={{ _es_version.split('.')[0] }}.0.0,<{{ _es_version.split('.')[0] | int + 1 }}.0.0"
 
 - name: Check for installed plugins
-  ansible.builtin.command: "{{ elasticsearch_home }}/bin/elasticsearch-plugin list"
+  ansible.builtin.command: "{{ _es_home }}/bin/elasticsearch-plugin list"
   register: installed_plugins
   changed_when: false
 
 - name: Install elasticsearch phonetic plugin
   become: true
-  ansible.builtin.command: "{{ elasticsearch_home }}/bin/elasticsearch-plugin install analysis-phonetic"
+  ansible.builtin.command: "{{ _es_home }}/bin/elasticsearch-plugin install analysis-phonetic"
   when: (installed_plugins.stdout is defined) and ('analysis-phonetic' not in installed_plugins.stdout) and es_plugins_phonetic_enabled
 
 - name: Copy Elasticsearch Systemd Conf
@@ -154,10 +154,10 @@
     path: "{{ item }}"
   register: dir_stat
   with_items:
-    - "{{ elasticsearch_data_dir }}"
-    - "{{ elasticsearch_data_dir }}/data"
-    - "{{ elasticsearch_data_dir }}/logs"
-    - "{{ elasticsearch_data_dir }}/tmp"
+    - "{{ _es_data_dir }}"
+    - "{{ _es_data_dir }}/data"
+    - "{{ _es_data_dir }}/logs"
+    - "{{ _es_data_dir }}/tmp"
 
 - name: Create Elasticsearch data directories if they do not exist
   become: true
@@ -238,7 +238,7 @@
 
 - name: Register Local Repository
   ansible.builtin.file:
-    dest: "{{ elasticsearch_data_dir }}/snapshot/"
+    dest: "{{ _es_data_dir }}/snapshot/"
     state: directory
     owner: elasticsearch
     group: elasticsearch
