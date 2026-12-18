@@ -23,6 +23,6 @@ options:
   silenced: {}
   thresholds: {critical: 80.0, warning: 10.0}
   timeout_h: 0
-query: '"elasticsearch.cluster_health".over("*").exclude("environment:icds-new").by("environment").last(1).pct_by_status()'
+query: '"elasticsearch.cluster_health".over("*").exclude("environment:icds-new").by("environment","es_cluster").last(1).pct_by_status()'
 tags: [opsgenie]
 type: service check

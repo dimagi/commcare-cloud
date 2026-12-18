@@ -4,9 +4,19 @@
 init_config:
 
 instances:
+{% if 'elasticsearch' in group_names %}
   - url: http://{{ inventory_hostname }}:{{ elasticsearch_http_port | default(9200) }}
     tags:
       - environment:{{ env_monitoring_id }}
+      - es_cluster:elasticsearch
 {% if elasticsearch_version is version('7.0.0', '>=') %}
-      - es_version: {{ elasticsearch_version }}
+      - es_version:{{ elasticsearch_version }}
+{% endif %}
+{% endif %}
+{% if 'elasticsearch_next' in group_names and elasticsearch_next is defined %}
+  - url: http://{{ inventory_hostname }}:{{ elasticsearch_next.http_port | default(9200) }}
+    tags:
+      - environment:{{ env_monitoring_id }}
+      - es_cluster:elasticsearch_next
+      - es_version:{{ elasticsearch_next.version }}
 {% endif %}

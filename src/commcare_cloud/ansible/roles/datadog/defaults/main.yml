@@ -53,6 +53,7 @@ monitoring_groups:
   - mobile_webworkers
   - proxy
   - elasticsearch
+  - elasticsearch_next
   - postgresql
   - pg_standby
   - pgbouncer

@@ -43,6 +43,6 @@ options:
     environment:icds,host:esm2.internal-icds.commcarehq.org,port:9200: null
   thresholds: {critical: 1, ok: 1, warning: 1}
   timeout_h: 0
-query: '"elasticsearch.can_connect".over("group:elasticsearch").exclude("environment:icds-new","host:es0-staging","host:es1-staging").by("environment","host","port").last(2).count_by_status()'
+query: '"elasticsearch.can_connect".over("*").exclude("environment:icds-new","host:es0-staging","host:es1-staging").by("environment","es_cluster","host","port").last(2).count_by_status()'
 tags: [opsgenie]
 type: service check

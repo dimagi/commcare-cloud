@@ -18,6 +18,6 @@ options:
   silenced: {}
   thresholds: {critical: 85.0}
   timeout_h: 0
-query: avg(last_5m):( avg:jvm.mem.heap_used{group:elasticsearch} by {host} / avg:jvm.mem.heap_committed{group:elasticsearch} by {host} ) * 100 > 85
+query: avg(last_5m):( avg:jvm.mem.heap_used{es_cluster:*} by {host,es_cluster} / avg:jvm.mem.heap_committed{es_cluster:*} by {host,es_cluster} ) * 100 > 85
 tags: []
 type: query alert
