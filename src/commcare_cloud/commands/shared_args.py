@@ -39,3 +39,8 @@ STDOUT_CALLBACK_ARG = Argument(
 LIMIT_ARG = Argument('-l', '--limit', metavar="SUBSET", help=(
     "further limit selected hosts to an additional pattern"
 ), include_in_docs=False)
+
+SKIP_ES9_UPGRADE_CHECK_ARG = Argument('--skip-es9-upgrade-check', action='store_true', help=(
+    "Run even though the deadline to finish the Elasticsearch 9 upgrade has passed. "
+    "Use it only to run the upgrade changelogs' own steps."
+))
