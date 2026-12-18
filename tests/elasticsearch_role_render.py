@@ -131,8 +131,9 @@ def _setup(name, ansible_dir, extra_vars=None):
         inventory = InventoryManager(loader=loader, sources=[inventory_path])
     variable_manager = VariableManager(loader=loader, inventory=inventory)
     variable_manager._hostvars = HostVars(inventory=inventory, variable_manager=variable_manager, loader=loader)
+    # trusted as templates, as ansible-playbook loads playbooks and -e @file
     variable_manager._extra_vars = {
-        **loader.load_from_file(str(scenario_dir / "extra_vars.yml")),
+        **loader.load_from_file(str(scenario_dir / "extra_vars.yml"), trusted_as_template=True),
         **(extra_vars or {}),
     }
     for host in inventory.get_hosts():
@@ -149,7 +150,7 @@ def _render(name, ansible_dir):
     loader, inventory, variable_manager = _setup(name, ansible_dir)
 
     rendered = {}
-    for play_ds in loader.load_from_file(os.path.join(ansible_dir, "deploy_db.yml")):
+    for play_ds in loader.load_from_file(os.path.join(ansible_dir, "deploy_db.yml"), trusted_as_template=True):
         role_entries = [
             r for r in play_ds.get("roles", [])
             if (r if isinstance(r, str) else r.get("role")) == ROLE
