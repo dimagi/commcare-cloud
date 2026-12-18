@@ -471,6 +471,11 @@ class ForwardPort(CommandBase):
             lambda env: env.public_vars.get('elasticsearch_http_port', 9200),
             '/',
         ),
+        'elasticsearch-next': (
+            'elasticsearch_next[0]',
+            lambda env: env.public_vars.get('elasticsearch_next', {}).get('http_port', 9200),
+            '/',
+        ),
         'flower': (lambda env: ForwardPort.get_flower_machine(env), 5555, '/'),
     }
 

@@ -245,3 +245,32 @@ def test_es9_rolling_restart_allocates_primaries_with_persistent_settings():
     assert commands["enable cluster routing"].endswith(
         """-d '{"persistent" : {"cluster.routing.allocation.enable" : null }}'""")
     assert commands["kill elasticsearch instances"] == "pkill -f '[e]s.path.home=/opt/elasticsearch-9.5.7'"
+
+
+def test_rolling_restart_of_the_next_cluster():
+    extra_vars = {"elasticsearch_cluster_group": "elasticsearch_next"}
+    tasks = render_tasks("next-separate", "es_rolling_restart.yml", extra_vars)
+    assert sorted(tasks) == sorted(f"10.0.3.{n}" for n in [1, 2, 3, 11, 12, 21])
+    commands = _task_commands(tasks["10.0.3.11"])
+    assert commands["kill elasticsearch instances"] == "pkill -f '[e]s.path.home=/opt/elasticsearch-9.5.7'"
+    assert commands["disable cluster routing"].endswith(
+        """-d '{"persistent" : {"cluster.routing.allocation.enable" : "primaries" }}'""")
+    assert "10.0.3.11:9200/_cat/health" in commands["wait for cluster to stabilize"]
+    services = [task["args"] for task in tasks["10.0.3.11"] if task["action"].endswith("service")]
+    assert {args["name"] for args in services} == {"elasticsearch_next"}
+
+
+def test_rolling_restart_of_the_next_cluster_beside_the_current_one():
+    extra_vars = {"elasticsearch_cluster_group": "elasticsearch_next"}
+    commands = _task_commands(render_tasks("next-monolith", "es_rolling_restart.yml", extra_vars)["10.0.0.5"])
+    assert "10.0.0.5:9201/_cat/health" in commands["wait for cluster to stabilize"]
+    assert commands["kill elasticsearch instances"] == "pkill -f '[e]s.path.home=/opt/elasticsearch-9.5.7'"
+
+
+def test_ping_checks_both_clusters():
+    tasks = render_tasks("next-monolith", "ping.yml")
+    args = {task["name"]: task["args"] for task in tasks["10.0.0.5"]}
+    assert args["Check elasticsearch status"]["_raw_params"] == "systemctl status elasticsearch"
+    assert args["Get ES status"]["url"] == "http://10.0.0.5:9200/_cluster/health"
+    assert args["Check elasticsearch_next status"]["_raw_params"] == "systemctl status elasticsearch_next"
+    assert args["Get elasticsearch_next status"]["url"] == "http://10.0.0.5:9201/_cluster/health"

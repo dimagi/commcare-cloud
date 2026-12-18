@@ -1,6 +1,8 @@
 ---
+# Restarts the "elasticsearch" cluster, or with -e elasticsearch_cluster_group=elasticsearch_next
+# the next one. It must be an extra var: the vars_files below set its default.
 - name: Elasticsearch
-  hosts: elasticsearch
+  hosts: "{{ elasticsearch_cluster_group | default('elasticsearch') }}"
   become: true
   serial: 1
   # The rolling restart tasks run without the role, so load the variables they
