@@ -113,6 +113,24 @@
     when: inventory_hostname == groups.elasticsearch.0
 
 - hosts:
+  - elasticsearch_next
+  tasks:
+  - name: Check elasticsearch_next status
+    ansible.builtin.command: "systemctl status {{ elasticsearch_next.service_name | default('elasticsearch_next') }}"
+    when: elasticsearch_next is defined
+  - name: Get elasticsearch_next status
+    ansible.builtin.uri:
+      url: "http://{{ inventory_hostname }}:{{ elasticsearch_next.http_port | default(9200) }}/_cluster/health"
+      return_content: true
+    register: es_next_status
+    when: elasticsearch_next is defined and inventory_hostname == groups.elasticsearch_next.0
+  - name: Check elasticsearch_next status is green
+    ansible.builtin.assert:
+      that: "es_next_status.json.status == 'green'"
+      msg: "elasticsearch_next health is {{ es_next_status.json.status }}"
+    when: elasticsearch_next is defined and inventory_hostname == groups.elasticsearch_next.0
+
+- hosts:
   - shared_dir_host
   tasks:
   - name: Check NFS status

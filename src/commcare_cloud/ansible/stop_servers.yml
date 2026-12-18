@@ -96,3 +96,13 @@
       name: "{{ elasticsearch_service_name | default('elasticsearch') }}"
       state: stopped
     become: true
+
+- hosts:
+  - elasticsearch_next
+  tasks:
+  - name: Stop elasticsearch_next
+    ansible.builtin.service:
+      name: "{{ elasticsearch_next.service_name | default('elasticsearch_next') }}"
+      state: stopped
+    become: true
+    when: elasticsearch_next is defined

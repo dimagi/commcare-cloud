@@ -334,8 +334,33 @@ class ElasticsearchClusterMixin:
         return self.cluster_settings['service_name']
 
     @property
+    def rolling_restart_vars(self):
+        return {}
+
+    @property
     def log_location(self):
         return f"{self.cluster_settings['data_dir']}/logs"
+
+
+class ElasticsearchNextClusterMixin(ElasticsearchClusterMixin):
+    """The cluster beside the current one during an upgrade
+
+    Its settings come from the ``elasticsearch_next`` dict in public.yml.
+    """
+    cluster_group = 'elasticsearch_next'
+
+    @property
+    def cluster_settings(self):
+        settings = self.environment.public_vars.get('elasticsearch_next', {})
+        version = settings.get('version', '<version>')
+        return {
+            'service_name': settings.get('service_name', 'elasticsearch_next'),
+            'data_dir': f'/opt/data/(ecrypt)/elasticsearch-{version}',
+        }
+
+    @property
+    def rolling_restart_vars(self):
+        return {'elasticsearch_cluster_group': self.cluster_group}
 
 
 class ElasticsearchClassic(ElasticsearchClusterMixin, AnsibleService):
@@ -345,18 +370,20 @@ class ElasticsearchClassic(ElasticsearchClusterMixin, AnsibleService):
 class Elasticsearch(ElasticsearchClusterMixin, ServiceBase):
     name = 'elasticsearch'
     classic_service = ElasticsearchClassic
+    stops_pillows = True
 
     def execute_action(self, action, host_pattern=None, process_pattern=None):
         if action == 'status':
             es = self.classic_service(self.ansible_context)
             return es.execute_action(action, host_pattern, process_pattern)
         else:
+            pillows = "pillows and " if self.stops_pillows else ""
             if not ask(
-                    "This function does more than stop and start the elasticsearch service. "
-                    "For that, use elasticsearch-classic."
-                    "\nStop will: stop pillows, stop es, and kill -9 if any processes still exist "
+                    f"This function does more than stop and start the {self.service_name} service. "
+                    f"For that, use {self.classic_service.name}."
+                    f"\nStop will: stop {pillows}es, and kill -9 if any processes still exist "
                     "after a period of time. "
-                    "\nStart will start pillows and start elasticsearch "
+                    f"\nStart will start {pillows}elasticsearch "
                     "\nRestart is a stop followed by a start.\n Continue?", strict=False):
                 return 0  # exit code
             if action == 'stop':
@@ -372,6 +399,8 @@ class Elasticsearch(ElasticsearchClusterMixin, ServiceBase):
 
     def _act_on_pillows(self, action):
         # Used to stop or start pillows
+        if not self.stops_pillows:
+            return
         service = Pillowtop(AnsibleContext(None, self.environment))
         exit_code = service.run(action=action)
         if not exit_code == 0:
@@ -385,10 +414,27 @@ class Elasticsearch(ElasticsearchClusterMixin, ServiceBase):
         extra_args = ['--tags={}'.format(tags)]
         if limit:
             extra_args.extend(['--limit={}'.format(limit)])
+        for name, value in self.rolling_restart_vars.items():
+            extra_args.extend(['-e', f'{name}={value}'])
         run_ansible_playbook(playbook='es_rolling_restart.yml',
                              ansible_context=AnsibleContext(None, self.environment),
                              unknown_args=extra_args,
                              skip_check=True, quiet=True)
+
+
+class ElasticsearchNextClassic(ElasticsearchNextClusterMixin, AnsibleService):
+    name = 'elasticsearch-next-classic'
+
+
+class ElasticsearchNext(ElasticsearchNextClusterMixin, Elasticsearch):
+    """The next cluster
+
+    Its restart leaves pillows running, so the current cluster stays up to
+    date. HQ's writes to the next cluster fail while it is down.
+    """
+    name = 'elasticsearch-next'
+    classic_service = ElasticsearchNextClassic
+    stops_pillows = False
 
 
 class Couchdb2(MultiAnsibleService):
@@ -669,6 +715,8 @@ SERVICES = [
     Couchdb2,
     Elasticsearch,
     ElasticsearchClassic,
+    ElasticsearchNext,
+    ElasticsearchNextClassic,
     Redis,
     Kafka,
     Webworker,
