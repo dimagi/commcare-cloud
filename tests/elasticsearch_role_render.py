@@ -8,7 +8,8 @@ variable code. For every host, each template, copy and cron task of the role
 that would run is rendered.
 
 The output for one (play, host) pair maps the path on the host to its content.
-Files copied from the role's ``files/`` directory are named, not repeated. Cron
+Copied files (from the role's ``files/`` directory, or on the host) are named,
+not repeated. Cron
 tasks are rendered as the lines the cron module writes to
 ``/etc/cron.d/<cron_file>``.
 
@@ -250,7 +251,11 @@ def _render_task(task, templar, task_vars, trust_as_template, generate_ansible_t
             overrides=dict(trim_blocks=True, lstrip_blocks=False, newline_sequence="\n"),
         )
         return {dest: content or ""}
-    if action in COPY_ACTIONS and not task.args.get("remote_src") and "src" in task.args:
+    if action in COPY_ACTIONS and task.args.get("remote_src") and "src" in task.args:
+        src = templar.template(task.args["src"])
+        dest = templar.template(task.args["dest"])
+        return {dest: f"(copy of {src} on the host)\n"}
+    if action in COPY_ACTIONS and "src" in task.args:
         src = templar.template(task.args["src"])
         dest = templar.template(task.args["dest"])
         # the role's file is under version control, so name it rather than repeat it
