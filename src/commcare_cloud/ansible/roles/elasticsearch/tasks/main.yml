@@ -33,7 +33,7 @@
     mode: "0644"
   when: _es_version is version('6.0.0', '>=') and _es_version is version('7.0.0', '<')
 
-- name: Download Elasticsearch 7
+- name: Download Elasticsearch 7+
   become: true
   ansible.builtin.get_url:
     url: "https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-{{ _es_version }}-linux-x86_64.tar.gz"
@@ -91,6 +91,7 @@
     group: elasticsearch
     mode: '0644'
   register: copy_elasticsearch_logging_result
+  when: _es_version is version('8.0.0', '<')
   tags:
     - es_conf
 
@@ -102,7 +103,53 @@
     owner: elasticsearch
     group: elasticsearch
     mode: '0644'
-  register: copy_elasticsearch_logging_result
+  register: copy_elasticsearch_jvm_result
+  when: _es_version is version('8.0.0', '<')
+  tags:
+    - es_conf
+
+# ES 8+ ships logging and JVM defaults that match its bundled JDK. Its logging
+# config still writes the plain-text <cluster name>.log that monit and
+# delete_older_es_logs read. Only the heap and a few JVM options are ours.
+- name: Copy the distribution's logging and JVM config (ES 8+)
+  become: true
+  ansible.builtin.copy:
+    src: "{{ _es_home }}/config/{{ item }}"
+    dest: "{{ _es_conf_dir }}/{{ item }}"
+    remote_src: true
+    owner: elasticsearch
+    group: elasticsearch
+    mode: '0644'
+  loop:
+    - log4j2.properties
+    - jvm.options
+  register: copy_elasticsearch_dist_config_result
+  when: _es_version is version('8.0.0', '>=')
+  tags:
+    - es_conf
+
+- name: Create jvm.options.d (ES 8+)
+  become: true
+  ansible.builtin.file:
+    path: "{{ _es_conf_dir }}/jvm.options.d"
+    state: directory
+    owner: elasticsearch
+    group: elasticsearch
+    mode: '0755'
+  when: _es_version is version('8.0.0', '>=')
+  tags:
+    - es_conf
+
+- name: Copy Elasticsearch heap options (ES 8+)
+  become: true
+  ansible.builtin.template:
+    src: config/heap.options.j2
+    dest: "{{ _es_conf_dir }}/jvm.options.d/heap.options"
+    owner: elasticsearch
+    group: elasticsearch
+    mode: '0644'
+  register: copy_elasticsearch_heap_result
+  when: _es_version is version('8.0.0', '>=')
   tags:
     - es_conf
 
@@ -176,7 +223,12 @@
     state: restarted
   when:
     - elasticsearch_restart_on_config_change | bool
-    - copy_elasticsearch_conf_result.changed or copy_elasticsearch_logging_result.changed
+    - >-
+      copy_elasticsearch_conf_result.changed
+      or copy_elasticsearch_logging_result.changed
+      or copy_elasticsearch_jvm_result.changed
+      or copy_elasticsearch_dist_config_result.changed
+      or copy_elasticsearch_heap_result.changed
   tags:
     - es_restart
 
@@ -192,6 +244,9 @@
     - >-
       copy_elasticsearch_conf_result.changed
       or copy_elasticsearch_logging_result.changed
+      or copy_elasticsearch_jvm_result.changed
+      or copy_elasticsearch_dist_config_result.changed
+      or copy_elasticsearch_heap_result.changed
       or copy_elasticsearch_systemd_result.changed
 
 - name: Check that Elasticsearch is up after 20 seconds

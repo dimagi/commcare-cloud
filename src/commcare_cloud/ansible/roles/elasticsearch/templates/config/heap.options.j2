@@ -1,0 +1,13 @@
+# {{ ansible_managed }}
+-Xms{{ _es_memory }}
+-Xmx{{ _es_memory }}
+-XX:HeapDumpPath={{ _es_data_dir }}/logs/heapdump.hprof
+-XX:ErrorFile={{ _es_data_dir }}/logs/hs_err_pid%p.log
+{% if elasticsearch_jvm_tmp_dir is defined %}
+-Djava.io.tmpdir={{ elasticsearch_jvm_tmp_dir }}
+{% endif %}
+{% if not elasticsearch_base64_intrinsics_enabled | bool %}
+# Disable the hardware-accelerated Base64 intrinsic
+# (see https://dimagi.atlassian.net/browse/SAAS-20621)
+-XX:-UseBASE64Intrinsics
+{% endif %}

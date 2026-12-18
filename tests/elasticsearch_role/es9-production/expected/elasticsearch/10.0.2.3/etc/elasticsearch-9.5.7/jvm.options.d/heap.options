@@ -1,0 +1,5 @@
+# Ansible managed, do not edit directly
+-Xms8000m
+-Xmx8000m
+-XX:HeapDumpPath=/opt/data/elasticsearch-9.5.7/logs/heapdump.hprof
+-XX:ErrorFile=/opt/data/elasticsearch-9.5.7/logs/hs_err_pid%p.log

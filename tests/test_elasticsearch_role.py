@@ -124,6 +124,36 @@ def test_es9_production_node_roles(host, roles):
     assert "reindex.remote.whitelist" not in config
 
 
+def test_es9_uses_the_distribution_jvm_and_logging_config():
+    files = rendered("es9-monolith")["elasticsearch"]["10.0.0.5"]
+    conf = "/etc/elasticsearch-9.5.7"
+    assert files[f"{conf}/jvm.options"] == "(copy of /opt/elasticsearch-9.5.7/config/jvm.options on the host)\n"
+    assert files[f"{conf}/log4j2.properties"] == (
+        "(copy of /opt/elasticsearch-9.5.7/config/log4j2.properties on the host)\n")
+    heap = files[f"{conf}/jvm.options.d/heap.options"].splitlines()
+    assert heap[1:] == [
+        "-Xms2048m",
+        "-Xmx2048m",
+        "-XX:HeapDumpPath=/opt/data/elasticsearch-9.5.7/logs/heapdump.hprof",
+        "-XX:ErrorFile=/opt/data/elasticsearch-9.5.7/logs/hs_err_pid%p.log",
+    ]
+
+
+def test_es9_heap_options_disable_base64_intrinsics_where_configured():
+    coordinator = rendered("es9-production")["elasticsearch"]["10.0.2.21"]
+    data = rendered("es9-production")["elasticsearch"]["10.0.2.11"]
+    heap = "/etc/elasticsearch-9.5.7/jvm.options.d/heap.options"
+    assert "-XX:-UseBASE64Intrinsics" in coordinator[heap].splitlines()
+    assert "-XX:-UseBASE64Intrinsics" not in data[heap]
+
+
+def test_es9_runs_on_its_bundled_jdk():
+    unit = rendered("es9-monolith")["elasticsearch"]["10.0.0.5"]["/etc/systemd/system/elasticsearch.service"]
+    assert "Environment=ES_PATH_CONF=/etc/elasticsearch-9.5.7\n" in unit
+    assert "ExecStart=/opt/elasticsearch-9.5.7/bin/elasticsearch" in unit
+    assert "JAVA_HOME" not in unit
+
+
 def test_rolling_restart_acts_on_the_cluster_service():
     tasks = render_tasks("es6-monolith", "es_rolling_restart.yml")
     commands = _task_commands(tasks["10.0.0.5"])
