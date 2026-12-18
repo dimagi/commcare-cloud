@@ -121,7 +121,7 @@
 
 - name: Install elasticsearch phonetic plugin
   become: true
-  ansible.builtin.command: "{{ _es_home }}/bin/elasticsearch-plugin install analysis-phonetic"
+  ansible.builtin.command: "{{ _es_home }}/bin/elasticsearch-plugin install --batch analysis-phonetic"
   when: (installed_plugins.stdout is defined) and ('analysis-phonetic' not in installed_plugins.stdout) and es_plugins_phonetic_enabled
 
 - name: Copy Elasticsearch Systemd Conf
