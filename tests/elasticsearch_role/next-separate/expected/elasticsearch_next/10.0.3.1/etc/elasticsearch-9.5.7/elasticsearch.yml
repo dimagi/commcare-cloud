@@ -1,0 +1,61 @@
+# Ansible managed, do not edit directly
+
+# For information on supported formats and syntax for the config file, see
+# <http://elasticsearch.org/guide/en/elasticsearch/reference/current/setup-configuration.html>
+
+cluster.name: "prodtestes9"
+
+node.name: "esnext-master1-test"
+
+
+
+transport.port: 9300
+
+http.port: 9200
+
+http.cors.enabled: true
+http.cors.allow-origin: "null"
+http.max_content_length: 200mb
+path.data: /opt/data/elasticsearch-9.5.7/data
+path.logs: /opt/data/elasticsearch-9.5.7/logs
+
+
+discovery.seed_hosts: [
+      "10.0.3.1:9300",
+        "10.0.3.11:9300",
+        "10.0.3.12:9300",
+        "10.0.3.2:9300",
+        "10.0.3.21:9300",
+        "10.0.3.3:9300",
+  ]
+
+network.host: "10.0.3.1"
+
+indices.fielddata.cache.size:  40%
+
+
+
+# Only auto create elastic search internal indices
+
+
+
+
+cluster.initial_master_nodes:
+    - "10.0.3.1"
+    - "10.0.3.2"
+    - "10.0.3.3"
+
+
+
+node.roles: [ master ]
+
+reindex.remote.whitelist: "10.0.2.21:9200,10.0.2.22:9200,10.0.2.1:9200,10.0.2.2:9200,10.0.2.3:9200,10.0.2.11:9200,10.0.2.12:9200"
+
+# HQ talks to Elasticsearch over plain HTTP inside the private network, as with ES6
+xpack.security.enabled: false
+# HQ creates its indexes with explicit mappings. A write to a missing index must fail, not
+# create one with guessed mappings. System indexes and data streams are not affected.
+action.auto_create_index: false
+# features HQ does not use
+xpack.ml.enabled: false
+ingest.geoip.downloader.enabled: false

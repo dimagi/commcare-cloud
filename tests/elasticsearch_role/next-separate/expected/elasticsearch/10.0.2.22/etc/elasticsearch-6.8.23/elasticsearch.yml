@@ -1,0 +1,61 @@
+# Ansible managed, do not edit directly
+
+# For information on supported formats and syntax for the config file, see
+# <http://elasticsearch.org/guide/en/elasticsearch/reference/current/setup-configuration.html>
+
+cluster.name: "prodtestes"
+
+node.name: "escoordinator-b1-test"
+
+
+# disable multiple nodes starting from the same installation location
+node.max_local_storage_nodes: 1
+
+transport.tcp.port: 9300
+
+http.port: 9200
+
+http.cors.enabled: true
+http.cors.allow-origin: "null"
+http.max_content_length: 200mb
+path.data: /opt/data/elasticsearch-6.8.23/data
+path.logs: /opt/data/elasticsearch-6.8.23/logs
+
+# discovery.zen.minimum_master_nodes is the minimum number of
+# MASTER ELIGIBLE nodes that must be reachable before a master may be elected
+# Best practice is to set it to M/2 + 1 where M is the number of master-eligible nodes,
+# but (todo) we DO NOT follow best practice.
+discovery.zen.minimum_master_nodes: 2
+
+discovery.zen.ping_timeout: 90s
+
+discovery.zen.ping.unicast.hosts: [
+      "10.0.2.1:9300",
+        "10.0.2.11:9300",
+        "10.0.2.12:9300",
+        "10.0.2.2:9300",
+        "10.0.2.21:9300",
+        "10.0.2.22:9300",
+        "10.0.2.3:9300",
+  ]
+
+network.host: "10.0.2.22"
+
+indices.fielddata.cache.size:  40%
+
+
+
+# Only auto create elastic search internal indices
+
+path.repo: ["/opt/data/elasticsearch-6.8.23/snapshot"]
+
+
+
+
+
+# see also discovery.zen.minimum_master_nodes above for how a master gets elected
+node.master: false
+
+node.data: false
+
+

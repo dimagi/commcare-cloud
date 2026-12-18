@@ -3,6 +3,7 @@
   hosts:
     - redis
     - elasticsearch
+    - elasticsearch_next
     - formplayer
     - django_manage
   become: true
@@ -23,6 +24,18 @@
   become: true
   roles:
     - {role: elasticsearch, tags: 'elasticsearch'}
+
+# A second cluster next to the current one, for a major version upgrade (see
+# the "Upgrade to Elasticsearch 9" changelog). The role reads its settings from
+# the `elasticsearch_next` dict in public.yml.
+- name: Elasticsearch (next cluster)
+  hosts: elasticsearch_next
+  become: true
+  roles:
+    - role: elasticsearch
+      tags: 'elasticsearch_next'
+      when: elasticsearch_next is defined
+      elasticsearch_cluster_group: elasticsearch_next
 
 - import_playbook: deploy_kafka.yml
   tags:

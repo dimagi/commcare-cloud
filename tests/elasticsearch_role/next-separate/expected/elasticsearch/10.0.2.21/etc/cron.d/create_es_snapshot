@@ -1,0 +1,2 @@
+#Ansible: Daily ES Snapshot
+0 20 * * * root /usr/local/sbin/create_es_snapshot.py
