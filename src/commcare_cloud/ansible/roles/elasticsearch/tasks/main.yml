@@ -38,6 +38,10 @@
     dest: "/home/{{ cchq_user }}/downloads/elasticsearch-{{ elasticsearch_version }}.tar.gz"
     checksum: "sha256:{{ elasticsearch_download_sha256 }}"
     mode: "0644"
+  register: es6_download
+  until: es6_download is success
+  retries: 3
+  delay: 10
   when: elasticsearch_version is version('6.0.0', '>=') and elasticsearch_version is version('7.0.0', '<')
 
 - name: Download Elasticsearch 7
@@ -47,6 +51,10 @@
     dest: "/home/{{ cchq_user }}/downloads/elasticsearch-{{ elasticsearch_version }}.tar.gz"
     checksum: "sha256:{{ elasticsearch_download_sha256 }}"
     mode: "0644"
+  register: es_download
+  until: es_download is success
+  retries: 3
+  delay: 10
   when: elasticsearch_version is version('7.0.0', '>=')
 
 - name: Unarchive Elasticsearch
