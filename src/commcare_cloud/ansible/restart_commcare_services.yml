@@ -2,7 +2,6 @@
   hosts:
     - celery
     - pillowtop
-    - proxy
   become: true
   vars_files: [roles/deploy_hq/vars/main.yml]
   any_errors_fatal: true
