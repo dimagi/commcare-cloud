@@ -40,6 +40,11 @@ dbs:
     pgbouncer_endpoint: pgucr_nlb
     pgbouncer_hosts:
       - pgbouncer_a2
+    # Detect a dead connection in ~2 minutes instead of the OS default (~2h11m)
+    options:
+      keepalives_idle: "60"
+      keepalives_interval: "10"
+      keepalives_count: "6"
   project_db: {}
   synclogs:
     pgbouncer_endpoint: pgsynclogs_nlb
@@ -59,6 +64,11 @@ dbs:
   form_processing:
     proxy:
       host: pgbouncer_a2
+      # Detect a dead connection in ~2 minutes instead of the OS default (~2h11m)
+      options:
+        keepalives_idle: "60"
+        keepalives_interval: "10"
+        keepalives_count: "6"
     partitions:
       p1:
         shards: [0, 204]
